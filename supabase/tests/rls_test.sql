@@ -1,0 +1,208 @@
+-- RoundZero güvenlik testleri (docs/08-test-plan.md, SEC-01…17), pgTAP
+-- Supabase SQL Editor'de dosyanın tamamını çalıştır (migration'lar ve seed'den sonra).
+-- SONUÇ KIRMIZI HATA KUTUSUNDA "SONUÇ: ... geçti, ... kaldı" DİYE GÖRÜNÜR. Bu bilerek böyle:
+-- hata işlemi geri aldığı için test verisi veritabanında kalmaz.
+begin;
+create extension if not exists pgtap with schema extensions;
+set local search_path = public, extensions;
+
+do $$
+begin
+  if not exists (select 1 from public.roles) or not exists (select 1 from public.weight_classes) then
+    raise exception 'Önce supabase/seed.sql dosyasını çalıştır (başlangıç verisi yok).';
+  end if;
+end $$;
+
+create temp table tap (n int generated always as identity, line text);
+grant all on tap to anon, authenticated;
+
+-- p null ise oturumsuz (anon)
+create function pg_temp.login(p uuid) returns void language plpgsql as $$
+begin
+  perform set_config('request.jwt.claims', json_build_object('sub', p)::text, true);
+  perform set_config('role', case when p is null then 'anon' else 'authenticated' end, true);
+end $$;
+
+insert into tap (line) select * from no_plan();
+
+-- ── Test verisi ────────────────────────────────────────────────────────
+-- 01 A baş, 02 A branş, 03 A fizyo + B branş, 04 dövüşçü1, 05 dövüşçü2,
+-- 06 B baş, 07 B dövüşçü3, 08 A'dan çıkarılan fizyo, 09 A'dan ayrılan dövüşçü4
+insert into auth.users (id, email, raw_user_meta_data)
+select ('00000000-0000-4000-8000-00000000000' || i)::uuid, 'sec' || i || '@example.test',
+       json_build_object('full_name', 'Test ' || i)::jsonb
+from generate_series(1, 9) i;
+
+insert into teams (id, name) values
+  ('aaaaaaaa-0000-4000-8000-000000000001', 'Takım A'),
+  ('bbbbbbbb-0000-4000-8000-000000000001', 'Takım B');
+
+insert into fighter_profiles (user_id) values
+  ('00000000-0000-4000-8000-000000000004'), ('00000000-0000-4000-8000-000000000005'),
+  ('00000000-0000-4000-8000-000000000007'), ('00000000-0000-4000-8000-000000000009');
+
+insert into team_members (team_id, user_id, role_id)
+select (case v.team when 'a' then 'aaaaaaaa' else 'bbbbbbbb' end || '-0000-4000-8000-000000000001')::uuid,
+       ('00000000-0000-4000-8000-00000000000' || v.u)::uuid, r.id
+from (values ('a',1,'head_coach'), ('a',2,'assistant_coach'), ('a',3,'physio_sc'), ('a',4,'fighter'),
+             ('a',5,'fighter'), ('b',6,'head_coach'), ('b',7,'fighter'), ('b',3,'assistant_coach'),
+             ('a',8,'physio_sc'), ('a',9,'fighter')) v(team, u, role)
+join roles r on r.code = v.role;
+
+insert into opponents (id, team_id, full_name) values
+  ('10000000-0000-4000-8000-000000000001', 'aaaaaaaa-0000-4000-8000-000000000001', 'Rakip A'),
+  ('10000000-0000-4000-8000-000000000002', 'bbbbbbbb-0000-4000-8000-000000000001', 'Rakip B');
+
+insert into fights (id, team_id, fighter_id, opponent_id, weight_class_id, event_name, fight_date)
+select ('20000000-0000-4000-8000-00000000000' || v.u)::uuid,
+       (v.team || '-0000-4000-8000-000000000001')::uuid,
+       ('00000000-0000-4000-8000-00000000000' || v.u)::uuid,
+       ('10000000-0000-4000-8000-00000000000' || v.opp)::uuid,
+       (select min(id) from weight_classes), 'Gala', current_date + 30
+from (values ('aaaaaaaa',4,1), ('aaaaaaaa',5,1), ('bbbbbbbb',7,2), ('aaaaaaaa',9,1)) v(team, u, opp);
+
+insert into fight_camps (id, fight_id, team_id, fighter_id, start_date, end_date, start_weight_kg, target_weight_kg)
+select ('30000000-0000-4000-8000-00000000000' || right(fighter_id::text, 1))::uuid,
+       id, team_id, fighter_id, current_date - 7, current_date + 30, 80, 70
+from fights;
+
+insert into weight_targets (camp_id, target_date, target_kg)
+select id, current_date + 7, 75 from fight_camps;
+
+insert into weight_logs (team_id, fighter_id, camp_id, period, weight_kg)
+select team_id, fighter_id, id, 'evening', 78 from fight_camps;
+
+insert into injuries (id, team_id, fighter_id, category_id, severity)
+values ('40000000-0000-4000-8000-000000000001', 'aaaaaaaa-0000-4000-8000-000000000001',
+        '00000000-0000-4000-8000-000000000004', (select min(id) from injury_categories), 2);
+
+insert into pain_reports (team_id, fighter_id, category_id, pain_level)
+values ('aaaaaaaa-0000-4000-8000-000000000001', '00000000-0000-4000-8000-000000000004',
+        (select min(id) from injury_categories), 6);
+
+insert into training_restrictions (team_id, fighter_id, level)
+values ('aaaaaaaa-0000-4000-8000-000000000001', '00000000-0000-4000-8000-000000000005', 'no_sparring');
+
+insert into opponent_analyses (fight_id, summary) values
+  ('20000000-0000-4000-8000-000000000004', 'Taslak 1'),
+  ('20000000-0000-4000-8000-000000000009', 'Taslak 4');
+
+update team_members set status = 'removed' where user_id = '00000000-0000-4000-8000-000000000008';
+update team_members set status = 'left' where user_id = '00000000-0000-4000-8000-000000000009';
+
+-- ── SEC-01 Oturumsuz ───────────────────────────────────────────────────
+select pg_temp.login(null);
+insert into tap (line) select throws_ok('select * from public.weight_logs', '42501', null, 'SEC-01 oturumsuz tartı okuyamaz');
+insert into tap (line) select throws_ok('select * from public.roles', '42501', null, 'SEC-01 oturumsuz sistem tablosu okuyamaz');
+insert into tap (line) select throws_ok($q$select public.create_team('X takım')$q$, '42501', null, 'SEC-01 oturumsuz takım kuramaz');
+
+-- ── Kontrol: yetkili kişi veriyi görüyor (aşağıdaki "0 satır"lar anlamlı olsun) ──
+select pg_temp.login('00000000-0000-4000-8000-000000000001');
+insert into tap (line) select is((select count(*) from fight_camps), 2::bigint, 'A baş antrenörü aktif dövüşçülerin 2 kampını görür');
+insert into tap (line) select is((select count(*) from weight_logs), 2::bigint, 'A baş antrenörü 2 tartı görür');
+
+-- ── SEC-02 / 03 Takımlar arası ─────────────────────────────────────────
+select pg_temp.login('00000000-0000-4000-8000-000000000006');
+insert into tap (line) select is((select count(*) from fight_camps where team_id = 'aaaaaaaa-0000-4000-8000-000000000001'), 0::bigint, 'SEC-02 B, A kamplarını görmez');
+insert into tap (line) select is((select count(*) from weight_logs where team_id = 'aaaaaaaa-0000-4000-8000-000000000001'), 0::bigint, 'SEC-02 B, A tartılarını görmez');
+insert into tap (line) select is((select count(*) from opponents where team_id = 'aaaaaaaa-0000-4000-8000-000000000001'), 0::bigint, 'SEC-02 B, A rakiplerini görmez');
+
+select pg_temp.login('00000000-0000-4000-8000-000000000001');
+insert into tap (line) select throws_ok($q$
+  select public.create_camp('aaaaaaaa-0000-4000-8000-000000000001', '00000000-0000-4000-8000-000000000007',
+    '10000000-0000-4000-8000-000000000001', 1, 'Gala', current_date + 40, 3, current_date, current_date + 40, 80, 70)
+$q$, '42501', null, 'SEC-03 A, B dövüşçüsüne kamp açamaz');
+
+-- ── SEC-04 / 05 / 06 / 10 / 11 Dövüşçü ─────────────────────────────────
+select pg_temp.login('00000000-0000-4000-8000-000000000004');
+insert into tap (line) select is((select count(*) from weight_logs where fighter_id = '00000000-0000-4000-8000-000000000005'), 0::bigint, 'SEC-04 takım arkadaşının tartısını okuyamaz');
+insert into tap (line) select is((select count(*) from weight_targets), 1::bigint, 'SEC-04 yalnız kendi kilo hedefini görür');
+insert into tap (line) select throws_ok($q$
+  insert into public.weight_logs (team_id, fighter_id, period, weight_kg)
+  values ('aaaaaaaa-0000-4000-8000-000000000001', '00000000-0000-4000-8000-000000000005', 'morning', 70)
+$q$, '42501', null, 'SEC-04 takım arkadaşına tartı yazamaz');
+insert into tap (line) select is_empty($q$
+  update public.weight_logs set weight_kg = 90 where fighter_id = '00000000-0000-4000-8000-000000000005' returning 1
+$q$, 'SEC-04 takım arkadaşının tartısını değiştiremez');
+insert into tap (line) select throws_ok('update public.team_members set role_id = 1', '42501', null, 'SEC-05 rolünü değiştiremez');
+insert into tap (line) select throws_ok($q$select public.create_invite('aaaaaaaa-0000-4000-8000-000000000001', 'fighter')$q$, '42501', null, 'SEC-06 davet üretemez');
+insert into tap (line) select throws_ok($q$
+  select public.manage_member((select id from public.team_members where user_id = auth.uid()), 'head_coach', null, false)
+$q$, '42501', null, 'SEC-06 üye yönetemez');
+insert into tap (line) select throws_ok($q$
+  insert into public.sparring_sessions (team_id, fighter_id, partner_name, intensity)
+  values ('aaaaaaaa-0000-4000-8000-000000000001', '00000000-0000-4000-8000-000000000004', 'P', 'light')
+$q$, '42501', null, 'SEC-10 sparring ekleyemez');
+insert into tap (line) select throws_ok($q$
+  insert into public.injuries (team_id, fighter_id, category_id, severity)
+  values ('aaaaaaaa-0000-4000-8000-000000000001', '00000000-0000-4000-8000-000000000004', 1, 1)
+$q$, '42501', null, 'SEC-10 sakatlık ekleyemez');
+insert into tap (line) select is_empty($q$
+  update public.fighter_profiles set nickname = 'x' where user_id = '00000000-0000-4000-8000-000000000005' returning 1
+$q$, 'SEC-11 arkadaşının profilini değiştiremez');
+insert into tap (line) select is((select count(*) from opponent_analyses), 0::bigint, 'Taslak analizi dövüşçü görmez');
+
+-- ── SEC-07 / 08 Branş antrenörü ────────────────────────────────────────
+select pg_temp.login('00000000-0000-4000-8000-000000000002');
+insert into tap (line) select is((select count(*) from injuries), 0::bigint, 'SEC-07 branş antrenörü sakatlık görmez');
+insert into tap (line) select is((select count(*) from pain_reports), 0::bigint, 'SEC-07 branş antrenörü ağrı görmez');
+insert into tap (line) select is((select count(*) from weight_logs), 0::bigint, 'SEC-07 branş antrenörü tartı görmez');
+insert into tap (line) select is((select count(*) from training_restrictions), 1::bigint, 'Branş antrenörü bayrağı görür');
+insert into tap (line) select is((select count(*) from notifications where type = 'pain'), 0::bigint, 'Branş antrenörüne ağrı bildirimi gitmez');
+insert into tap (line) select is_empty($q$update public.fight_camps set notes = 'x' returning 1$q$, 'SEC-08 branş antrenörü kamp güncelleyemez');
+insert into tap (line) select throws_ok($q$
+  insert into public.sparring_sessions (team_id, fighter_id, partner_name, intensity)
+  values ('aaaaaaaa-0000-4000-8000-000000000001', '00000000-0000-4000-8000-000000000005', 'P', 'light')
+$q$, '23514', null, 'Sparring yasağı varken kayıt açılamaz');
+
+-- ── SEC-09 / 13 ────────────────────────────────────────────────────────
+select pg_temp.login('00000000-0000-4000-8000-000000000003');
+insert into tap (line) select is_empty($q$update public.weight_logs set weight_kg = 90 returning 1$q$, 'SEC-09 fizyo tartı güncelleyemez');
+insert into tap (line) select is((select count(*) from notifications where type = 'pain'), 1::bigint, 'Fizyo ağrı bildirimini alır');
+insert into tap (line) select throws_ok($q$
+  insert into public.notifications (user_id, type, title) values (auth.uid(), 'team', 'x')
+$q$, '42501', null, 'SEC-13 istemci bildirim ekleyemez');
+insert into tap (line) select throws_ok($q$
+  select public.notify_roles('aaaaaaaa-0000-4000-8000-000000000001', array['head_coach'], 'team', 'x', 'x', null)
+$q$, '42501', null, 'SEC-13 notify_roles çağrılamaz');
+insert into tap (line) select throws_ok($q$update public.pain_reports set pain_level = 1$q$, '42501', null, 'Ağrı bildiriminin içeriği değiştirilemez');
+
+-- ── SEC-14 / 17 İki takımlı kişi ───────────────────────────────────────
+insert into tap (line) select throws_ok($q$
+  insert into public.injuries (team_id, fighter_id, category_id, severity)
+  values ('bbbbbbbb-0000-4000-8000-000000000001', '00000000-0000-4000-8000-000000000007', 1, 1)
+$q$, '42501', null, 'SEC-14 A''daki fizyo yetkisi B''de geçmez');
+insert into tap (line) select is((select count(*) from weight_logs where team_id = 'bbbbbbbb-0000-4000-8000-000000000001'), 0::bigint, 'SEC-14 B''de tartı görmez');
+insert into tap (line) select throws_ok($q$
+  update public.injuries set team_id = 'bbbbbbbb-0000-4000-8000-000000000001'
+$q$, '42501', null, 'SEC-17 team_id değiştirilemez');
+
+-- ── SEC-12 Çıkarılan üye ───────────────────────────────────────────────
+select pg_temp.login('00000000-0000-4000-8000-000000000008');
+insert into tap (line) select is((select count(*) from fight_camps), 0::bigint, 'SEC-12 çıkarılan üye kamp görmez');
+insert into tap (line) select is((select count(*) from notifications), 0::bigint, 'SEC-12 çıkarılan üye eski takım bildirimini görmez');
+
+-- ── SEC-15 Ayrılan dövüşçü ─────────────────────────────────────────────
+select pg_temp.login('00000000-0000-4000-8000-000000000009');
+insert into tap (line) select is((select count(*) from weight_logs), 1::bigint, 'Ayrılan dövüşçü kendi geçmişini okur');
+insert into tap (line) select is_empty($q$update public.weight_logs set weight_kg = 90 returning 1$q$, 'SEC-15 ayrılan dövüşçü eski kaydı değiştiremez');
+insert into tap (line) select is((select count(*) from opponent_analyses), 0::bigint, 'SEC-15 ayrılan dövüşçü taslak analizi görmez');
+
+-- ── SEC-16 Sürüm kontrolü ──────────────────────────────────────────────
+select pg_temp.login('00000000-0000-4000-8000-000000000001');
+insert into tap (line) select throws_ok($q$
+  update public.fight_camps set notes = 'x', version = 99 where id = '30000000-0000-4000-8000-000000000004'
+$q$, 'PT409', null, 'SEC-16 eski sürümle güncelleme reddedilir');
+
+-- ── Rapor ──────────────────────────────────────────────────────────────
+reset role;
+do $$
+declare v_ok int; v_fail int; v_list text;
+begin
+  select count(*) filter (where line like 'ok %'),
+         count(*) filter (where line like 'not ok %'),
+         coalesce(string_agg(line, E'\n' order by n) filter (where line like 'not ok %'), '')
+    into v_ok, v_fail, v_list from tap;
+  raise exception E'SONUÇ: % geçti, % kaldı\n%', v_ok, v_fail, v_list;
+end $$;
+rollback;

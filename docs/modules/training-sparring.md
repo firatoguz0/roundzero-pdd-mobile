@@ -1,0 +1,73 @@
+# Modül: Antrenman ve Sparring
+
+## 1. Amaç ve kapsam
+Antrenman yükü ve sparring performansı. (FR-24…27)
+**Kapsam dışı:** video analizi, giyilebilir cihaz verisi, tekrar eden antrenman şablonları.
+
+## 2. Veri modelleri
+| Model | Alanlar |
+|---|---|
+| `TrainingSession` | id, version, teamId, fighterId, campId?, type, title, scheduledAt, durationMin, status, rpe?, coachNote?, fighterNote? |
+| `SparringSession` | id, version, teamId, fighterId, campId?, trainingSessionId?, sessionDate, partnerName, intensity, note? |
+| `SparringRound` | id, version, sparringId, roundNo, strikesLanded, strikesAbsorbed, takedownsLanded, takedownsConceded, subAttempts, rating?, note? |
+
+Türler: `striking`, `wrestling`, `bjj`, `sparring`, `conditioning`, `strength`, `recovery`. Yoğunluk: `light`, `medium`, `hard`.
+
+## 3. Veritabanı tabloları
+`training_sessions`, `sparring_sessions`, `sparring_rounds`, `training_restrictions` (okuma)
+
+## 4. Ekranlar
+| Ekran | Davranış | Boş durum |
+|---|---|---|
+| S22 Takvim | Haftalık görünüm, tür ve durum ikonu | "Bu hafta antrenman yok" |
+| S23 Detay / form | Yetkili plan yapar; dövüşçü tamamlandı/kaçırıldı, RPE, not girer | – |
+| S24 Sparring listesi | Partner araması, tarih ve yoğunluk filtresi, 20'şer yükleme | "Sparring kaydı yok" |
+| S25 Rauntlar | Raunt kartları, +/- sayaçlar; dövüşçüde salt okunur | "Raunt ekle" |
+
+Tüm ekranlarda yükleniyor iskeleti ve hata + Tekrar dene.
+
+## 5. Kullanıcı işlemleri ve iş kuralları
+- BR-06, 08, 10.
+- Fizyo yalnız kondisyon, kuvvet ve toparlanma planlar.
+- Dövüşçü yalnız `status`, `rpe`, `fighter_note` alanlarını değiştirir; iptal edemez.
+- Sparring formunda aktif bayrak üstte gösterilir: "Sparring Yasak" kaydı engeller, "Hafif Temas" `light` önerir ve uyarır.
+- Uyum = tamamlanan / (tamamlanan + kaçırılan). Haftalık yük = Σ(RPE × süre). Sparring farkı = vurulan − yenilen.
+
+## 6. Backend iletişimi
+| İşlem | Çağrı |
+|---|---|
+| Takvim | `from('training_sessions').select().eq('team_id', t).gte/lt('scheduled_at', hafta)` |
+| Plan ekle / güncelle | `insert` / `update` + `version` |
+| Sparring listesi | `from('sparring_sessions').select('*, sparring_rounds(*)').eq('team_id', t).ilike('partner_name', q).range(...)` |
+| Raunt kaydet | `from('sparring_rounds').insert` / `update` + `version` |
+
+## 7. Kimlik ve yetki
+| Kayıt | B | A | F | D |
+|---|---|---|---|---|
+| Antrenman | CRUD | okur | yalnız kendi alanı | durum, RPE, not |
+| Sparring | CRUD | CRUD | – | okur |
+
+Veritabanı: `ts_physio_*` politikaları, `guard_training_update`, `guard_sparring` tetikleyicileri.
+
+## 8. Validasyon ve hata yönetimi
+| Kural | Kod | Mesaj |
+|---|---|---|
+| Süre 10–300 dk, RPE 1–10, raunt 1–20, puan 1–10 | 23514 | "Değer aralık dışında" |
+| Aynı raunt numarası | 23505 | "Bu raunt zaten var" |
+| Sparring yasağı | 23514 | "Dövüşçüde sparring yasağı var" |
+| Eski sürüm | PT409 | "Kayıt değişti, yenile" |
+| Yetkisiz alan | 42501 | "Bu işlem için yetkin yok" |
+
+## 9. Diğer modüllerle ilişki
+`injury` (bayraklar), `fight-camp` (kamp), `notification` (antrenman eklendi), `dashboard`, `reporting`.
+
+## 10. Test senaryoları
+- Dövüşçü sparring ekleyemez.
+- Dövüşçü antrenman saatini değiştiremez (`42501`).
+- Fizyo güreş antrenmanı oluşturamaz.
+- Yasaklı dövüşçüye sparring kaydı reddedilir.
+- Haftalık yük elle hesapla aynı çıkar.
+
+## 11. Kodlama ve mimari
+Ortak kurallar: [00](../00-ai-working-rules.md), [03](../03-technical-architecture.md).
+`TrainingRepository`, `SparringRepository`; `trainingWeekProvider`, `sparringListProvider`; hesaplar birim testli saf fonksiyonlar; ekranlar `lib/screens/training/`, `lib/screens/sparring/`.

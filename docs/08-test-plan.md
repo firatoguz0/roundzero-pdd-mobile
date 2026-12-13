@@ -1,0 +1,61 @@
+# 08 — Test Planı
+
+## Test verisi
+Takım A: baş, branş, fizyo, dövüşçü1, dövüşçü2. Takım B: baş, dövüşçü3; A'nın fizyosu B'de branş antrenörü olarak ikinci üyelikte. Şifreler yalnız yerel test ayarında.
+
+## Senaryolar
+| ID | Senaryo | Beklenen |
+|---|---|---|
+| T-01 | Kayıt | Takım seçme ekranı |
+| T-02 | Yanlış şifre | Hata, oturum yok |
+| T-03 | Kapat-aç | Oturum korunur |
+| T-04 | Profil güncelle | Kalıcı |
+| T-05 | Takım kur, davet üret | Kuran Baş Antrenör |
+| T-06 | Kodla katıl; süresi dolmuş kod | Doğru rol; ret |
+| T-07 | Rol değiştir, üye çıkar | Etkili; son Baş Antrenör korunur |
+| T-08 | Hesap sil | Kişisel veri silinir |
+| T-09 | Kamp aç | Maç + kamp + hedef birlikte |
+| T-10 | İkinci aktif kamp | Ret |
+| T-11 | Sabah iki kez giriş | Tek satır |
+| T-12 | Hedef üstü sabah kilosu | Uyarı ve bildirim |
+| T-13 | Ağrı bildir | Baş Antrenör ve Fizyo alır |
+| T-14 | Sparring Yasak koy | Sparring kaydı reddedilir |
+| T-15 | RPE gir | Yük hesaplanır |
+| T-16 | Yinelenen raunt no | Ret |
+| T-17 | Taslak analiz | Dövüşçü göremez |
+| T-18 | Bildirim oku | Sayaç azalır |
+| T-19 | Maçı olan rakibi sil | Ret |
+| T-20 | Ana sayfa ve rapor (4 rol) | Role uygun |
+| T-21 | Tema, çıkış | Çalışır |
+| T-22 | Takım değiştir | Veri ve alt menü değişir, karışma yok |
+| T-23 | Dövüşçü takımdan ayrılır | Kendi geçmişini okur |
+
+## Güvenlik testleri (zorunlu, arayüzsüz)
+| ID | Deneme | Beklenen |
+|---|---|---|
+| SEC-01 | Oturumsuz select | Ret |
+| SEC-02 | B takımı, A'nın kamp/kilo/rakip kayıtlarını okur | 0 satır |
+| SEC-03 | A baş antrenörü, B dövüşçüsüne kamp açar | Ret |
+| SEC-04 | dövüşçü1, dövüşçü2'nin tartısını okur/yazar | 0 satır / ret |
+| SEC-05 | Dövüşçü `team_members` rolünü günceller | Ret |
+| SEC-06 | Dövüşçü `create_invite` / `manage_member` çağırır | Ret |
+| SEC-07 | Branş antrenörü injuries, pain, weight okur | 0 satır |
+| SEC-08 | Branş antrenörü kamp günceller | 0 satır |
+| SEC-09 | Fizyo tartı günceller | 0 satır |
+| SEC-10 | Dövüşçü sparring veya sakatlık ekler | Ret |
+| SEC-11 | Dövüşçü, takım arkadaşının `fighter_profiles` kaydını günceller | 0 satır |
+| SEC-12 | Çıkarılan üye kamp okur | 0 satır |
+| SEC-13 | İstemci bildirim ekler / `notify_roles` çağırır | Ret |
+| SEC-14 | İki takımlı kişi, A'da sahip olduğu yetkiyle B'de yetkisi olmayan işlemi dener | Ret |
+| SEC-15 | Ayrılan dövüşçü eski kaydı günceller; taslak analizi okur | 0 satır |
+| SEC-16 | Eski `version` ile güncelleme | PT409 |
+| SEC-17 | İki takımlı antrenör kaydın `team_id` değerini değiştirir | Ret |
+
+Örnek (SQL Editor):
+```sql
+begin;
+set local role authenticated;
+set local request.jwt.claims = '{"sub":"<dovuscu1-uuid>","role":"authenticated"}';
+select count(*) from public.weight_logs where fighter_id = '<dovuscu2-uuid>'; -- 0
+rollback;
+```

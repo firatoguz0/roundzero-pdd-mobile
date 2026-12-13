@@ -1,0 +1,46 @@
+import 'package:flutter/material.dart';
+
+/// Renkler docs/05-ui-ux-guidelines.md dosyasından gelir.
+abstract final class AppColors {
+  static const background = Color(0xFF0F1115);
+  static const card = Color(0xFF1A1D24);
+  static const accent = Color(0xFFE5383B);
+  static const success = Color(0xFF2FBF71);
+  static const warning = Color(0xFFF4A300);
+}
+
+abstract final class AppTheme {
+  static ThemeData get dark => _build(
+    Brightness.dark,
+    surface: AppColors.background,
+    card: AppColors.card,
+  );
+
+  static ThemeData get light => _build(
+    Brightness.light,
+    surface: const Color(0xFFF6F7F9),
+    card: Colors.white,
+  );
+
+  static ThemeData _build(
+    Brightness brightness, {
+    required Color surface,
+    required Color card,
+  }) {
+    final scheme = ColorScheme.fromSeed(
+      seedColor: AppColors.accent,
+      brightness: brightness,
+    ).copyWith(primary: AppColors.accent, onPrimary: Colors.white, surface: surface);
+
+    return ThemeData(
+      colorScheme: scheme,
+      scaffoldBackgroundColor: surface,
+      cardTheme: CardThemeData(color: card),
+      navigationBarTheme: NavigationBarThemeData(backgroundColor: card),
+      // Dokunma hedefi en az 48 dp (NFR-09)
+      filledButtonTheme: FilledButtonThemeData(
+        style: FilledButton.styleFrom(minimumSize: const Size(48, 48)),
+      ),
+    );
+  }
+}

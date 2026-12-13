@@ -1,0 +1,520 @@
+# 06 — Kimlik Doğrulama ve Yetkilendirme
+
+## Kimlik doğrulama ve takıma giriş
+- Supabase Auth, e-posta + şifre (en az 8 karakter). Kayıtta sağlık verisi için açık rıza onayı alınır.
+- Kayıt sırasında rol seçilmez. Takımsız kullanıcı S05'te iki yoldan birini seçer:
+  - **Takım kur** → `create_team` → Baş Antrenör olur.
+  - **Koda katıl** → `join_team` → rol, davet kodunun rolüdür.
+- Takımı olan kullanıcı takım seçiciden "Takım ekle" ile başka takım kurabilir veya katılabilir.
+- Davet kodu: 10 karakter, süreli, kullanım sınırlı, iptal edilebilir. Baş Antrenör kodu üretilemez; başka bir üyeyi Baş Antrenör yapmak üye yönetiminden olur.
+- Platform sabitlerini (sıklet, sakatlık bölgesi, rol, izin) sistem sahibi Supabase panelinden yönetir; uygulamada bunun için rol yoktur.
+
+## Yetkilendirme katmanları
+| Katman | Görev | Güvenlik sayılır mı |
+|---|---|---|
+| Menü/buton gizleme | Kullanıcı deneyimi | Hayır |
+| `go_router` yönlendirme | Ekran erişimi | Hayır |
+| PostgreSQL RLS + grant + RPC | Gerçek kontrol | **Evet** |
+
+Her istekte üç soru: **Takım** (bu kaydın takımında üye miyim?), **izin** (o takımdaki rolüm bu işlemi yapabilir mi?), **sahiplik** (dövüşçüysem kayıt benim mi?).
+
+Uygulamadaki takım seçici yalnız görünümdür; veritabanı her satırda üyeliği ayrıca denetler.
+
+**Kendi geçmişi:** Dövüşçü, takımdan ayrılsa da kendi kayıtlarını okur (yazamaz). Yayınlanmamış analiz yine görünmez.
+
+## Rol–izin matrisi (C R U D, – = erişim yok)
+| Modül | Baş Antrenör | Branş Antrenörü | Fizyo/Kondisyoner | Dövüşçü |
+|---|---|---|---|---|
+| team | RU | R | R | R |
+| members | RUD | R | R | R (yalnız ekip) |
+| invites | CRUD | – | – | – |
+| fighters | RU | R | R | RU (kendi) |
+| opponents | CRUD | CRU | – | R (kendi maçı) |
+| fights | CRUD | R | R | R |
+| camps (hedefler dahil) | CRUD | R | R | R |
+| weight | CRUD | – | R | CRUD |
+| checkins | CRUD | – | R | CRU |
+| pain | RU | – | RU | CR |
+| injuries | CRU | – | CRU | R |
+| restrictions (bayrak) | CRU | R | CRU | R |
+| training | CRUD | R | CRU (yalnız kondisyon, kuvvet, toparlanma) | RU (durum, RPE, not) |
+| sparring | CRUD | CRUD | – | R |
+| analyses | CRUD | CRU | – | R (yayınlanmış) |
+| reports | R | R | R | R |
+
+Rapor bölümleri alttaki tabloların iznine uyar (Branş Antrenörü raporda kilo göremez).
+
+## İzin seed'i
+```sql
+insert into public.permissions (module, action)
+select m, a
+from unnest(array['team','members','invites','fighters','opponents','fights','camps','weight',
+  'checkins','pain','injuries','restrictions','training','sparring','analyses','reports']) m
+cross join unnest(array['create','read','update','delete']) a;
+
+with matrix(role_code, module, actions) as (values
+  ('head_coach','team','RU'), ('head_coach','members','RUD'), ('head_coach','invites','CRUD'),
+  ('head_coach','fighters','RU'), ('head_coach','opponents','CRUD'), ('head_coach','fights','CRUD'),
+  ('head_coach','camps','CRUD'), ('head_coach','weight','CRUD'), ('head_coach','checkins','CRUD'),
+  ('head_coach','pain','RU'), ('head_coach','injuries','CRU'), ('head_coach','restrictions','CRU'),
+  ('head_coach','training','CRUD'), ('head_coach','sparring','CRUD'), ('head_coach','analyses','CRUD'),
+  ('head_coach','reports','R'),
+  ('assistant_coach','team','R'), ('assistant_coach','members','R'), ('assistant_coach','fighters','R'),
+  ('assistant_coach','opponents','CRU'), ('assistant_coach','fights','R'), ('assistant_coach','camps','R'),
+  ('assistant_coach','restrictions','R'), ('assistant_coach','training','R'),
+  ('assistant_coach','sparring','CRUD'), ('assistant_coach','analyses','CRU'), ('assistant_coach','reports','R'),
+  ('physio_sc','team','R'), ('physio_sc','members','R'), ('physio_sc','fighters','R'),
+  ('physio_sc','fights','R'), ('physio_sc','camps','R'), ('physio_sc','weight','R'),
+  ('physio_sc','checkins','R'), ('physio_sc','pain','RU'), ('physio_sc','injuries','CRU'),
+  ('physio_sc','restrictions','CRU'), ('physio_sc','training','CRU'), ('physio_sc','reports','R'),
+  ('fighter','team','R'), ('fighter','members','R'), ('fighter','fighters','RU'),
+  ('fighter','opponents','R'), ('fighter','fights','R'), ('fighter','camps','R'),
+  ('fighter','weight','CRUD'), ('fighter','checkins','CRU'), ('fighter','pain','CR'),
+  ('fighter','injuries','R'), ('fighter','restrictions','R'), ('fighter','training','RU'),
+  ('fighter','sparring','R'), ('fighter','analyses','R'), ('fighter','reports','R')
+)
+insert into public.role_permissions (role_id, permission_id)
+select r.id, p.id
+from matrix x
+join public.roles r on r.code = x.role_code
+join public.permissions p on p.module = x.module
+ and position(upper(left(p.action,1)) in x.actions) > 0;
+```
+
+## RLS (`supabase/migrations/0002_rls.sql`)
+
+### Yardımcı fonksiyonlar
+```sql
+create or replace function public.my_role(p_team uuid)
+returns text language sql stable security definer set search_path = '' as $$
+  select r.code from public.team_members m join public.roles r on r.id = m.role_id
+  where m.user_id = auth.uid() and m.team_id = p_team and m.status = 'active';
+$$;
+
+create or replace function public.has_permission(p_team uuid, p_module text, p_action text)
+returns boolean language sql stable security definer set search_path = '' as $$
+  select exists (
+    select 1 from public.team_members m
+    join public.role_permissions rp on rp.role_id = m.role_id
+    join public.permissions pe on pe.id = rp.permission_id
+    where m.user_id = auth.uid() and m.team_id = p_team and m.status = 'active'
+      and pe.module = p_module and pe.action = p_action);
+$$;
+
+create or replace function public.is_team_fighter(p_team uuid, p_user uuid)
+returns boolean language sql stable security definer set search_path = '' as $$
+  select exists (
+    select 1 from public.team_members m join public.roles r on r.id = m.role_id
+    where m.team_id = p_team and m.user_id = p_user and m.status = 'active' and r.code = 'fighter');
+$$;
+
+create or replace function public.can_access(p_team uuid, p_fighter uuid)
+returns boolean language sql stable security definer set search_path = '' as $$
+  select coalesce(
+    public.my_role(p_team) is not null
+    and public.is_team_fighter(p_team, p_fighter)
+    and (public.my_role(p_team) <> 'fighter' or p_fighter = auth.uid()),
+    false);
+$$;
+```
+
+### RLS'i her tabloda aç
+```sql
+do $$
+declare t text;
+begin
+  for t in select tablename from pg_tables where schemaname = 'public' loop
+    execute format('alter table public.%I enable row level security', t);
+    execute format('revoke all on public.%I from anon', t);
+  end loop;
+end $$;
+```
+
+### Sistem, hesap ve takım tabloları
+```sql
+create policy roles_read on public.roles for select to authenticated using (true);
+create policy perms_read on public.permissions for select to authenticated using (true);
+create policy rp_read on public.role_permissions for select to authenticated using (true);
+create policy wc_read on public.weight_classes for select to authenticated using (true);
+create policy ic_read on public.injury_categories for select to authenticated using (true);
+
+create policy tm_sel on public.team_members for select to authenticated using (
+  user_id = auth.uid()
+  or (public.my_role(team_id) is not null and (
+        public.my_role(team_id) <> 'fighter' or not is_fighter)));
+revoke insert, update, delete on public.team_members from authenticated;  -- yalnız RPC
+
+-- Alt sorgu team_members RLS'inden geçer
+create policy profiles_sel on public.profiles for select to authenticated using (
+  id = auth.uid() or exists (select 1 from public.team_members m where m.user_id = profiles.id));
+create policy profiles_upd on public.profiles for update to authenticated
+  using (id = auth.uid()) with check (id = auth.uid());
+revoke insert, update, delete on public.profiles from authenticated;
+grant update (full_name, phone, avatar_url) on public.profiles to authenticated;
+
+create policy fp_sel on public.fighter_profiles for select to authenticated using (
+  user_id = auth.uid()
+  or exists (select 1 from public.team_members m
+             where m.user_id = fighter_profiles.user_id and m.status = 'active' and m.is_fighter
+               and public.my_role(m.team_id) <> 'fighter'
+               and public.has_permission(m.team_id,'fighters','read')));
+create policy fp_upd on public.fighter_profiles for update to authenticated using (
+  user_id = auth.uid()
+  or exists (select 1 from public.team_members m
+             where m.user_id = fighter_profiles.user_id and m.status = 'active' and m.is_fighter
+               and public.my_role(m.team_id) <> 'fighter'
+               and public.has_permission(m.team_id,'fighters','update')));
+revoke insert, delete on public.fighter_profiles from authenticated;
+
+-- Eski üyeler de takım adını görür (geçmiş kayıtlar için)
+create policy teams_sel on public.teams for select to authenticated using (
+  exists (select 1 from public.team_members m where m.team_id = teams.id and m.user_id = auth.uid()));
+create policy teams_upd on public.teams for update to authenticated
+  using (public.has_permission(id,'team','update'))
+  with check (public.has_permission(id,'team','update'));
+revoke insert, update, delete on public.teams from authenticated;
+grant update (name) on public.teams to authenticated;
+
+create policy inv_sel on public.team_invites for select to authenticated
+  using (public.has_permission(team_id,'invites','read'));
+revoke insert, update, delete on public.team_invites from authenticated;  -- yalnız RPC
+```
+
+### Dövüşçüye bağlı tablolar (ortak kalıp)
+```sql
+do $$
+declare m record;
+begin
+  for m in select * from (values
+    ('fights','fights'), ('fight_camps','camps'), ('weight_logs','weight'),
+    ('daily_checkins','checkins'), ('pain_reports','pain'), ('injuries','injuries'),
+    ('training_restrictions','restrictions'), ('training_sessions','training'),
+    ('sparring_sessions','sparring')
+  ) as v(tbl, module)
+  loop
+    execute format($f$create policy %1$s_sel on public.%1$I for select to authenticated
+      using (public.has_permission(team_id,%2$L,'read') and public.can_access(team_id, fighter_id))$f$, m.tbl, m.module);
+    execute format($f$create policy %1$s_ins on public.%1$I for insert to authenticated
+      with check (public.has_permission(team_id,%2$L,'create') and public.can_access(team_id, fighter_id))$f$, m.tbl, m.module);
+    execute format($f$create policy %1$s_upd on public.%1$I for update to authenticated
+      using (public.has_permission(team_id,%2$L,'update') and public.can_access(team_id, fighter_id))
+      with check (public.has_permission(team_id,%2$L,'update') and public.can_access(team_id, fighter_id))$f$, m.tbl, m.module);
+    execute format($f$create policy %1$s_del on public.%1$I for delete to authenticated
+      using (public.has_permission(team_id,%2$L,'delete') and public.can_access(team_id, fighter_id))$f$, m.tbl, m.module);
+    -- kendi geçmişi: takımdan ayrılsa da okur
+    execute format($f$create policy %1$s_own on public.%1$I for select to authenticated
+      using (fighter_id = auth.uid())$f$, m.tbl);
+  end loop;
+end $$;
+
+-- Fizyo/kondisyoner yalnız kendi alanındaki antrenmanı yazar
+create policy ts_physio_ins on public.training_sessions as restrictive for insert to authenticated
+  with check (public.my_role(team_id) <> 'physio_sc' or type in ('conditioning','strength','recovery'));
+create policy ts_physio_upd on public.training_sessions as restrictive for update to authenticated
+  using (public.my_role(team_id) <> 'physio_sc' or type in ('conditioning','strength','recovery'))
+  with check (public.my_role(team_id) <> 'physio_sc' or type in ('conditioning','strength','recovery'));
+```
+
+### Rakip, alt tablolar, bildirim
+```sql
+create policy opp_sel on public.opponents for select to authenticated using (
+  (public.has_permission(team_id,'opponents','read') and public.my_role(team_id) <> 'fighter')
+  or exists (select 1 from public.fights f where f.opponent_id = opponents.id and f.fighter_id = auth.uid()));
+create policy opp_ins on public.opponents for insert to authenticated
+  with check (public.has_permission(team_id,'opponents','create'));
+create policy opp_upd on public.opponents for update to authenticated
+  using (public.has_permission(team_id,'opponents','update'))
+  with check (public.has_permission(team_id,'opponents','update'));
+create policy opp_del on public.opponents for delete to authenticated
+  using (public.has_permission(team_id,'opponents','delete'));
+
+-- Alt tablolar: izin, üst kaydın takımından gelir
+create policy wt_sel on public.weight_targets for select to authenticated
+  using (exists (select 1 from public.fight_camps c where c.id = camp_id
+         and (c.fighter_id = auth.uid() or public.has_permission(c.team_id,'camps','read'))));
+create policy wt_write on public.weight_targets for all to authenticated
+  using (exists (select 1 from public.fight_camps c where c.id = camp_id
+         and public.has_permission(c.team_id,'camps','update')))
+  with check (exists (select 1 from public.fight_camps c where c.id = camp_id
+         and public.has_permission(c.team_id,'camps','update')));
+
+create policy sr_sel on public.sparring_rounds for select to authenticated
+  using (exists (select 1 from public.sparring_sessions s where s.id = sparring_id
+         and (s.fighter_id = auth.uid() or public.has_permission(s.team_id,'sparring','read'))));
+create policy sr_write on public.sparring_rounds for all to authenticated
+  using (exists (select 1 from public.sparring_sessions s where s.id = sparring_id
+         and public.has_permission(s.team_id,'sparring','update')))
+  with check (exists (select 1 from public.sparring_sessions s where s.id = sparring_id
+         and public.has_permission(s.team_id,'sparring','update')));
+
+create policy iu_sel on public.injury_updates for select to authenticated
+  using (exists (select 1 from public.injuries i where i.id = injury_id
+         and (i.fighter_id = auth.uid() or public.has_permission(i.team_id,'injuries','read'))));
+create policy iu_ins on public.injury_updates for insert to authenticated
+  with check (author_id = auth.uid()
+         and exists (select 1 from public.injuries i where i.id = injury_id
+         and public.has_permission(i.team_id,'injuries','update')));
+
+create policy oa_sel on public.opponent_analyses for select to authenticated
+  using (exists (select 1 from public.fights f where f.id = fight_id and (
+           (f.fighter_id = auth.uid() and is_published)
+           or (public.my_role(f.team_id) <> 'fighter' and public.has_permission(f.team_id,'analyses','read')))));
+create policy oa_ins on public.opponent_analyses for insert to authenticated
+  with check (exists (select 1 from public.fights f where f.id = fight_id
+         and public.has_permission(f.team_id,'analyses','create')));
+create policy oa_upd on public.opponent_analyses for update to authenticated
+  using (exists (select 1 from public.fights f where f.id = fight_id
+         and public.has_permission(f.team_id,'analyses','update')))
+  with check (exists (select 1 from public.fights f where f.id = fight_id
+         and public.has_permission(f.team_id,'analyses','update')));
+create policy oa_del on public.opponent_analyses for delete to authenticated
+  using (exists (select 1 from public.fights f where f.id = fight_id
+         and public.has_permission(f.team_id,'analyses','delete')));
+
+create policy ra_sel on public.round_analyses for select to authenticated
+  using (exists (select 1 from public.opponent_analyses a where a.id = analysis_id));
+create policy ra_write on public.round_analyses for all to authenticated
+  using (exists (select 1 from public.opponent_analyses a join public.fights f on f.id = a.fight_id
+         where a.id = analysis_id and public.has_permission(f.team_id,'analyses','update')))
+  with check (exists (select 1 from public.opponent_analyses a join public.fights f on f.id = a.fight_id
+         where a.id = analysis_id and public.has_permission(f.team_id,'analyses','update')));
+
+create policy nt_sel on public.notifications for select to authenticated using (user_id = auth.uid());
+create policy nt_upd on public.notifications for update to authenticated
+  using (user_id = auth.uid()) with check (user_id = auth.uid());
+revoke insert, update, delete on public.notifications from authenticated;
+grant update (read_at) on public.notifications to authenticated;
+```
+
+### Fonksiyon ve tetikleyiciler (`0003_functions.sql`)
+```sql
+create or replace function public.handle_new_user()
+returns trigger language plpgsql security definer set search_path = '' as $$
+begin
+  insert into public.profiles (id, full_name, health_consent_at)
+  values (new.id,
+          coalesce(nullif(trim(new.raw_user_meta_data->>'full_name'),''), 'Yeni Kullanıcı'),
+          case when new.raw_user_meta_data->>'health_consent' = 'true' then now() end);
+  return new;
+end $$;
+create trigger on_auth_user_created after insert on auth.users
+  for each row execute function public.handle_new_user();
+
+create or replace function public.create_team(p_name text)
+returns uuid language plpgsql security definer set search_path = '' as $$
+declare v_team uuid;
+begin
+  if auth.uid() is null then
+    raise exception 'takım kurulamaz' using errcode = '42501';
+  end if;
+  insert into public.teams (name, created_by) values (trim(p_name), auth.uid()) returning id into v_team;
+  insert into public.team_members (team_id, user_id, role_id)
+  values (v_team, auth.uid(), (select id from public.roles where code = 'head_coach'));
+  return v_team;
+end $$;
+
+create or replace function public.create_invite(p_team uuid, p_role text, p_days int default 7, p_max_uses int default 1)
+returns text language plpgsql security definer set search_path = '' as $$
+declare v_code text := upper(substr(replace(gen_random_uuid()::text, '-', ''), 1, 10));
+begin
+  if not public.has_permission(p_team,'invites','create')
+     or p_role not in ('assistant_coach','physio_sc','fighter')
+     or p_days not between 1 and 30 then
+    raise exception 'davet üretilemez' using errcode = '42501';
+  end if;
+  insert into public.team_invites (team_id, role_id, code, expires_at, max_uses, created_by)
+  values (p_team, (select id from public.roles where code = p_role), v_code,
+          now() + make_interval(days => p_days), p_max_uses, auth.uid());
+  return v_code;
+end $$;
+
+create or replace function public.revoke_invite(p_invite uuid)
+returns void language plpgsql security definer set search_path = '' as $$
+begin
+  update public.team_invites set revoked_at = now()
+  where id = p_invite and public.has_permission(team_id,'invites','update');
+  if not found then
+    raise exception 'yetkisiz' using errcode = '42501';
+  end if;
+end $$;
+
+create or replace function public.join_team(p_code text)
+returns uuid language plpgsql security definer set search_path = '' as $$
+declare v_inv public.team_invites;
+begin
+  if auth.uid() is null then
+    raise exception 'oturum gerekli' using errcode = '42501';
+  end if;
+  update public.team_invites set used_count = used_count + 1
+  where code = upper(trim(p_code)) and revoked_at is null
+    and expires_at > now() and used_count < max_uses
+  returning * into v_inv;
+  if not found then
+    raise exception 'kod geçersiz veya süresi dolmuş' using errcode = 'P0002';
+  end if;
+  -- Aynı takıma ikinci üyelik veya ikinci dövüşçü üyeliği benzersiz indekse takılır (23505),
+  -- kod kullanım sayısı da geri alınır
+  insert into public.team_members (team_id, user_id, role_id) values (v_inv.team_id, auth.uid(), v_inv.role_id);
+  if v_inv.role_id = (select id from public.roles where code = 'fighter') then
+    insert into public.fighter_profiles (user_id) values (auth.uid()) on conflict do nothing;
+  end if;
+  return v_inv.team_id;
+end $$;
+
+-- Ekip rolleri arasında değişiklik veya üyeyi çıkarma.
+-- Dövüşçü ↔ ekip dönüşümü yoktur: çıkarılır, yeni kodla katılır.
+create or replace function public.manage_member(p_member uuid, p_role text, p_discipline text, p_remove boolean)
+returns void language plpgsql security definer set search_path = '' as $$
+declare v_old text; v_team uuid;
+begin
+  select r.code, m.team_id into v_old, v_team
+  from public.team_members m join public.roles r on r.id = m.role_id
+  where m.id = p_member and m.status = 'active';
+  if not found or p_remove is null or not public.has_permission(v_team,'members','update') then
+    raise exception 'yetkisiz' using errcode = '42501';
+  end if;
+  if not p_remove and (p_role is null or p_role not in ('head_coach','assistant_coach','physio_sc','fighter')
+                       or (v_old = 'fighter') <> (p_role = 'fighter')) then
+    raise exception 'geçersiz rol değişimi' using errcode = '23514';
+  end if;
+  if v_old = 'head_coach' and (p_remove or p_role <> 'head_coach')
+     and (select count(*) from public.team_members m join public.roles r on r.id = m.role_id
+          where m.team_id = v_team and m.status = 'active' and r.code = 'head_coach') <= 1 then
+    raise exception 'takımda en az bir baş antrenör kalmalı' using errcode = '23514';
+  end if;
+  if p_remove then
+    update public.team_members set status = 'removed', left_at = now() where id = p_member;
+  else
+    update public.team_members
+    set role_id = (select id from public.roles where code = p_role), discipline = p_discipline
+    where id = p_member;
+  end if;
+end $$;
+
+create or replace function public.leave_team(p_team uuid)
+returns void language plpgsql security definer set search_path = '' as $$
+begin
+  if public.my_role(p_team) = 'head_coach'
+     and (select count(*) from public.team_members m join public.roles r on r.id = m.role_id
+          where m.team_id = p_team and m.status = 'active' and r.code = 'head_coach') <= 1
+     and (select count(*) from public.team_members where team_id = p_team and status = 'active') > 1 then
+    raise exception 'önce başka bir baş antrenör ata' using errcode = '23514';
+  end if;
+  update public.team_members set status = 'left', left_at = now()
+  where user_id = auth.uid() and team_id = p_team and status = 'active';
+end $$;
+
+do $$
+declare f text;
+begin
+  foreach f in array array['create_team(text)','create_invite(uuid,text,int,int)','revoke_invite(uuid)',
+    'join_team(text)','manage_member(uuid,text,text,boolean)','leave_team(uuid)'] loop
+    execute format('revoke execute on function public.%s from public, anon', f);
+    execute format('grant execute on function public.%s to authenticated', f);
+  end loop;
+end $$;
+
+-- Dövüşçü antrenmanda yalnız durum, RPE ve kendi notunu değiştirir
+create or replace function public.guard_training_update()
+returns trigger language plpgsql set search_path = '' as $$
+begin
+  if public.my_role(old.team_id) = 'fighter' and (
+       (to_jsonb(new) - array['status','rpe','fighter_note','version'])
+       is distinct from (to_jsonb(old) - array['status','rpe','fighter_note','version'])
+       or new.status = 'cancelled' or old.status = 'cancelled') then
+    raise exception 'yetkisiz alan' using errcode = '42501';
+  end if;
+  return new;
+end $$;
+create trigger training_guard before update on public.training_sessions
+  for each row execute function public.guard_training_update();
+
+-- "Sparring Yasak" bayrağı varken sparring kaydı açılamaz
+create or replace function public.guard_sparring()
+returns trigger language plpgsql security definer set search_path = '' as $$
+begin
+  if exists (select 1 from public.training_restrictions t
+             where t.team_id = new.team_id and t.fighter_id = new.fighter_id and t.level = 'no_sparring'
+               and new.session_date >= t.starts_on
+               and (t.ends_on is null or new.session_date <= t.ends_on)) then
+    raise exception 'dövüşçüde sparring yasağı var' using errcode = '23514';
+  end if;
+  return new;
+end $$;
+create trigger sparring_guard before insert or update of session_date, fighter_id on public.sparring_sessions
+  for each row execute function public.guard_sparring();
+
+create or replace function public.sync_injury_status()
+returns trigger language plpgsql set search_path = '' as $$
+begin
+  update public.injuries set status = new.status where id = new.injury_id;
+  return new;
+end $$;
+create trigger injury_status_sync after insert on public.injury_updates
+  for each row execute function public.sync_injury_status();
+
+create or replace function public.set_is_fighter()
+returns trigger language plpgsql set search_path = '' as $$
+begin
+  new.is_fighter := exists (select 1 from public.roles where id = new.role_id and code = 'fighter');
+  return new;
+end $$;
+create trigger member_is_fighter before insert or update on public.team_members
+  for each row execute function public.set_is_fighter();
+
+-- Uygulama okuduğu version değerini geri gönderir; eskiyse reddedilir (HTTP 409)
+create or replace function public.check_version()
+returns trigger language plpgsql set search_path = '' as $$
+begin
+  if new.version is distinct from old.version then
+    raise exception 'kayıt başkası tarafından değiştirildi' using errcode = 'PT409';
+  end if;
+  new.version := old.version + 1;
+  return new;
+end $$;
+
+create or replace function public.lock_team_id()
+returns trigger language plpgsql set search_path = '' as $$
+begin
+  if new.team_id is distinct from old.team_id then
+    raise exception 'takım değiştirilemez' using errcode = '42501';
+  end if;
+  return new;
+end $$;
+
+do $$
+declare t text;
+begin
+  foreach t in array array['opponents','fight_camps','training_sessions','sparring_sessions',
+    'sparring_rounds','injuries','opponent_analyses','round_analyses'] loop
+    execute format('create trigger version_check before update on public.%I
+      for each row execute function public.check_version()', t);
+  end loop;
+  foreach t in array array['opponents','fights','fight_camps','weight_logs','daily_checkins','injuries',
+    'pain_reports','training_restrictions','training_sessions','sparring_sessions'] loop
+    execute format('create trigger team_lock before update on public.%I
+      for each row execute function public.lock_team_id()', t);
+  end loop;
+end $$;
+```
+Bildirim tetikleyicileri: [notification modülü](modules/notification.md).
+
+## Adım 2 düzeltmeleri
+Güncel ve geçerli SQL `supabase/migrations/` altındadır; yukarıdaki bloklardan şu noktalarda ayrılır.
+
+| # | Sorun | Düzeltme |
+|---|---|---|
+| 1 | Yeni Supabase projelerinde tablolara izin otomatik verilmeyebilir; verildiğinde de `truncate` gibi fazla yetki içerir | `0002` önce `anon` ve `authenticated` yetkilerini sıfırlar, gerekenleri açıkça verir |
+| 2 | Fonksiyonlar varsayılan olarak herkese (oturumsuz dahil) çalıştırılabilir | Tüm fonksiyonlarda `execute` geri alınır, yalnız gerekenlere `authenticated` verilir |
+| 3 | `is_team_fighter` takımda olmayan birine de cevap veriyordu | Çağıranın o takımda üye olması şartı eklendi |
+| 4 | İki Baş Antrenör aynı anda birbirinin rolünü düşürürse takım Baş Antrenörsüz kalabiliyordu | `manage_member` ve `leave_team` takım satırını kilitler |
+| 5 | 1 harfli veya 80'den uzun adla kayıt hata veriyordu | `handle_new_user` adı kırpar, kısaysa varsayılan ad yazar |
+| 6 | Analiz başkasının adına oluşturulabiliyordu | `oa_ins`: `author_id = auth.uid()` |
+| 7 | Takımdan çıkarılan üye eski bildirimlerden takım verisi okuyordu (BR-09) | Takım bildirimi yalnız aktif üyeye görünür |
+| 8 | Ağrı bildiriminin içeriği ekip tarafından değiştirilebiliyor, `reviewed` olarak eklenebiliyordu | Güncellemede yalnız `status`; ekleme yalnız `new` |
+| 9 | `fighter_profiles.user_id` güncellenebiliyordu | Güncelleme izni yalnız sportif alanlarda |
+
+## Hesap silme
+Mağaza kuralları gereği uygulama içinden yapılır (S08). `delete-account` Edge Function, çağıranın kimliğini doğrular ve yalnız o hesabı `service_role` ile siler (anahtar sunucuda kalır). Üyesi olduğu herhangi bir takımda başka üyeler varken tek Baş Antrenör ise silinemez; önce devretmelidir.
+
+> Bu SQL henüz bir veritabanında çalıştırılmadı. [Test planındaki](08-test-plan.md) güvenlik testleriyle doğrulanmalıdır.

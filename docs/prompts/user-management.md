@@ -1,0 +1,21 @@
+# Prompt 04 — Takım, Davet ve Profil (v3)
+
+**Ekle:** `00`, `04`, `05`, `06`, `modules/role-management.md`, `modules/user-management.md`
+
+```text
+Görev: S05, S07, S08, S10–S12'ü geliştir.
+- TeamRepository, InviteRepository, ProfileRepository.
+- Üyelik işlemleri yalnız RPC ile.
+- Takım seçici ve "Takım ekle" (FR-34); takım değişince önbelleği temizle.
+- S12'de Kopyala ve Paylaş (share_plus) butonları; paylaşım metni modül dokümanındaki gibi.
+- delete-account Edge Function: kullanıcıyı JWT'den belirle (gövdeden kimlik alma),
+  tek baş antrenör kuralını kontrol et, service_role yalnız sunucuda.
+- Çıkış, ayrılma ve üyelik değişiminde önbelleği temizle.
+- Yıkıcı işlemlerde onay; her ekranda loading/error/empty.
+```
+
+## Kabul kriterleri
+- [ ] Dört rol de takıma girebiliyor
+- [ ] Geçersiz kod anlaşılır hata veriyor
+- [ ] Son Baş Antrenör korunuyor
+- [ ] Hesap silme çalışıyor

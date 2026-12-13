@@ -1,0 +1,149 @@
+# 05 — UI/UX Rehberi
+
+## Tasarım dili
+- Koyu tema varsayılan; açık tema seçeneği.
+- Zemin `#0F1115`, kart `#1A1D24`, vurgu `#E5383B`, başarı `#2FBF71`, uyarı `#F4A300`.
+- Tek elle kullanım: ana işlem altta, dokunma alanı ≥ 48 dp.
+- Kısa girişler alttan açılan panelde (bottom sheet); sayılar için sayısal klavye.
+- Renk tek başına anlam taşımaz (bayraklarda ikon + metin).
+
+## Seçilen stil: "Köşe" (13.12.2026)
+- Koyu zemin, köşeleri yuvarlak kartlar, kırmızı vurgu.
+- Ana sayfada tek büyük öğe: maça kalan gün (dövüşçü).
+- Uyarı bayrağı en üstte, kırmızı çerçeveli şerit; her zaman ikon + yazı.
+- Ana işlem dolu kırmızı buton, ikincil işlem çerçeveli buton.
+- Grafikler (`fl_chart`) yalnız üç yerde: ana sayfa kilo kartında küçük eğilim çizgisi, S19, S32.
+- Renkler koda sabit yazılmaz, temadan alınır (açık tema da çalışsın).
+
+## Takım seçici
+Ana sayfanın üstünde aktif takımın adı ve rolü yazar; dokununca üyelikler ve "Takım ekle" açılır. Takım değişince ana sayfaya dönülür, alt menü o takımdaki role göre kurulur. Tablolardaki yetkiler **aktif takımdaki** role göredir.
+
+## Ortak durumlar
+Loading: iskelet kart · Empty: ikon + açıklama + (yetki varsa) ekle butonu · Error: mesaj + "Tekrar dene".
+
+## Ekranlar (31)
+S13 ve S33 numaraları boştur (13.12.2026'da kapsamdan çıkarıldı).
+B = Baş Antrenör, A = Branş Antrenörü, F = Fizyo/Kondisyoner, D = Dövüşçü.
+✎ yazabilir, 👁 okur, – erişemez.
+
+| ID | Ekran | B | A | F | D | Öncelik |
+|---|---|---|---|---|---|---|
+| S01 | Splash | ✎ | ✎ | ✎ | ✎ | P1 |
+| S02 | Giriş | ✎ | ✎ | ✎ | ✎ | P1 |
+| S03 | Kayıt + açık rıza | ✎ | ✎ | ✎ | ✎ | P1 |
+| S04 | Şifre sıfırlama | ✎ | ✎ | ✎ | ✎ | P2 |
+| S05 | Takım kur / Koda katıl (ilk giriş veya "Takım ekle") | ✎ | ✎ | ✎ | ✎ | P1 |
+| S06 | Ana sayfa | 👁 | 👁 | 👁 | 👁 | P1 |
+| S07 | Profil | ✎ | ✎ | ✎ | ✎ | P1 |
+| S08 | Ayarlar, ayrıl, hesabı sil | ✎ | ✎ | ✎ | ✎ | P2 |
+| S09 | Bildirimler | ✎ | ✎ | ✎ | ✎ | P1 |
+| S10 | Takım ve üyeler | ✎ | 👁 | 👁 | 👁 | P1 |
+| S11 | Üye detayı / rol | ✎ | – | – | – | P1 |
+| S12 | Davet kodları | ✎ | – | – | – | P1 |
+| S14 | Dövüşçü listesi | 👁 | 👁 | 👁 | – | P1 |
+| S15 | Dövüşçü detayı | ✎ | 👁 | 👁 | – | P1 |
+| S16 | Dövüş kampı listesi | 👁 | 👁 | 👁 | 👁 | P1 |
+| S17 | Kamp detayı | 👁 | 👁 | 👁 | 👁 | P1 |
+| S18 | Kamp formu + hedefler | ✎ | – | – | – | P1 |
+| S19 | Kilo grafiği | ✎ | – | 👁 | ✎ | P1 |
+| S20 | Günlük giriş (tartı, uyku, yorgunluk) | ✎ | – | – | ✎ | P1 |
+| S21 | Ağrı bildirimi | – | – | – | ✎ | P1 |
+| S22 | Antrenman takvimi | ✎ | 👁 | ✎ | 👁 | P1 |
+| S23 | Antrenman detayı / formu | ✎ | 👁 | ✎ | ✎ | P1 |
+| S24 | Sparring listesi | ✎ | ✎ | – | 👁 | P1 |
+| S25 | Sparring detayı ve rauntlar | ✎ | ✎ | – | 👁 | P1 |
+| S26 | Sakatlık listesi + gelen ağrı bildirimleri | ✎ | – | ✎ | 👁 | P1 |
+| S27 | Sakatlık detayı / rehabilitasyon | ✎ | – | ✎ | 👁 | P1 |
+| S28 | Kısıtlama bayrakları | ✎ | 👁 | ✎ | 👁 | P1 |
+| S29 | Rakip listesi | ✎ | ✎ | – | – | P1 |
+| S30 | Rakip detayı / formu | ✎ | ✎ | – | 👁 | P1 |
+| S31 | Raunt analizi | ✎ | ✎ | – | 👁 | P1 |
+| S32 | Raporlar | 👁 | 👁 | 👁 | 👁 | P2 |
+
+## Rotalar
+| Ekran | Rota | Ekran | Rota |
+|---|---|---|---|
+| S01 | `/` | S18 | `/camps/edit` |
+| S02 | `/login` | S19 | `/camps/:id/weight` |
+| S03 | `/register` | S20 | `/daily` |
+| S04 | `/forgot` | S21 | `/pain/new` |
+| S05 | `/onboarding` | S22 | `/training` |
+| S06 | `/home` | S23 | `/training/:id` |
+| S07 | `/profile` | S24 | `/sparring` |
+| S08 | `/settings` | S25 | `/sparring/:id` |
+| S09 | `/notifications` | S26 | `/health` |
+| S10 | `/team` | S27 | `/health/injuries/:id` |
+| S11 | `/team/members/:id` | S28 | `/health/restrictions` |
+| S12 | `/team/invites` | S29 | `/opponents` |
+| | | S30 | `/opponents/:id` |
+| S14 | `/fighters` | S31 | `/fights/:id/analysis` |
+| S15 | `/fighters/:id` | S32 | `/reports` |
+| S16 | `/camps` | | |
+| S17 | `/camps/:id` | S19 (dövüşçü sekmesi) | `/weight` |
+
+## Alt menü (en çok 5 sekme)
+| Rol | Sekmeler |
+|---|---|
+| Baş Antrenör | Ana Sayfa · Dövüşçüler · Kamplar · Takım · Profil |
+| Branş Antrenörü | Ana Sayfa · Dövüşçüler · Sparring · Rakipler · Profil |
+| Fizyo/Kondisyoner | Ana Sayfa · Dövüşçüler · Sağlık · Antrenman · Profil |
+| Dövüşçü | Ana Sayfa · Kilo · Antrenman · Kamp · Profil |
+
+## Navigasyon
+```mermaid
+flowchart TD
+  S01 -->|oturum yok| S02
+  S02 --> S03 & S04
+  S01 -->|takım yok| S05
+  S02 --> S05
+  S05 --> S06
+  S01 -->|takım var| S06
+  S06 --> S09 & S16 & S14
+  S10 --> S11 & S12
+  S14 --> S15 --> S17
+  S16 --> S17
+  S16 --> S18
+  S17 --> S19 --> S20
+  S17 --> S22 --> S23
+  S17 --> S24 --> S25
+  S17 --> S26 --> S27 --> S28
+  S17 --> S31
+  S29 --> S30
+```
+
+## Taslaklar
+
+**Takımsız kullanıcı (S05)**
+```
+┌──────────────────────────────┐
+│ Hoş geldin Emre              │
+│ Davet kodun var mı?          │
+│ [ _ _ _ _ _ _ _ _ _ _ ]      │
+│ [ TAKIMA KATIL ]             │
+│ ── veya ──                   │
+│ [ Yeni takım kur ]           │
+└──────────────────────────────┘
+```
+
+**Dövüşçü ana sayfa**
+```
+┌──────────────────────────────┐
+│ ⛔ SPARRING YASAK (diz)       │
+│ MAÇA 34 GÜN · vs. K. Aydın   │
+│ Sabah 74.6 kg  Hedefe 4.3 kg │
+│ Bugün 18:00 Kondisyon        │
+│ [ + SABAH GİRİŞİ ] [ Ağrım var ]│
+│ Ana · Kilo · Antr · Kamp · Profil│
+└──────────────────────────────┘
+```
+
+**Fizyoterapist ana sayfa**
+```
+┌──────────────────────────────┐
+│ Yeni ağrı bildirimi (1)      │
+│  Emre · sol diz · 6/10       │
+│ Aktif bayraklar (2)          │
+│ Yorgunluk ≥4: Can            │
+│ Kilo uyarısı: Emre           │
+└──────────────────────────────┘
+```
