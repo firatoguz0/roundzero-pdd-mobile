@@ -32,7 +32,7 @@ Sonraki sıra: `docs/prompts/prompt-log.md` içindeki liste.
 - [x] Android SDK kurulumu; `flutter doctor` Android satırı temiz
 - [ ] Giriş eklenince (adım 3) geçici geliştirici menüsünü (`lib/screens/dev_menu_screen.dart`) ve `active_role_provider` içindeki rol seçimini kaldır
 - [x] Supabase projesi açıldı, URL ve publishable anahtar `env.json` dosyasında (git'e eklenmez); bağlantı denendi (13.12.2026)
-- [ ] Projeyi GitHub'a gönder: https://github.com/firatoguz0/roundzero-pdd-mobile (depo var, şu an herkese açık, yalnız README; 13.12.2026)
+- [x] GitHub: https://github.com/firatoguz0/roundzero-pdd-mobile (herkese açık); her adım sonunda commit + push, numarası `docs/prompts/prompt-log.md` içine yazılır
 
 ## Bilinmesi gerekenler
 - Geçerli SQL `supabase/` altındadır; değişiklik yeni bir migration dosyasıyla yapılır (yüklenmiş dosyalar yeniden çalıştırılmaz).
