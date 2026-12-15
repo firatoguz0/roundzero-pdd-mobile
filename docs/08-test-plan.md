@@ -50,6 +50,7 @@ Takım A: baş, branş, fizyo, dövüşçü1, dövüşçü2. Takım B: baş, dö
 | SEC-15 | Ayrılan dövüşçü eski kaydı günceller; taslak analizi okur | 0 satır |
 | SEC-16 | Eski `version` ile güncelleme | PT409 |
 | SEC-17 | İki takımlı antrenör kaydın `team_id` değerini değiştirir | Ret |
+| SEC-18 | Sağlık verisi rızası olmadan (veya `false` ile) doğrudan hesap oluşturma | Ret (`23514`) |
 
 Örnek (SQL Editor):
 ```sql

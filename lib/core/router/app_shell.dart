@@ -12,7 +12,11 @@ class AppShell extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final tabs = ref.watch(activeRoleProvider).tabs;
+    final role = ref.watch(activeRoleProvider);
+    // Yönlendirme rolsüz kullanıcıyı buraya almaz; yine de menüsüz çizilir.
+    if (role == null) return Scaffold(body: shell);
+
+    final tabs = role.tabs;
     final selected = tabs.indexWhere((tab) => tab.branch == shell.currentIndex);
 
     return Scaffold(

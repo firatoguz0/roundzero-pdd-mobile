@@ -2,7 +2,7 @@
 
 | Gereksinim | Tablolar | Ekranlar | Prompt | Test | Durum |
 |---|---|---|---|---|---|
-| FR-01…03 | profiles | S01–S04 | 03 | T-01…03 | Yapılmadı |
+| FR-01…03 | profiles | S01–S04 | 03 | T-01…03, SEC-18 | Yapılmadı |
 | FR-04 | profiles, fighter_profiles | S07 | 04 | T-04 | Yapılmadı |
 | FR-05…07 | teams, team_members, team_invites | S05, S12 | 04 | T-05, T-06 | Yapılmadı |
 | FR-08 | team_members, roles, role_permissions | S10, S11 | 04 | T-07 | Yapılmadı |

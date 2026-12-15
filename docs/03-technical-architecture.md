@@ -45,7 +45,8 @@ supabase/
 - Oturum açılışında sırayla: oturum → profil → üyelik listesi → aktif takım → izinler. Üyelik yoksa S05'e gidilir.
 - `activeTeamProvider`: son seçilen takım cihazda saklanır; geçersizse ilk aktif üyelik seçilir. Takıma ait tüm provider'lar buna bağlıdır.
 - Uygulama ön plana gelince üyelik ve izinler yenilenir (rol değişmiş veya üye çıkarılmış olabilir).
-- Takım değişince veya çıkışta tüm provider önbelleği temizlenir.
+- Takım değişince veya çıkışta tüm provider önbelleği temizlenir. Kullanıcıya bağlı provider'lar (profil, üyelik, aktif takım, izin) kullanıcı kimliğine göre ayrı örnektir (`family`) ve oturum kapanınca silinir (`autoDispose`); yeni takıma bağlı provider'lar da bu kalıbı izler.
+- Yenileme (uygulama öne gelince) başarısız olursa son bilinen veriyle çalışmaya devam edilir; ilk yükleme başarısızsa S01 "Tekrar dene" gösterir, S05'e düşülmez.
 - Gönderim sırasında buton kilitlenir (çift kayıt olmaz); hata olursa form verisi korunur.
 - Tarihler cihazın yerel gününe göre gönderilir; `current_date` varsayılanına (UTC) güvenilmez.
 

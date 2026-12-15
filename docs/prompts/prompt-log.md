@@ -6,6 +6,7 @@ Her çalıştırmadan sonra bir satır ekle. Prompt metni değişirse sürümün
 |---|---|---|---|---|---|---|---|
 | 2026-12-13 | 01 project-setup | v1 | Claude Code / Sonnet 5.5 | analyze temiz, 6 test geçti, emülatörde açıldı | Gradle RAM sınırı 8→2 GB; NDK elle kuruldu | 03 (paket sürümleri) | dfe9864 |
 | 2026-12-13 | 02 database-implementation | v3 | Claude Code / Sonnet 5.5 | SQL ve testler yazıldı; yerel PostgreSQL 18'de 41 kontrol geçti; Supabase'e yüklendi, 41/41 geçti | - | 06, notification, weight-cut, reporting | dfe9864 |
+| 2026-12-15 | 03 authentication | v3 | Claude Code / Sonnet 5.5, Opus 5.5 (inceleme alt ajanı: Opus) | analyze temiz, 70 test geçti, debug APK derlendi; Opus incelemesi 12 bulgu verdi, 6'sı düzeltildi | - (Supabase panelinde e-posta onayı kapatıldı, en az şifre 8 yapıldı, `roundzero://reset` eklendi) | 03, 06, 07, 08, modules/user-management | (commit sonrası) |
 
 ## Çalıştırma notları
 Her prompt'un etkisi, sonradan istenenler ve düzeltmeler.
@@ -20,6 +21,30 @@ Her prompt'un etkisi, sonradan istenenler ve düzeltmeler.
 - Rapor view'ları adım 11 yerine bu adımda yazıldı (`modules/reporting.md`).
 - Yükleme sırasında: PowerShell komutu SQL Editor'e yapıştırıldı; `seed.sql` atlandığı için test ilk seferde hata verdi. Teste "önce seed.sql" kontrolü eklendi.
 
+### 03 authentication
+- Üretilen: `lib/services` (Supabase, güvenli oturum deposu), `lib/repositories` (auth, profile, team), `lib/models`, `lib/providers` (auth, profile, team, session), S01–S04 ekranları, geçici S05, `computeRedirect` + rol–rota tablosu (`screens.dart`), `0005_require_consent.sql`.
+- Kararlar: Supabase'de "Confirm email" kapalı (kod açık olursa "E-postanı doğrula" mesajı gösterir); S05'te geçici "Çıkış yap" düğmesi.
+- Geliştirici menüsü ve rol seçimi kaldırıldı.
+
+**Bağımsız inceleme (Opus alt ajanı, `high`) — 12 bulgu**
+
+| # | Önem | Bulgu | Karar |
+|---|---|---|---|
+| 1 | Yüksek | Rıza yalnız arayüzde zorunlu; doğrudan API ile rızasız hesap açılabiliyor | Düzeltildi: `0005` + SEC-18 (yerel PostgreSQL'de elle doğrulandı) |
+| 2 | Orta | Derin bağlantıyla (`access_token`) oturum değiştirme | Düzeltildi: yalnız `roundzero://reset?code=` kabul |
+| 3 | Orta | Çıkış–yeniden giriş + ağ hatasında eski veri, kullanıcıyı S05'e götürüyor | Düzeltildi: kullanıcıya göre `family` + `autoDispose`; test bozularak denendi, kırıldı |
+| 4 | Düşük | Kurtarma modu yalnız bellekte; uygulama kapanınca atlanıyor | Yapılmadı: risk düşük (e-posta erişimi kanıtlandı) |
+| 5 | Düşük | Kayıtta "hesap var" mesajı; sıfırlamada hız sınırı hatası yutuluyor | Yapılmadı: belge kuralı yalnız girişi kapsıyor; sıfırlama "her durumda aynı mesaj" kuralı gereği |
+| 6 | Düşük | Sunucuda şifre uzunluğu 6 | Kullanıcı Supabase panelinde 8 yaptı |
+| 7 | Düşük | Çevrimdışı çıkışta yanlış hata | Düzeltildi |
+| 8 | Düşük | Rota tablosunda unutulan rota herkese açık kalır, test yakalamıyor | Düzeltildi: router ↔ tablo karşılaştırma testi |
+| 9 | Düşük | Güvenli depo hatası uygulamayı çökertebilir | Düzeltildi: hata yutulur, başlatma hatasında açıklayıcı ekran |
+| 10 | Düşük | Test eksikleri, yanıltıcı test adı | Düzeltildi |
+| 11 | Düşük | Takım arkadaşları telefon ve rıza zamanını görüyor | Ertelendi: adım 4'te (profil) birlikte karar |
+| 12 | Düşük | Gelecek migration'larda varsayılan izinler | Ertelendi |
+
+- Adım 4 için notlar: koda katılınca/takım kurunca `/home`'a gidilmeli (hazır kullanıcı için `/onboarding` açık kalır); S05'teki "Çıkış yap" kalıcı mı karar verilmeli (gerekirse önce docs/05); `selectActiveTeamProvider` takım seçici için hazır.
+
 ## Doküman değişiklikleri
 | Tarih | Değişiklik |
 |---|---|
@@ -29,6 +54,7 @@ Her prompt'un etkisi, sonradan istenenler ve düzeltmeler.
 | 2026-12-13 | Denetim kaydı (FR-11, S33, audit_logs) ve rol yetkileri ekranı (FR-09, S13) çıkarıldı; 26 tablo, 31 ekran |
 | 2026-12-13 | 10 modül dokümanı 11 başlıklı şablona getirildi; `complete_fight` fonksiyonu ve 23503/P0002 hata kodları eklendi |
 | 2026-12-13 | Görsel stil "Köşe" seçildi; grafikler üç yerle sınırlı (05) |
+| 2026-12-13 | Bağımsız inceleme kuralı: adım 3 sonrası ve teslim öncesi Opus alt ajanı (CLAUDE.md) |
 
 ## Sıra
 01 → 02 → 03 → 04 → 09A → 05 → 06 → 07 → 08 → 09B → 10 → 11 → 12

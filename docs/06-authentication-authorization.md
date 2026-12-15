@@ -514,6 +514,16 @@ Güncel ve geçerli SQL `supabase/migrations/` altındadır; yukarıdaki bloklar
 | 8 | Ağrı bildiriminin içeriği ekip tarafından değiştirilebiliyor, `reviewed` olarak eklenebiliyordu | Güncellemede yalnız `status`; ekleme yalnız `new` |
 | 9 | `fighter_profiles.user_id` güncellenebiliyordu | Güncelleme izni yalnız sportif alanlarda |
 
+## Adım 3 düzeltmeleri
+Bağımsız inceleme sonrası (`supabase/migrations/0005_require_consent.sql`).
+
+| # | Sorun | Düzeltme |
+|---|---|---|
+| 10 | Rıza yalnız arayüzde zorunluydu; uygulamanın anahtarıyla doğrudan `signup` isteği rızasız hesap açabiliyordu ve sonradan rıza verme yolu yoktu | `handle_new_user`, `health_consent` değeri `true` değilse `23514` ile hata verir; hesap açılmaz. Hesabı panelden elle eklemek için `user_metadata` içinde `health_consent: true` verilmelidir |
+| 11 | `roundzero://reset#access_token=...` gibi bir derin bağlantı, kurbanın oturumunu saldırganın hesabıyla değiştirebiliyordu | Yalnız `roundzero://reset?code=...` kabul edilir (`isPasswordResetLink`); `code` yalnız bu telefondaki PKCE doğrulayıcısıyla işe yarar |
+| 12 | Çıkış yapıp tekrar girince, ağ hatasında eski oturumun üyelik listesi kullanılıyor ve kullanıcı yanlışlıkla S05'e düşüyordu | Üyelik, profil, aktif takım ve izin provider'ları kullanıcıya göre ayrı örnek (`family`) ve oturum kapanınca silinir (`autoDispose`) |
+| 13 | Güvenli depo (Keystore) bozulursa uygulama açılışta çökebilirdi; çevrimdışı çıkışta yanlış "Bağlantı yok" hatası çıkıyordu | Depo hataları "kayıt yok" sayılır, başlatma hatasında bozuk oturum silinip açıklayıcı ekran gösterilir; çıkış, yerel oturum silindiyse her zaman başarılıdır |
+
 ## Hesap silme
 Mağaza kuralları gereği uygulama içinden yapılır (S08). `delete-account` Edge Function, çağıranın kimliğini doğrular ve yalnız o hesabı `service_role` ile siler (anahtar sunucuda kalır). Üyesi olduğu herhangi bir takımda başka üyeler varken tek Baş Antrenör ise silinemez; önce devretmelidir.
 

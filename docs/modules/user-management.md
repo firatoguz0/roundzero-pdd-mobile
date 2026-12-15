@@ -25,7 +25,7 @@ Kayıt, giriş, oturum, profil ve hesap silme. (FR-01…04, FR-10, FR-33)
 | S08 Ayarlar | Tema, çıkış, takımdan ayrıl, hesabı sil (iki adımlı onay) | İşlem sürerken butonlar kilitli |
 
 ## 5. Kullanıcı işlemleri ve iş kuralları
-- Kayıtta açık rıza zorunlu; zamanı `health_consent_at` alanına yazılır.
+- Kayıtta açık rıza zorunlu; zamanı `health_consent_at` alanına yazılır. Zorunluluk yalnız arayüzde değil veritabanındadır: `handle_new_user` rıza `true` değilse hesabı oluşturmaz (migration `0005`).
 - Profil satırını `handle_new_user` tetikleyicisi oluşturur; istemci ekleyemez.
 - Kullanıcı yalnız kendi `full_name`, `phone`, `avatar_url` alanlarını değiştirir.
 - Üyesi olan bir takımın tek Baş Antrenörü hesabını silemez.

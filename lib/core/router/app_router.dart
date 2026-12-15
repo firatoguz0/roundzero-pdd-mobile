@@ -2,10 +2,16 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../screens/dev_menu_screen.dart';
+import '../../providers/session_provider.dart';
+import '../../screens/auth/forgot_password_screen.dart';
+import '../../screens/auth/login_screen.dart';
+import '../../screens/auth/register_screen.dart';
+import '../../screens/auth/splash_screen.dart';
 import '../../screens/placeholder_screen.dart';
+import '../../screens/team/onboarding_screen.dart';
 import '../constants/team_role.dart';
 import 'app_shell.dart';
+import 'redirect.dart';
 
 /// Yer tutucu ekrana giden bir rota üretir.
 GoRoute _page(
@@ -67,21 +73,27 @@ List<RouteBase> _branchRoutes(AppTab tab) => switch (tab) {
   AppTab.profile => [_page('/profile', 'S07', 'Profil')],
 };
 
-/// Giriş ve yetki yönlendirmeleri Adım 3'te eklenecek.
+/// Uygulamanın tüm rotaları ve oturum/rol yönlendirmesi.
+///
+/// `redirect`, oturum durumuna göre kullanıcıyı doğru ekrana taşır
+/// (kurallar: `computeRedirect`). Bu yalnız kullanıcı deneyimidir; gerçek
+/// yetkiyi veritabanı denetler (docs/06).
 final routerProvider = Provider<GoRouter>((ref) {
+  // Oturum durumu değişince GoRouter'a "yönlendirmeyi yeniden değerlendir" der.
+  final refresh = ValueNotifier<int>(0);
+  ref.listen(sessionProvider, (_, _) => refresh.value++);
+
   final router = GoRouter(
     initialLocation: '/',
+    refreshListenable: refresh,
+    redirect: (_, state) =>
+        computeRedirect(ref.read(sessionProvider), state.uri.path),
     routes: [
-      GoRoute(
-        path: '/',
-        builder: (_, _) => kDebugMode
-            ? const DevMenuScreen()
-            : const PlaceholderScreen(id: 'S01', title: 'RoundZero'),
-      ),
-      _page('/login', 'S02', 'Giriş'),
-      _page('/register', 'S03', 'Kayıt'),
-      _page('/forgot', 'S04', 'Şifre sıfırlama'),
-      _page('/onboarding', 'S05', 'Takım kur / Koda katıl'),
+      GoRoute(path: '/', builder: (_, _) => const SplashScreen()),
+      GoRoute(path: '/login', builder: (_, _) => const LoginScreen()),
+      GoRoute(path: '/register', builder: (_, _) => const RegisterScreen()),
+      GoRoute(path: '/forgot', builder: (_, _) => const ForgotPasswordScreen()),
+      GoRoute(path: '/onboarding', builder: (_, _) => const OnboardingScreen()),
       _page('/settings', 'S08', 'Ayarlar'),
       _page('/notifications', 'S09', 'Bildirimler'),
       _page('/daily', 'S20', 'Günlük giriş'),
@@ -97,6 +109,9 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
     ],
   );
-  ref.onDispose(router.dispose);
+  ref.onDispose(() {
+    router.dispose();
+    refresh.dispose();
+  });
   return router;
 });

@@ -30,7 +30,7 @@ insert into tap (line) select * from no_plan();
 -- 06 B baş, 07 B dövüşçü3, 08 A'dan çıkarılan fizyo, 09 A'dan ayrılan dövüşçü4
 insert into auth.users (id, email, raw_user_meta_data)
 select ('00000000-0000-4000-8000-00000000000' || i)::uuid, 'sec' || i || '@example.test',
-       json_build_object('full_name', 'Test ' || i)::jsonb
+       json_build_object('full_name', 'Test ' || i, 'health_consent', true)::jsonb
 from generate_series(1, 9) i;
 
 insert into teams (id, name) values
@@ -88,6 +88,19 @@ insert into opponent_analyses (fight_id, summary) values
   ('20000000-0000-4000-8000-000000000009', 'Taslak 4');
 
 update team_members set status = 'removed' where user_id = '00000000-0000-4000-8000-000000000008';
+
+-- ── SEC-18 Rızasız hesap açılamaz (0005) ───────────────────────────────
+insert into tap (line) select throws_ok($q$
+  insert into auth.users (id, email, raw_user_meta_data)
+  values ('00000000-0000-4000-8000-0000000000a1', 'rizasiz1@example.test', '{"full_name":"Rızasız"}'::jsonb)
+$q$, '23514', null, 'SEC-18 rıza bilgisi olmadan hesap açılamaz');
+insert into tap (line) select throws_ok($q$
+  insert into auth.users (id, email, raw_user_meta_data)
+  values ('00000000-0000-4000-8000-0000000000a2', 'rizasiz2@example.test', '{"full_name":"Rızasız","health_consent":false}'::jsonb)
+$q$, '23514', null, 'SEC-18 rıza false ise hesap açılamaz');
+insert into tap (line) select is(
+  (select count(*) from public.profiles where health_consent_at is null), 0::bigint,
+  'SEC-18 rızasız profil yok; tüm profillerde rıza zamanı dolu');
 update team_members set status = 'left' where user_id = '00000000-0000-4000-8000-000000000009';
 
 -- ── SEC-01 Oturumsuz ───────────────────────────────────────────────────

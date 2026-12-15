@@ -1,0 +1,90 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../core/constants/team_role.dart';
+import '../models/membership.dart';
+import '../models/permissions.dart';
+import 'auth_provider.dart';
+import 'repository_providers.dart';
+
+// Kullanıcıya bağlı üç provider (üyelik, aktif takım, izin) "family" +
+// "autoDispose" olarak kurulur: her kullanıcı için ayrı örnek açılır ve oturum
+// kapanınca silinir. Böylece çıkış yapıp tekrar girince eski kullanıcının
+// (veya eski oturumun) verisi, ağ hatası gibi durumlarda yeni oturuma
+// karışmaz. Ekranlar aşağıdaki "geçerli kullanıcı" provider'larını kullanır.
+
+/// Bir kullanıcının aktif üyelikleri. Boş liste = takımsız kullanıcı (S05).
+final membershipsByUserProvider = FutureProvider.autoDispose
+    .family<List<Membership>, String>(
+      (ref, userId) => ref.watch(teamRepositoryProvider).fetchMemberships(userId),
+    );
+
+/// Oturum açık kullanıcının üyelikleri.
+final membershipsProvider = Provider.autoDispose<AsyncValue<List<Membership>>>((ref) {
+  final userId = ref.watch(authUserIdProvider);
+  if (userId == null) return const AsyncData([]);
+  return ref.watch(membershipsByUserProvider(userId));
+});
+
+/// Şu an çalışılan takım. Takıma ait tüm provider'lar buna bağlanır.
+///
+/// Son seçilen takım cihazda saklanır; geçersizse (ör. takımdan çıkarılmışsa)
+/// ilk aktif üyelik seçilir. Üyelik yoksa `null`.
+class ActiveTeam extends AsyncNotifier<Membership?> {
+  ActiveTeam(this.userId);
+
+  final String userId;
+
+  @override
+  Future<Membership?> build() async {
+    final memberships = await ref.watch(membershipsByUserProvider(userId).future);
+    if (memberships.isEmpty) return null;
+
+    final savedTeamId = await ref.read(activeTeamStoreProvider).read(userId);
+    return memberships.firstWhere(
+      (m) => m.teamId == savedTeamId,
+      orElse: () => memberships.first,
+    );
+  }
+
+  Future<void> select(String teamId) async {
+    final memberships = ref.read(membershipsByUserProvider(userId)).value ?? const [];
+    final target = memberships.where((m) => m.teamId == teamId).firstOrNull;
+    if (target == null) return;
+    await ref.read(activeTeamStoreProvider).write(userId, teamId);
+    state = AsyncData(target);
+  }
+}
+
+final activeTeamByUserProvider = AsyncNotifierProvider.autoDispose
+    .family<ActiveTeam, Membership?, String>(ActiveTeam.new);
+
+/// Oturum açık kullanıcının aktif takımı.
+final activeTeamProvider = Provider.autoDispose<AsyncValue<Membership?>>((ref) {
+  final userId = ref.watch(authUserIdProvider);
+  if (userId == null) return const AsyncData(null);
+  return ref.watch(activeTeamByUserProvider(userId));
+});
+
+/// Takım seçiciden çağrılır (adım 4): `ref.read(selectActiveTeamProvider)(teamId)`.
+final selectActiveTeamProvider =
+    Provider.autoDispose<Future<void> Function(String teamId)>((ref) {
+      final userId = ref.watch(authUserIdProvider);
+      return (teamId) async {
+        if (userId == null) return;
+        await ref.read(activeTeamByUserProvider(userId).notifier).select(teamId);
+      };
+    });
+
+/// Bir rolün izinleri. İzinler role bağlıdır; rol değişince yeni örnek açılır,
+/// önceki rolün izinleri bir an bile görünmez.
+final permissionsByRoleProvider = FutureProvider.autoDispose
+    .family<Permissions, TeamRole>(
+      (ref, role) => ref.watch(teamRepositoryProvider).fetchPermissions(role),
+    );
+
+/// Aktif takımdaki rolün izinleri. Yalnız arayüz içindir; asıl kontrol RLS'tedir.
+final permissionsProvider = Provider.autoDispose<AsyncValue<Permissions>>((ref) {
+  final role = ref.watch(activeTeamProvider).value?.role;
+  if (role == null) return const AsyncData(Permissions.none());
+  return ref.watch(permissionsByRoleProvider(role));
+});

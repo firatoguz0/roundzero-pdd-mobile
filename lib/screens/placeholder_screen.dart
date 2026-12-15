@@ -1,6 +1,4 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:go_router/go_router.dart';
 
 /// Henüz geliştirilmemiş ekranların yer tutucusu.
 /// Her ekran kendi adımında gerçek haliyle değiştirilecek.
@@ -13,17 +11,7 @@ class PlaceholderScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: Text(title),
-        actions: [
-          if (kDebugMode)
-            IconButton(
-              tooltip: 'Ekran listesi',
-              icon: const Icon(Icons.apps),
-              onPressed: () => context.go('/'),
-            ),
-        ],
-      ),
+      appBar: AppBar(title: Text(title)),
       body: Center(child: Text('$id · Yapım aşamasında')),
     );
   }

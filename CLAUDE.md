@@ -11,7 +11,13 @@ MMA dövüş kampı ve performans analiz mobil uygulaması. Flutter + Supabase. 
 - Adımlara henüz hâkim değil: işe başlamadan **ne yapacağını ve nedenini** sade Türkçeyle anlat, onay bekle.
 - Acele etme; bir seferde tek adım. İstenmeden bir sonraki adıma geçme.
 - Adım bitince neyi nasıl deneyeceğini madde madde söyle ve kodun önemli kısmını açıkla (sunumda sorulacak).
-- Alt ajan kullanma.
+- Alt ajan kullanma. Tek istisna aşağıdaki iki inceleme.
+
+## Bağımsız inceleme (alt ajan)
+- **Ne zaman:** (1) adım 3 (authentication) bitince, commit'ten önce; (2) teslimden önce, adım 13 (testing) sonunda.
+- **Nasıl:** `general-purpose` alt ajanı, `model: opus`, `effort: high`. Kodu ve dosyaları değiştirmez, veritabanına yazmaz.
+- **Ne inceler:** (1)'de `supabase/`, `lib/` ve `test/`; (2)'de tüm proje ve dokümanlarla tutarlılık. Güvenlik açıkları ve hatalar, önem sırasıyla, dosya ve satır göstererek.
+- **Sonrası:** Bulguları doğrula, kullanıcıya sade Türkçeyle anlat, onay alınca düzelt. Sonucu `docs/prompts/prompt-log.md` içine yaz.
 
 ## Her oturumda
 1. Önce `DURUM.md` ve `docs/00-ai-working-rules.md` dosyalarını oku.

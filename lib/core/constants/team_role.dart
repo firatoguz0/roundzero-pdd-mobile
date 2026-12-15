@@ -58,4 +58,12 @@ enum TeamRole {
   final String code;
   final String label;
   final List<AppTab> tabs;
+
+  /// `roles.code` değerinden rolü bulur; bilinmeyen kod `null` döner.
+  static TeamRole? fromCode(String? code) {
+    for (final role in values) {
+      if (role.code == code) return role;
+    }
+    return null;
+  }
 }
