@@ -23,7 +23,7 @@ Her prompt'un etkisi, sonradan istenenler ve düzeltmeler.
 
 ### 03 authentication
 - Üretilen: `lib/services` (Supabase, güvenli oturum deposu), `lib/repositories` (auth, profile, team), `lib/models`, `lib/providers` (auth, profile, team, session), S01–S04 ekranları, geçici S05, `computeRedirect` + rol–rota tablosu (`screens.dart`), `0005_require_consent.sql`.
-- Kararlar: Supabase'de "Confirm email" kapalı (kod açık olursa "E-postanı doğrula" mesajı gösterir); S05'te geçici "Çıkış yap" düğmesi.
+- Kararlar: Supabase'de "Confirm email" kapalı (kod açık olursa "E-postanı doğrula" mesajı gösterir); S05'te "Çıkış yap" düğmesi (önce geçici, sonra kalıcı olmasına karar verildi).
 - Geliştirici menüsü ve rol seçimi kaldırıldı.
 
 **Bağımsız inceleme (Opus alt ajanı, `high`) — 12 bulgu**
@@ -43,7 +43,7 @@ Her prompt'un etkisi, sonradan istenenler ve düzeltmeler.
 | 11 | Düşük | Takım arkadaşları telefon ve rıza zamanını görüyor | Ertelendi: adım 4'te (profil) birlikte karar |
 | 12 | Düşük | Gelecek migration'larda varsayılan izinler | Ertelendi |
 
-- Adım 4 için notlar: koda katılınca/takım kurunca `/home`'a gidilmeli (hazır kullanıcı için `/onboarding` açık kalır); S05'teki "Çıkış yap" kalıcı mı karar verilmeli (gerekirse önce docs/05); `selectActiveTeamProvider` takım seçici için hazır.
+- Adım 4 için notlar: koda katılınca/takım kurunca `/home`'a gidilmeli (hazır kullanıcı için `/onboarding` açık kalır); S05'teki "Çıkış yap" **kalıcı olacak** (karar 15.12.2026; önce docs/05 S05 taslağına eklenecek); `selectActiveTeamProvider` takım seçici için hazır.
 
 ## Doküman değişiklikleri
 | Tarih | Değişiklik |
@@ -55,6 +55,7 @@ Her prompt'un etkisi, sonradan istenenler ve düzeltmeler.
 | 2026-12-13 | 10 modül dokümanı 11 başlıklı şablona getirildi; `complete_fight` fonksiyonu ve 23503/P0002 hata kodları eklendi |
 | 2026-12-13 | Görsel stil "Köşe" seçildi; grafikler üç yerle sınırlı (05) |
 | 2026-12-13 | Bağımsız inceleme kuralı: adım 3 sonrası ve teslim öncesi Opus alt ajanı (CLAUDE.md) |
+| 2026-12-15 | Sağlık rızası veritabanında da zorunlu (06 "Adım 3 düzeltmeleri" #10–13, 0005, SEC-18 → 08 ve 07, user-management); provider önbelleği kullanıcıya göre ayrı ve oturumla silinir (03) |
 
 ## Sıra
 01 → 02 → 03 → 04 → 09A → 05 → 06 → 07 → 08 → 09B → 10 → 11 → 12
