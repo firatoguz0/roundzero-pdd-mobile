@@ -40,7 +40,8 @@ Sonraki sıra: `docs/prompts/prompt-log.md` içindeki liste.
 - [x] Adım 3'ün el testi (emülatörde)
 - [x] Adım 3 commit `a78871e`; numarası `prompt-log.md` içine yazıldı
 - [x] Adım 3 push edildi (GitHub, 155681d)
-- [ ] Adım 4'te: S05'teki geçici "Çıkış yap" kalıcı mı karar ver (gerekirse önce docs/05); profilde telefon/rıza zamanı görünürlüğü kararı (inceleme bulgusu 11)
+- [ ] Adım 4'te: S05'teki "Çıkış yap" düğmesi **kalıcı olacak** (karar 15.12.2026: takımsız kullanıcı Ayarlar'a giremediği için başka çıkış yolu yok). Önce `docs/05` S05 taslağına "Çıkış yap" eklenecek, sonra kodda "GEÇİCİ" notları kaldırılacak
+- [ ] Adım 4'te: profilde telefon/rıza zamanı görünürlüğü kararı (inceleme bulgusu 11)
 
 ## Bilinmesi gerekenler
 - Geçerli SQL `supabase/` altındadır; değişiklik yeni bir migration dosyasıyla yapılır (yüklenmiş dosyalar yeniden çalıştırılmaz).
