@@ -6,7 +6,7 @@ Her çalıştırmadan sonra bir satır ekle. Prompt metni değişirse sürümün
 |---|---|---|---|---|---|---|---|
 | 2026-12-13 | 01 project-setup | v1 | Claude Code / Sonnet 5.5 | analyze temiz, 6 test geçti, emülatörde açıldı | Gradle RAM sınırı 8→2 GB; NDK elle kuruldu | 03 (paket sürümleri) | dfe9864 |
 | 2026-12-13 | 02 database-implementation | v3 | Claude Code / Sonnet 5.5 | SQL ve testler yazıldı; yerel PostgreSQL 18'de 41 kontrol geçti; Supabase'e yüklendi, 41/41 geçti | - | 06, notification, weight-cut, reporting | dfe9864 |
-| 2026-12-15 | 03 authentication | v3 | Claude Code / Sonnet 5.5, Opus 5.5 (inceleme alt ajanı: Opus) | analyze temiz, 70 test geçti, debug APK derlendi; Opus incelemesi 12 bulgu verdi, 6'sı düzeltildi | - (Supabase panelinde e-posta onayı kapatıldı, en az şifre 8 yapıldı, `roundzero://reset` eklendi) | 03, 06, 07, 08, modules/user-management | (commit sonrası) |
+| 2026-12-15 | 03 authentication | v3 | Claude Code / Sonnet 5.5, Opus 5.5 (inceleme alt ajanı: Opus) | analyze temiz, 70 test geçti, debug APK derlendi; Opus incelemesi 12 bulgu verdi, 6'sı düzeltildi | - (Supabase panelinde e-posta onayı kapatıldı, en az şifre 8 yapıldı, `roundzero://reset` eklendi) | 03, 06, 07, 08, modules/user-management | a78871e |
 
 ## Çalıştırma notları
 Her prompt'un etkisi, sonradan istenenler ve düzeltmeler.

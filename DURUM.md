@@ -7,10 +7,10 @@
 
 - Adım 2 (database-implementation): `supabase/` altında şema, RLS, fonksiyonlar, view'lar, seed; Supabase'e yüklendi, `rls_test.sql` 41/41 geçti, Security Advisor uyarısız (13.12.2026). Supabase'de 26 tablo / 2 view sayımı ayrıca bildirilmedi (yerel denemede 26 tablo, hepsinde RLS)
 
-- Adım 3 (authentication): giriş, kayıt + rıza, şifre sıfırlama, güvenli oturum saklama, rol bazlı yönlendirme ve alt menü; 70 test geçti, debug APK derlendi (15.12.2026). Bağımsız Opus incelemesi yapıldı, düzeltmeler uygulandı (`prompt-log.md`). **Kodda bitti; el testi ve commit bekliyor** (aşağıya bak)
+- Adım 3 (authentication): giriş, kayıt + rıza, şifre sıfırlama, güvenli oturum saklama, rol bazlı yönlendirme ve alt menü; 70 test geçti, debug APK derlendi (15.12.2026). Bağımsız Opus incelemesi yapıldı, düzeltmeler uygulandı (`prompt-log.md`). `0005` Supabase'e yüklendi, `rls_test.sql` 44/44 geçti; emülatörde el testi yapıldı (kayıt → S05, çıkış/giriş, şifre sıfırlama e-postası). Commit `a78871e`, push bekliyor.
 
 ## Sıradaki adım
-Önce adım 3'ün kapanışı (aşağıdaki "Bekleyen işler"), sonra `docs/prompts/user-management.md` — takım, davet, profil (S05, S07, S08, S10–S12).
+`docs/prompts/user-management.md` — takım, davet, profil (S05, S07, S08, S10–S12).
 Sonraki sıra: `docs/prompts/prompt-log.md` içindeki liste.
 
 ## Yol haritası
@@ -36,9 +36,10 @@ Sonraki sıra: `docs/prompts/prompt-log.md` içindeki liste.
 - [x] Supabase projesi açıldı, URL ve publishable anahtar `env.json` dosyasında (git'e eklenmez); bağlantı denendi (13.12.2026)
 - [x] GitHub: https://github.com/firatoguz0/roundzero-pdd-mobile (herkese açık); her adım sonunda commit + push, numarası `docs/prompts/prompt-log.md` içine yazılır
 - [x] Supabase panel ayarları (adım 3): "Confirm email" kapalı, en az şifre uzunluğu 8, Redirect URL `roundzero://reset`
-- [ ] `supabase/migrations/0005_require_consent.sql` dosyasını Supabase SQL Editor'de çalıştır, sonra `rls_test.sql`'i yeniden çalıştır (beklenen: 44/44; SEC-18 ile 3 kontrol eklendi)
-- [ ] Adım 3'ün el testi (emülatörde): kayıt → S05 → çıkış → giriş; yanlış şifre; rızasız kayıt engeli; uygulamayı kapat-aç (oturum korunuyor)
-- [ ] Adım 3 commit + push; numarası `prompt-log.md` içine yazılır
+- [x] `0005_require_consent.sql` Supabase'e yüklendi, `rls_test.sql` 44/44 (15.12.2026)
+- [x] Adım 3'ün el testi (emülatörde)
+- [x] Adım 3 commit `a78871e`; numarası `prompt-log.md` içine yazıldı
+- [ ] Adım 3 push (GitHub)
 - [ ] Adım 4'te: S05'teki geçici "Çıkış yap" kalıcı mı karar ver (gerekirse önce docs/05); profilde telefon/rıza zamanı görünürlüğü kararı (inceleme bulgusu 11)
 
 ## Bilinmesi gerekenler
