@@ -7,7 +7,7 @@
 
 - Adım 2 (database-implementation): `supabase/` altında şema, RLS, fonksiyonlar, view'lar, seed; Supabase'e yüklendi, `rls_test.sql` 41/41 geçti, Security Advisor uyarısız (13.12.2026). Supabase'de 26 tablo / 2 view sayımı ayrıca bildirilmedi (yerel denemede 26 tablo, hepsinde RLS)
 
-- Adım 3 (authentication): giriş, kayıt + rıza, şifre sıfırlama, güvenli oturum saklama, rol bazlı yönlendirme ve alt menü; 70 test geçti, debug APK derlendi (15.12.2026). Bağımsız Opus incelemesi yapıldı, düzeltmeler uygulandı (`prompt-log.md`). `0005` Supabase'e yüklendi, `rls_test.sql` 44/44 geçti; emülatörde el testi yapıldı (kayıt → S05, çıkış/giriş, şifre sıfırlama e-postası). Commit `a78871e`, push bekliyor.
+- Adım 3 (authentication): giriş, kayıt + rıza, şifre sıfırlama, güvenli oturum saklama, rol bazlı yönlendirme ve alt menü; 70 test geçti, debug APK derlendi (15.12.2026). Bağımsız Opus incelemesi yapıldı, düzeltmeler uygulandı (`prompt-log.md`). `0005` Supabase'e yüklendi, `rls_test.sql` 44/44 geçti; emülatörde el testi yapıldı (kayıt → S05, çıkış/giriş, şifre sıfırlama e-postası). Commit `a78871e`, GitHub'a push edildi.
 
 ## Sıradaki adım
 `docs/prompts/user-management.md` — takım, davet, profil (S05, S07, S08, S10–S12).
@@ -39,7 +39,7 @@ Sonraki sıra: `docs/prompts/prompt-log.md` içindeki liste.
 - [x] `0005_require_consent.sql` Supabase'e yüklendi, `rls_test.sql` 44/44 (15.12.2026)
 - [x] Adım 3'ün el testi (emülatörde)
 - [x] Adım 3 commit `a78871e`; numarası `prompt-log.md` içine yazıldı
-- [ ] Adım 3 push (GitHub)
+- [x] Adım 3 push edildi (GitHub, 155681d)
 - [ ] Adım 4'te: S05'teki geçici "Çıkış yap" kalıcı mı karar ver (gerekirse önce docs/05); profilde telefon/rıza zamanı görünürlüğü kararı (inceleme bulgusu 11)
 
 ## Bilinmesi gerekenler
