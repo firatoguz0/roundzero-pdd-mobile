@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/constants/team_role.dart';
 import '../../core/errors/app_failure.dart';
 import '../../core/validators.dart';
 import '../../providers/profile_provider.dart';
@@ -81,7 +82,10 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   @override
   Widget build(BuildContext context) {
     final name = ref.watch(currentProfileProvider).value?.firstName;
-    final hasTeam = ref.watch(membershipsProvider).value?.isNotEmpty ?? false;
+    final memberships = ref.watch(membershipsProvider).value ?? const [];
+    final hasTeam = memberships.isNotEmpty;
+    // Kuran Baş Antrenör olur; kişi yalnız bir takımda Baş Antrenör olabilir.
+    final canCreate = !memberships.any((m) => m.role == TeamRole.headCoach);
     final text = Theme.of(context).textTheme;
 
     return Scaffold(
@@ -119,12 +123,16 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                       autocorrect: false,
                       maxLength: Validators.inviteCodeLength,
                       inputFormatters: [
-                        FilteringTextInputFormatter.allow(RegExp('[A-Za-z0-9]')),
+                        FilteringTextInputFormatter.allow(
+                          RegExp('[A-Za-z0-9]'),
+                        ),
                         _UpperCaseFormatter(),
                       ],
                       validator: Validators.inviteCode,
                       onChanged: (_) {
-                        if (_joinError != null) setState(() => _joinError = null);
+                        if (_joinError != null) {
+                          setState(() => _joinError = null);
+                        }
                       },
                       onFieldSubmitted: (_) => _join(),
                       decoration: InputDecoration(
@@ -134,44 +142,55 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                     ),
                   ),
                   const SizedBox(height: 8),
-                  SubmitButton(label: 'Takıma katıl', busy: _busy, onPressed: _join),
-                  const SizedBox(height: 24),
-                  const Row(
-                    children: [
-                      Expanded(child: Divider()),
-                      Padding(
-                        padding: EdgeInsets.symmetric(horizontal: 12),
-                        child: Text('veya'),
-                      ),
-                      Expanded(child: Divider()),
-                    ],
+                  SubmitButton(
+                    label: 'Takıma katıl',
+                    busy: _busy,
+                    onPressed: _join,
                   ),
-                  const SizedBox(height: 24),
-                  Form(
-                    key: _createKey,
-                    child: TextFormField(
-                      controller: _teamName,
-                      enabled: !_busy,
-                      textCapitalization: TextCapitalization.words,
-                      textInputAction: TextInputAction.done,
-                      validator: Validators.teamName,
-                      onChanged: (_) {
-                        if (_createError != null) {
-                          setState(() => _createError = null);
-                        }
-                      },
-                      onFieldSubmitted: (_) => _create(),
-                      decoration: InputDecoration(
-                        labelText: 'Yeni takımın adı',
-                        errorText: _createError,
+                  if (canCreate) ...[
+                    const SizedBox(height: 24),
+                    const Row(
+                      children: [
+                        Expanded(child: Divider()),
+                        Padding(
+                          padding: EdgeInsets.symmetric(horizontal: 12),
+                          child: Text('veya'),
+                        ),
+                        Expanded(child: Divider()),
+                      ],
+                    ),
+                    const SizedBox(height: 24),
+                    Form(
+                      key: _createKey,
+                      child: TextFormField(
+                        controller: _teamName,
+                        enabled: !_busy,
+                        textCapitalization: TextCapitalization.words,
+                        textInputAction: TextInputAction.done,
+                        validator: Validators.teamName,
+                        onChanged: (_) {
+                          if (_createError != null) {
+                            setState(() => _createError = null);
+                          }
+                        },
+                        onFieldSubmitted: (_) => _create(),
+                        decoration: InputDecoration(
+                          labelText: 'Yeni takımın adı',
+                          errorText: _createError,
+                        ),
                       ),
                     ),
-                  ),
-                  const SizedBox(height: 16),
-                  OutlinedButton(
-                    onPressed: _busy ? null : _create,
-                    child: const Text('Yeni takım kur'),
-                  ),
+                    const SizedBox(height: 16),
+                    OutlinedButton(
+                      onPressed: _busy ? null : _create,
+                      child: const Text('Yeni takım kur'),
+                    ),
+                  ] else ...[
+                    const SizedBox(height: 24),
+                    const Text(
+                      'Zaten bir takımda Baş Antrenörsün; yeni takım kuramazsın.',
+                    ),
+                  ],
                   if (!hasTeam) ...[
                     const SizedBox(height: 32),
                     const SignOutButton(),

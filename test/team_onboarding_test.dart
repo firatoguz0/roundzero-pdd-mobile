@@ -111,6 +111,22 @@ void main() {
     });
   });
 
+  testWidgets('Baş Antrenör "Takım ekle"de yalnız koda katılabilir', (tester) async {
+    useTallScreen(tester);
+    final app = TestApp(
+      userId: 'u1',
+      memberships: [membership(TeamRole.headCoach, name: 'A Takımı')],
+    );
+    await app.pump(tester);
+    await tester.tap(find.text('A Takımı'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Takım ekle'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Takıma katıl'), findsOneWidget);
+    expect(find.text('Yeni takım kur'), findsNothing);
+  });
+
   group('takım seçici', () {
     testWidgets('aktif takım adı ve rolü yazar', (tester) async {
       useTallScreen(tester);

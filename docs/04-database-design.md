@@ -407,7 +407,7 @@ insert into public.injury_categories (name) values
 
 ## Bütünlük kararları
 - Takıma ait her kayıt `team_id` taşır; takımlar birbirinin verisini göremez. `team_id` sonradan değiştirilemez.
-- Kullanıcı birden fazla takımda, her birinde ayrı rolle olabilir; dövüşçü üyeliği tektir (kilo tek yerde tutulur, sparring yasağı gözden kaçmaz).
+- Kullanıcı birden fazla takımda, her birinde ayrı rolle olabilir; dövüşçü üyeliği tektir (kilo tek yerde tutulur, sparring yasağı gözden kaçmaz). Baş Antrenör üyeliği de tektir (`is_head_coach` + benzersiz indeks, migration `0007`).
 - `version` sütunu, iki kişinin aynı kaydı ezmesini önler.
 - `(id, team_id, fighter_id)` bileşik anahtarları, kaydın başka takımın veya dövüşçünün kampına bağlanmasını engeller.
 - Hesap silinince kişisel veriler silinir; yazar alanları boşaltılır.

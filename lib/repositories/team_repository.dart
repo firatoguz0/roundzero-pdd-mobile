@@ -39,7 +39,11 @@ class TeamRepository {
       );
       return id as String;
     } catch (error) {
-      throw rpcFailure(error, invalidValue: 'Takım adı 2–60 karakter olmalı.');
+      throw rpcFailure(
+        error,
+        invalidValue: 'Takım adı 2–60 karakter olmalı.',
+        duplicate: 'Zaten bir takımda Baş Antrenörsün.',
+      );
     }
   }
 
@@ -58,13 +62,16 @@ class TeamRepository {
 
   /// Takım RPC'lerinin hata kodlarını modül dokümanındaki mesajlara çevirir
   /// (docs/modules/role-management.md, bölüm 8). Diğer hatalar genel eşlemeden geçer.
-  static AppFailure rpcFailure(Object error, {String? invalidValue}) {
+  static AppFailure rpcFailure(
+    Object error, {
+    String? invalidValue,
+    String duplicate =
+        'Zaten bu takımdasın ya da başka bir takımda dövüşçüsün.',
+  }) {
     if (error is PostgrestException) {
       switch (error.code) {
         case '23505':
-          return const AppFailure(
-            'Zaten bu takımdasın ya da başka bir takımda dövüşçüsün.',
-          );
+          return AppFailure(duplicate);
         case '23514' when invalidValue != null:
           return AppFailure(invalidValue);
       }
@@ -118,7 +125,11 @@ class TeamRepository {
         },
       );
     } catch (error) {
-      throw rpcFailure(error, invalidValue: 'Önce başka bir Baş Antrenör ata.');
+      throw rpcFailure(
+        error,
+        invalidValue: 'Önce başka bir Baş Antrenör ata.',
+        duplicate: 'Bu kişi başka bir takımda Baş Antrenör.',
+      );
     }
   }
 

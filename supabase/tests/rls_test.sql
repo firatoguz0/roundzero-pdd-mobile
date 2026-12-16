@@ -220,6 +220,22 @@ insert into tap (line) select is(
 select pg_temp.login(null);
 insert into tap (line) select throws_ok('select * from public.my_profile()', '42501', null, 'SEC-19 oturumsuz my_profile çağıramaz');
 
+-- ── SEC-20 Tek takımda Baş Antrenörlük (0007) ──────────────────────────
+reset role;
+insert into tap (line) select throws_ok($q$
+  insert into public.team_members (team_id, user_id, role_id)
+  select 'bbbbbbbb-0000-4000-8000-000000000001', '00000000-0000-4000-8000-000000000001', id
+  from public.roles where code = 'head_coach'
+$q$, '23505', null, 'SEC-20 ikinci takımda Baş Antrenör olunamaz');
+insert into tap (line) select lives_ok($q$
+  insert into public.team_members (team_id, user_id, role_id)
+  select 'aaaaaaaa-0000-4000-8000-000000000001', '00000000-0000-4000-8000-000000000006', id
+  from public.roles where code = 'assistant_coach'
+$q$, 'SEC-20 Baş Antrenör başka takımda branş antrenörü olabilir');
+select pg_temp.login('00000000-0000-4000-8000-000000000001');
+insert into tap (line) select throws_ok($q$select public.create_team('İkinci takım')$q$, '23505', null,
+  'SEC-20 Baş Antrenör ikinci takım kuramaz');
+
 -- ── Rapor ──────────────────────────────────────────────────────────────
 reset role;
 do $$

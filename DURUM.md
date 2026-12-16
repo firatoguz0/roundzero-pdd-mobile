@@ -13,7 +13,7 @@
 `docs/prompts/user-management.md` — takım, davet, profil (S05, S07, S08, S10–S12). **Parçalara bölündü** (karar 15.12.2026). Her parça (a, b, c, d) bitince commit + push (karar 16.12.2026):
 - (a) S05 takım kur/katıl + takım seçici + ana sayfa — **kod yazıldı, 85 test geçti, analyze temiz, commit edildi (`Adım 4a`, 809b834); emülatörde el testi yapıldı, çalıştı (16.12.2026)**
 - (b) **Kod yazıldı, 95 test geçti, analyze temiz (16.12.2026); `0006` Supabase'e yüklendi, `rls_test.sql` 49/49 geçti; emülatörde denendi (kodla katılma, dövüşçü görünümü), kullanıcı göze çarpan hata görmedi; `Adım 4b`.** S10–S12 üyeler, davet kodları (Kopyala/Paylaş; `share_plus` pubspec'te zaten var). Telefon ve rıza zamanı takım üyelerine **görünmeyecek** (karar): `profiles_sel` daraltan migration `0006` + doküman güncellemesi
-- (c) S07 profil, S08 ayarlar — **kod yazıldı, 104 test geçti, analyze temiz (16.12.2026); el testi ve commit bekliyor**
+- (c) S07 profil, S08 ayarlar — **kod yazıldı, 104 test geçti, analyze temiz (16.12.2026); emülatörde denendi; `Adım 4c`. Ardından "tek takımda Baş Antrenör" kuralı (`0007`, 105 test)**
 - (d) `delete-account` Edge Function (Supabase CLI kurulu değil; `npx supabase` ile denenecek, `login` gerekir)
 Sonraki sıra: `docs/prompts/prompt-log.md` içindeki liste.
 
@@ -51,7 +51,7 @@ Sonraki sıra: `docs/prompts/prompt-log.md` içindeki liste.
 
 ## Bilinmesi gerekenler
 - Geçerli SQL `supabase/` altındadır; değişiklik yeni bir migration dosyasıyla yapılır (yüklenmiş dosyalar yeniden çalıştırılmaz).
-- Kararlar: 4 rol; antrenör ve fizyo birden fazla takımda olabilir, dövüşçü tek takımda; push bildirim yok.
+- Kararlar: 4 rol; antrenör ve fizyo birden fazla takımda olabilir ama kişi yalnız bir takımda Baş Antrenör olabilir (16.12.2026, `0007` Supabase'e yüklendi, `rls_test.sql` 52/52); dövüşçü tek takımda; push bildirim yok.
 - Hesabı Supabase panelinden elle eklersen `user_metadata` içine `{"health_consent": true}` yaz; yoksa veritabanı hesabı reddeder (0005).
 - Test hesapları uygulamadan açılır (`seed.sql`'de kullanıcı yok). Takımlı rolü elle denemek için adım 4'ü bekle veya SQL Editor'den üyelik ekle.
 

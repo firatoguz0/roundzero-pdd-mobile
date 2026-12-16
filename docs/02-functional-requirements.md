@@ -62,7 +62,7 @@
 ## İş kuralları
 | ID | Kural |
 |---|---|
-| BR-01 | Takım başına tek rol; kullanıcı birden fazla takımda olabilir, dövüşçü üyeliği yalnız birinde |
+| BR-01 | Takım başına tek rol; kullanıcı birden fazla takımda olabilir, dövüşçü üyeliği yalnız birinde, Baş Antrenörlük de yalnız birinde |
 | BR-02 | Takımda en az bir Baş Antrenör kalır |
 | BR-03 | Davet kodu süre, kullanım sayısı ve iptal durumuna tabi |
 | BR-04 | Dövüşçü başına tek aktif dövüş kampı; bitiş ≥ başlangıç |

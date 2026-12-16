@@ -4,7 +4,7 @@
 Maç hazırlığında kilo, antrenman, sparring, sakatlık ve rakip bilgisi mesajlarda, defterlerde ve kişilerin aklında dağınık durur. Ekip aynı tabloyu göremez: branş antrenörü sakat dizden habersiz sert sparring yaptırabilir.
 
 ## Çözüm
-Her takımın kendi kapalı alanı vardır. Antrenör veya fizyoterapist tek hesapla birden fazla takımda çalışabilir ve takım seçiciden geçiş yapar; dövüşçü tek takımdadır. İçinde dövüşçü başına, bir maça bağlı **dövüş kampı** açılır; herkes rolünün izin verdiği kadarını görür ve yazar.
+Her takımın kendi kapalı alanı vardır. Antrenör veya fizyoterapist tek hesapla birden fazla takımda çalışabilir ve takım seçiciden geçiş yapar; dövüşçü tek takımdadır. Bir kişi yalnız bir takımda Baş Antrenör olabilir. İçinde dövüşçü başına, bir maça bağlı **dövüş kampı** açılır; herkes rolünün izin verdiği kadarını görür ve yazar.
 
 ## Roller
 | Rol | Kod | Ne yapar | Ne yapamaz |
