@@ -37,9 +37,10 @@ Tüm ekranlarda yükleniyor iskeleti ve hata + Tekrar dene vardır; listeler 20'
 | Kamp oluşturma | `rpc('create_camp', {p_team, p_fighter, p_opponent, p_weight_class, p_event, p_fight_date, p_rounds, p_start, p_end, p_start_kg, p_target_kg, p_targets})` |
 | Sonuç girme | `rpc('complete_fight', {p_fight, p_result, p_method})` |
 | Liste / detay | `from('fight_camps').select('*, fights(*, opponents(full_name)), weight_targets(*)').eq('team_id', t)` |
-| Güncelleme | `update` + okunan `version` |
+| Güncelleme | `rpc('update_camp', {p_camp, p_version, p_start, p_end, p_target_kg, p_notes, p_targets})` (0011) |
+| İptal | `rpc('cancel_camp', {p_camp})`: maç ve kamp birlikte iptal (0011) |
 
-`create_camp` ve `complete_fight` `security invoker` fonksiyonlardır (RLS geçerli kalır); SQL'leri adım 2'de yazılır.
+`create_camp`, `complete_fight`, `update_camp` ve `cancel_camp` `security invoker` fonksiyonlardır (RLS geçerli kalır); SQL'leri adım 2'de yazılır.
 
 ## 7. Kimlik ve yetki
 Baş Antrenör CRUD; Branş Antrenörü ve Fizyo okur; Dövüşçü yalnız kendi maç ve kampını okur.

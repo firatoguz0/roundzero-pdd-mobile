@@ -8,6 +8,35 @@ const campStatusLabels = {
   'cancelled': 'İptal',
 };
 
+/// Maç sonucu ve yöntemi (`fights.result`, `fights.method`).
+const resultLabels = {
+  'win': 'Galibiyet',
+  'loss': 'Mağlubiyet',
+  'draw': 'Beraberlik',
+  'no_contest': 'Sayılmadı (no contest)',
+};
+const methodLabels = {
+  'ko_tko': 'KO/TKO',
+  'submission': 'Pes ettirme',
+  'decision': 'Hakem kararı',
+  'other': 'Diğer',
+};
+
+/// Kilo yazımı: 70 → "70", 70.3 → "70.3".
+String formatKg(double kg) =>
+    kg == kg.roundToDouble() ? '${kg.round()}' : '$kg';
+
+/// Virgül ve nokta kabul edilir.
+double? parseKg(String? text) =>
+    double.tryParse((text ?? '').trim().replaceAll(',', '.'));
+
+String? validateKg(String? value) {
+  final kg = parseKg(value);
+  return kg == null || kg < 30 || kg > 200
+      ? 'Kilo 30–200 arasında olmalı.'
+      : null;
+}
+
 /// Ekranda gösterilen tarih.
 String formatDate(DateTime date) => DateFormat('dd.MM.yyyy').format(date);
 
@@ -25,6 +54,17 @@ class FightCamp {
     required this.eventName,
     required this.fightDate,
     this.opponentName,
+    this.fightId = '',
+    this.version = 1,
+    this.opponentId,
+    this.weightClassId,
+    this.rounds = 3,
+    this.result,
+    this.method,
+    this.startKg = 0,
+    this.targetKg = 0,
+    this.notes,
+    this.targets = const [],
   });
 
   final String id;
@@ -35,6 +75,24 @@ class FightCamp {
   final String eventName;
   final DateTime fightDate;
   final String? opponentName;
+  final String fightId;
+
+  /// Okunan sürüm; güncellerken geri gönderilir.
+  final int version;
+  final String? opponentId;
+  final int? weightClassId;
+  final int rounds;
+  final String? result;
+  final String? method;
+  final double startKg;
+  final double targetKg;
+  final String? notes;
+
+  /// Tarihe göre sıralı. Yalnız detay sorgusunda dolar.
+  final List<WeightTarget> targets;
+
+  /// Sonuç girilebilir, düzenlenebilir veya iptal edilebilir mi?
+  bool get isOpen => status == 'active' || status == 'planned';
 
   /// `fight_camps.select('*, fights(*, opponents(full_name))')` satırı.
   factory FightCamp.fromJson(Map<String, dynamic> json) {
@@ -49,6 +107,23 @@ class FightCamp {
       eventName: fight['event_name'] as String,
       fightDate: DateTime.parse(fight['fight_date'] as String),
       opponentName: opponent?['full_name'] as String?,
+      fightId: json['fight_id'] as String,
+      version: json['version'] as int,
+      opponentId: fight['opponent_id'] as String?,
+      weightClassId: fight['weight_class_id'] as int?,
+      rounds: fight['scheduled_rounds'] as int,
+      result: fight['result'] as String?,
+      method: fight['method'] as String?,
+      startKg: (json['start_weight_kg'] as num).toDouble(),
+      targetKg: (json['target_weight_kg'] as num).toDouble(),
+      notes: json['notes'] as String?,
+      targets: [
+        for (final row in (json['weight_targets'] as List<dynamic>? ?? []))
+          WeightTarget(
+            DateTime.parse((row as Map)['target_date'] as String),
+            (row['target_kg'] as num).toDouble(),
+          ),
+      ]..sort((a, b) => a.date.compareTo(b.date)),
     );
   }
 }
@@ -59,6 +134,40 @@ class WeightTarget {
 
   final DateTime date;
   final double kg;
+}
+
+/// Düzenleme formunun gönderdikleri (`update_camp`).
+class CampChanges {
+  const CampChanges({
+    required this.campId,
+    required this.version,
+    required this.startDate,
+    required this.endDate,
+    required this.targetKg,
+    required this.targets,
+    this.notes,
+  });
+
+  final String campId;
+  final int version;
+  final DateTime startDate;
+  final DateTime endDate;
+  final double targetKg;
+  final List<WeightTarget> targets;
+  final String? notes;
+
+  Map<String, dynamic> toParams() => {
+    'p_camp': campId,
+    'p_version': version,
+    'p_start': isoDate(startDate),
+    'p_end': isoDate(endDate),
+    'p_target_kg': targetKg,
+    'p_notes': notes,
+    'p_targets': [
+      for (final t in targets)
+        {'target_date': isoDate(t.date), 'target_kg': t.kg},
+    ],
+  };
 }
 
 /// S18'de doldurulan her şey; `create_camp` hepsini tek işlemde kaydeder.

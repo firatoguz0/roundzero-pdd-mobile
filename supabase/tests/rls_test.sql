@@ -64,13 +64,17 @@ from (values ('aaaaaaaa',4,1), ('aaaaaaaa',5,1), ('bbbbbbbb',7,2), ('aaaaaaaa',9
 insert into fight_camps (id, fight_id, team_id, fighter_id, start_date, end_date, start_weight_kg, target_weight_kg)
 select ('30000000-0000-4000-8000-00000000000' || right(fighter_id::text, 1))::uuid,
        id, team_id, fighter_id, current_date - 7, current_date + 30, 80, 70
-from fights;
+from fights
+-- Yalnız test takımları: veritabanındaki gerçek kayıtlara dokunulmaz.
+where team_id in ('aaaaaaaa-0000-4000-8000-000000000001', 'bbbbbbbb-0000-4000-8000-000000000001');
 
 insert into weight_targets (camp_id, target_date, target_kg)
-select id, current_date + 7, 75 from fight_camps;
+select id, current_date + 7, 75 from fight_camps
+where team_id in ('aaaaaaaa-0000-4000-8000-000000000001', 'bbbbbbbb-0000-4000-8000-000000000001');
 
 insert into weight_logs (team_id, fighter_id, camp_id, period, weight_kg)
-select team_id, fighter_id, id, 'evening', 78 from fight_camps;
+select team_id, fighter_id, id, 'evening', 78 from fight_camps
+where team_id in ('aaaaaaaa-0000-4000-8000-000000000001', 'bbbbbbbb-0000-4000-8000-000000000001');
 
 insert into injuries (id, team_id, fighter_id, category_id, severity)
 values ('40000000-0000-4000-8000-000000000001', 'aaaaaaaa-0000-4000-8000-000000000001',
@@ -303,6 +307,25 @@ insert into tap (line) select is((select count(*) from public.teams where id = '
 insert into tap (line) select is((select count(*) from public.teams where id = 'eeeeeeee-0000-4000-8000-000000000001'), 1::bigint, 'SEC-23 eski üyeli takım kaldı');
 insert into tap (line) select is((select count(*) from public.team_invites where code = 'SEC23CODE1' and revoked_at is null),
   0::bigint, 'SEC-23 kalan takımın kodu iptal');
+
+-- ── SEC-24 Kamp düzenleme ve iptal (0011) ──────────────────────────────
+select pg_temp.login('00000000-0000-4000-8000-000000000003');
+insert into tap (line) select throws_ok($q$select public.update_camp('30000000-0000-4000-8000-000000000005', 1, current_date - 7, current_date + 30, 71, 'not', '[{"target_date":"2030-01-01","target_kg":72}]'::jsonb)$q$, '42501', null, 'SEC-24 fizyo kampı değiştiremez');
+insert into tap (line) select throws_ok($q$select public.cancel_camp('30000000-0000-4000-8000-000000000005')$q$, '42501', null, 'SEC-24 fizyo iptal edemez');
+select pg_temp.login('00000000-0000-4000-8000-000000000005');
+insert into tap (line) select throws_ok($q$select public.update_camp('30000000-0000-4000-8000-000000000005', 1, current_date - 7, current_date + 30, 71, 'not', '[{"target_date":"2030-01-01","target_kg":72}]'::jsonb)$q$, '42501', null, 'SEC-24 dövüşçü kampı değiştiremez');
+insert into tap (line) select throws_ok($q$select public.cancel_camp('30000000-0000-4000-8000-000000000005')$q$, '42501', null, 'SEC-24 dövüşçü iptal edemez');
+select pg_temp.login('00000000-0000-4000-8000-000000000006');
+insert into tap (line) select throws_ok($q$select public.update_camp('30000000-0000-4000-8000-000000000005', 1, current_date - 7, current_date + 30, 71, 'not', '[{"target_date":"2030-01-01","target_kg":72}]'::jsonb)$q$, '42501', null, 'SEC-24 başka takımın Baş Antrenörü kampı değiştiremez');
+insert into tap (line) select throws_ok($q$select public.cancel_camp('30000000-0000-4000-8000-000000000005')$q$, '42501', null, 'SEC-24 başka takımın Baş Antrenörü iptal edemez');
+select pg_temp.login('00000000-0000-4000-8000-000000000001');
+insert into tap (line) select lives_ok($q$select public.update_camp('30000000-0000-4000-8000-000000000005', 1, current_date - 7, current_date + 30, 71, 'not', '[{"target_date":"2030-01-01","target_kg":72}]'::jsonb)$q$, 'SEC-24 Baş Antrenör kampı günceller');
+insert into tap (line) select is((select count(*) from public.weight_targets where camp_id = '30000000-0000-4000-8000-000000000005'), 1::bigint, 'SEC-24 hedefler yenisiyle değişir');
+insert into tap (line) select throws_ok($q$select public.update_camp('30000000-0000-4000-8000-000000000005', 1, current_date - 7, current_date + 30, 71, 'not', '[{"target_date":"2030-01-01","target_kg":72}]'::jsonb)$q$, 'PT409', null, 'SEC-24 eski sürümle kayıt reddedilir');
+insert into tap (line) select lives_ok($q$select public.cancel_camp('30000000-0000-4000-8000-000000000005')$q$, 'SEC-24 Baş Antrenör iptal eder');
+insert into tap (line) select is((select f.status || '/' || c.status from public.fight_camps c join public.fights f on f.id = c.fight_id where c.id = '30000000-0000-4000-8000-000000000005'), 'cancelled/cancelled', 'SEC-24 maç ve kamp birlikte iptal');
+insert into tap (line) select throws_ok($q$select public.cancel_camp('30000000-0000-4000-8000-000000000005')$q$, '23514', null, 'SEC-24 iptal edilen kamp yeniden iptal edilemez');
+insert into tap (line) select throws_ok($q$select public.update_camp('30000000-0000-4000-8000-000000000005', 1, current_date - 7, current_date + 30, 71, 'not', '[{"target_date":"2030-01-01","target_kg":72}]'::jsonb)$q$, '23514', null, 'SEC-24 iptal edilen kamp değiştirilemez');
 
 -- ── Rapor ──────────────────────────────────────────────────────────────
 reset role;

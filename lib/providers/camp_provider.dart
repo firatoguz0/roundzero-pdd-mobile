@@ -6,6 +6,7 @@ import '../models/opponent.dart';
 import '../repositories/camp_repository.dart';
 import '../repositories/opponent_repository.dart';
 import 'auth_provider.dart';
+import 'fighter_provider.dart';
 import 'repository_providers.dart';
 
 /// S16 süzgeci. `status` `null` ise tüm durumlar.
@@ -84,6 +85,17 @@ final activeCampProvider = FutureProvider.autoDispose
           .fetchActive(key.teamId, key.fighterId);
     });
 
+typedef CampKey = ({String teamId, String id});
+
+/// S17 ve düzenleme formu.
+final campProvider = FutureProvider.autoDispose.family<FightCamp?, CampKey>((
+  ref,
+  key,
+) {
+  ref.watch(authUserIdProvider);
+  return ref.watch(campRepositoryProvider).fetchById(key.teamId, key.id);
+});
+
 /// S18'in rakip seçimi için takımın tüm rakipleri (sayfa sayfa okunur).
 final opponentChoicesProvider = FutureProvider.autoDispose
     .family<List<Opponent>, String>((ref, teamId) async {
@@ -102,10 +114,34 @@ class CampActions {
 
   final Ref _ref;
 
+  CampRepository get _repository => _ref.read(campRepositoryProvider);
+
   Future<void> create(NewCamp camp) async {
-    await _ref.read(campRepositoryProvider).create(camp);
+    await _repository.create(camp);
+    _invalidate();
+  }
+
+  Future<void> update(CampChanges changes) async {
+    await _repository.update(changes);
+    _invalidate();
+  }
+
+  Future<void> complete(String fightId, String result, String? method) async {
+    await _repository.complete(fightId, result, method);
+    _invalidate();
+    // Rekor değişti.
+    _ref.invalidate(teamFightersProvider);
+  }
+
+  Future<void> cancel(String campId) async {
+    await _repository.cancel(campId);
+    _invalidate();
+  }
+
+  void _invalidate() {
     _ref.invalidate(campListProvider);
     _ref.invalidate(activeCampProvider);
+    _ref.invalidate(campProvider);
   }
 }
 

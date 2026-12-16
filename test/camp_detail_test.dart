@@ -1,0 +1,181 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:roundzero/core/constants/team_role.dart';
+import 'package:roundzero/core/errors/app_failure.dart';
+import 'package:roundzero/core/router/app_router.dart';
+import 'package:roundzero/models/fight_camp.dart';
+
+import 'helpers/fakes.dart';
+
+FightCamp _camp({String status = 'active', String? result}) => FightCamp(
+  id: 'c1',
+  fighterId: 'u3',
+  fightId: 'f1',
+  version: 4,
+  status: status,
+  startDate: DateTime(2026, 12, 1),
+  endDate: DateTime(2030, 1, 20),
+  eventName: 'Kafes 12',
+  fightDate: DateTime(2030, 1, 20),
+  opponentId: 'o1',
+  opponentName: 'Kerem Aydın',
+  startKg: 76,
+  targetKg: 70,
+  result: result,
+  targets: [WeightTarget(DateTime(2026, 12, 8), 74.5)],
+);
+
+Future<TestApp> _open(
+  WidgetTester tester,
+  String path, {
+  TeamRole role = TeamRole.headCoach,
+  FightCamp? camp,
+}) async {
+  tester.view.physicalSize = const Size(400, 2000);
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
+  final app = TestApp(userId: 'u1', memberships: [membership(role)]);
+  app.camps.camps = [camp ?? _camp()];
+  await app.pump(tester);
+  app.container.read(routerProvider).go(path);
+  await tester.pumpAndSettle();
+  return app;
+}
+
+void main() {
+  group('S17 kamp detayı', () {
+    testWidgets('maç bilgisi, gün sayacı, hedefler ve Baş Antrenör düğmeleri', (
+      tester,
+    ) async {
+      await _open(tester, '/camps/c1');
+      expect(find.textContaining('Maça '), findsOneWidget);
+      expect(find.text('Kerem Aydın'), findsOneWidget);
+      expect(find.text('74.5 kg'), findsOneWidget);
+      expect(find.text('Sonuç gir'), findsOneWidget);
+      expect(find.text('Düzenle'), findsOneWidget);
+      expect(find.text('Kampı iptal et'), findsOneWidget);
+    });
+
+    testWidgets('sekmeler role göre; diğer rollerde işlem yok', (tester) async {
+      await _open(tester, '/camps/c1', role: TeamRole.physio);
+      expect(find.widgetWithText(Tab, 'Kilo'), findsOneWidget);
+      expect(find.widgetWithText(Tab, 'Sparring'), findsNothing);
+      expect(find.widgetWithText(Tab, 'Analiz'), findsNothing);
+      expect(find.text('Sonuç gir'), findsNothing);
+      expect(find.text('Düzenle'), findsNothing);
+    });
+
+    testWidgets('kapanmış kampta sonuç görünür, işlem yok', (tester) async {
+      await _open(
+        tester,
+        '/camps/c1',
+        camp: _camp(status: 'completed', result: 'win'),
+      );
+      expect(find.text('Bitti'), findsOneWidget);
+      expect(find.text('Galibiyet'), findsOneWidget);
+      expect(find.text('Sonuç gir'), findsNothing);
+    });
+
+    testWidgets('sonuç seçilmeden kaydedilmez; seçilince gönderilir', (
+      tester,
+    ) async {
+      final app = await _open(tester, '/camps/c1');
+      await tester.tap(find.text('Sonuç gir'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(FilledButton, 'Kaydet'));
+      await tester.pumpAndSettle();
+      expect(app.camps.completed, isEmpty);
+
+      await tester.tap(find.byType(DropdownButtonFormField<String>));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Mağlubiyet').last);
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(FilledButton, 'Kaydet'));
+      await tester.pumpAndSettle();
+      expect(app.camps.completed.single, (
+        fightId: 'f1',
+        result: 'loss',
+        method: null,
+      ));
+    });
+
+    testWidgets('iptal onay ister', (tester) async {
+      final app = await _open(tester, '/camps/c1');
+      await tester.tap(find.text('Kampı iptal et'));
+      await tester.pumpAndSettle();
+      expect(app.camps.cancelled, isEmpty);
+      await tester.tap(find.widgetWithText(FilledButton, 'İptal et'));
+      await tester.pumpAndSettle();
+      expect(app.camps.cancelled, ['c1']);
+    });
+  });
+
+  group('kamp düzenleme', () {
+    testWidgets('okunan sürümle kaydeder; çakışmada yazılan kalır', (
+      tester,
+    ) async {
+      final app = await _open(tester, '/camps/edit?camp=c1');
+      app.camps.actionFailure = const AppFailure('Kayıt değişti, yenile.');
+      await tester.enterText(
+        find.widgetWithText(TextFormField, 'Not'),
+        'Sabah koşusu',
+      );
+      await tester.tap(find.text('Kaydet'));
+      await tester.pumpAndSettle();
+      expect(find.text('Sabah koşusu'), findsOneWidget);
+      expect(find.text('Yenile (yazdıkların silinir)'), findsOneWidget);
+
+      app.camps.actionFailure = null;
+      await tester.tap(find.text('Kaydet'));
+      await tester.pumpAndSettle();
+      final changes = app.camps.updated.single;
+      expect(changes.version, 4);
+      expect(changes.notes, 'Sabah koşusu');
+      expect(changes.targets.single.kg, 74.5);
+      expect(find.widgetWithText(AppBar, 'Kamp detayı'), findsOneWidget);
+    });
+
+    testWidgets('"Hedefleri yeniden öner" listeyi yeniler', (tester) async {
+      await _open(tester, '/camps/edit?camp=c1');
+      await tester.enterText(
+        find.widgetWithText(TextFormField, 'Hedef kilo (kg)'),
+        '68',
+      );
+      await tester.tap(find.text('Hedefleri yeniden öner'));
+      await tester.pumpAndSettle();
+      expect(find.text('20.01.2030 (kg)'), findsOneWidget);
+    });
+  });
+
+  test('veritabanı satırından hedefler tarih sırasıyla okunur', () {
+    final camp = FightCamp.fromJson({
+      'id': 'c1',
+      'fighter_id': 'u3',
+      'fight_id': 'f1',
+      'version': 2,
+      'status': 'active',
+      'start_date': '2026-12-01',
+      'end_date': '2027-01-20',
+      'start_weight_kg': 76,
+      'target_weight_kg': 70.3,
+      'notes': null,
+      'weight_targets': [
+        {'target_date': '2026-12-15', 'target_kg': 73},
+        {'target_date': '2026-12-08', 'target_kg': 74.5},
+      ],
+      'fights': {
+        'event_name': 'Kafes 12',
+        'fight_date': '2027-01-20',
+        'opponent_id': 'o1',
+        'weight_class_id': 1,
+        'scheduled_rounds': 5,
+        'result': null,
+        'method': null,
+        'opponents': {'full_name': 'Kerem Aydın'},
+      },
+    });
+    expect(camp.targets.map((t) => t.kg), [74.5, 73]);
+    expect(camp.rounds, 5);
+    expect(camp.targetKg, 70.3);
+  });
+}

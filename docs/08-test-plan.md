@@ -46,6 +46,7 @@ Takım A: baş, branş, fizyo, dövüşçü1, dövüşçü2. Takım B: baş, dö
 | SEC-11 | Dövüşçü, takım arkadaşının `fighter_profiles` kaydını günceller | 0 satır |
 | SEC-12 | Çıkarılan üye kamp okur | 0 satır |
 | SEC-13 | İstemci bildirim ekler / `notify_roles` çağırır | Ret |
+| SEC-24 | Fizyo, dövüşçü veya başka takımın Baş Antrenörü kampı değiştirir ya da iptal eder; eski sürümle kayıt | Ret |
 | SEC-14 | İki takımlı kişi, A'da sahip olduğu yetkiyle B'de yetkisi olmayan işlemi dener | Ret |
 | SEC-15 | Ayrılan dövüşçü eski kaydı günceller; taslak analizi okur | 0 satır |
 | SEC-16 | Eski `version` ile güncelleme | PT409 |

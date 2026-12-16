@@ -159,26 +159,12 @@ class _CampFormState extends ConsumerState<_CampForm> {
         .where((w) => w.id == id)
         .firstOrNull
         ?.limitKg;
-    if (limit != null && !_targetEdited) _targetKg.text = _kgText(limit);
-  }
-
-  static String _kgText(double kg) =>
-      kg == kg.roundToDouble() ? '${kg.round()}' : '$kg';
-
-  /// Virgül ve nokta kabul edilir.
-  static double? _parseKg(String? text) =>
-      double.tryParse((text ?? '').trim().replaceAll(',', '.'));
-
-  static String? _kgValidator(String? value) {
-    final kg = _parseKg(value);
-    return kg == null || kg < 30 || kg > 200
-        ? 'Kilo 30–200 arasında olmalı.'
-        : null;
+    if (limit != null && !_targetEdited) _targetKg.text = formatKg(limit);
   }
 
   List<WeightTarget> get _suggested {
-    final startKg = _parseKg(_startKg.text);
-    final targetKg = _parseKg(_targetKg.text);
+    final startKg = parseKg(_startKg.text);
+    final targetKg = parseKg(_targetKg.text);
     final end = _end;
     if (startKg == null || targetKg == null || end == null) return const [];
     return suggestTargets(
@@ -225,11 +211,11 @@ class _CampFormState extends ConsumerState<_CampForm> {
       rounds: _rounds,
       startDate: _start,
       endDate: end!,
-      startKg: _parseKg(_startKg.text)!,
-      targetKg: _parseKg(_targetKg.text)!,
+      startKg: parseKg(_startKg.text)!,
+      targetKg: parseKg(_targetKg.text)!,
       targets: [
         for (final t in _suggested)
-          WeightTarget(t.date, _parseKg(_overrides[t.date]) ?? t.kg),
+          WeightTarget(t.date, parseKg(_overrides[t.date]) ?? t.kg),
       ],
     );
     setState(() => _busy = true);
@@ -314,7 +300,7 @@ class _CampFormState extends ConsumerState<_CampForm> {
                 for (final w in widget.weightClasses)
                   DropdownMenuItem(
                     value: w.id,
-                    child: Text('${w.name} (${_kgText(w.limitKg)} kg)'),
+                    child: Text('${w.name} (${formatKg(w.limitKg)} kg)'),
                   ),
               ],
               onChanged: _busy
@@ -357,12 +343,12 @@ class _CampFormState extends ConsumerState<_CampForm> {
                 child: TextFormField(
                   // Öneri değişince alan yeni öneriyle kurulur.
                   key: ValueKey('${isoDate(t.date)}-${t.kg}'),
-                  initialValue: _overrides[t.date] ?? _kgText(t.kg),
+                  initialValue: _overrides[t.date] ?? formatKg(t.kg),
                   enabled: !_busy,
                   keyboardType: const TextInputType.numberWithOptions(
                     decimal: true,
                   ),
-                  validator: _kgValidator,
+                  validator: validateKg,
                   onChanged: (v) => _overrides[t.date] = v,
                   decoration: InputDecoration(
                     labelText: '${formatDate(t.date)} (kg)',
@@ -399,7 +385,7 @@ class _CampFormState extends ConsumerState<_CampForm> {
       controller: controller,
       enabled: !_busy,
       keyboardType: const TextInputType.numberWithOptions(decimal: true),
-      validator: _kgValidator,
+      validator: validateKg,
       // Hedef önerileri yazdıkça yenilensin.
       onChanged: (_) => setState(() => onChanged?.call()),
       decoration: InputDecoration(labelText: label),

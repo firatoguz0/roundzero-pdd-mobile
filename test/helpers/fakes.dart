@@ -213,7 +213,7 @@ class FakeTeamRepository implements TeamRepository {
     'weight:read',
     if (role == TeamRole.headCoach) ...['invites:create', 'members:update'],
     if (role == TeamRole.headCoach) 'opponents:delete',
-    if (role == TeamRole.headCoach) 'camps:create',
+    if (role == TeamRole.headCoach) ...['camps:create', 'camps:update'],
     if (role == TeamRole.headCoach || role == TeamRole.assistantCoach) ...[
       'opponents:create',
       'opponents:update',
@@ -364,6 +364,31 @@ class FakeCampRepository implements CampRepository {
   List<FightCamp> camps = [];
   AppFailure? actionFailure;
   final created = <NewCamp>[];
+  final updated = <CampChanges>[];
+  final completed = <({String fightId, String result, String? method})>[];
+  final cancelled = <String>[];
+
+  @override
+  Future<FightCamp?> fetchById(String teamId, String id) async =>
+      camps.where((c) => c.id == id).firstOrNull;
+
+  @override
+  Future<void> update(CampChanges changes) async {
+    if (actionFailure != null) throw actionFailure!;
+    updated.add(changes);
+  }
+
+  @override
+  Future<void> complete(String fightId, String result, String? method) async {
+    if (actionFailure != null) throw actionFailure!;
+    completed.add((fightId: fightId, result: result, method: method));
+  }
+
+  @override
+  Future<void> cancel(String campId) async {
+    if (actionFailure != null) throw actionFailure!;
+    cancelled.add(campId);
+  }
 
   @override
   Future<List<FightCamp>> fetchPage(

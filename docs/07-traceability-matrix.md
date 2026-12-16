@@ -7,8 +7,8 @@
 | FR-05…07 | teams, team_members, team_invites | S05, S12 | 04 | T-05, T-06 | Yapıldı |
 | FR-08 | team_members, roles, role_permissions | S10, S11 | 04 | T-07 | Yapıldı |
 | FR-10 | profiles | S08 | 04 | T-08 | Yapıldı |
-| FR-12, 14, 15 | fights, fight_camps | S14–S18 | 05 | T-09, T-10 | Yapılmadı |
-| FR-13 | opponents | S29, S30 | 09A | T-19 | Yapıldı (T-19 uygulamada adım 6'dan sonra) |
+| FR-12, 14, 15 | fights, fight_camps | S14–S18 | 05 | T-09, T-10 | Yapıldı |
+| FR-13 | opponents | S29, S30 | 09A | T-19 | Yapıldı |
 | FR-16…20 | weight_targets, weight_logs, daily_checkins | S18–S20 | 05, 06 | T-11, T-12 | Yapılmadı |
 | FR-21…23 | pain_reports, injuries, injury_updates, training_restrictions | S21, S26–S28 | 08 | T-13, T-14 | Yapılmadı |
 | FR-24, 25 | training_sessions | S22, S23 | 07 | T-15 | Yapılmadı |

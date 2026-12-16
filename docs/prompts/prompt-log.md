@@ -71,10 +71,12 @@ Sonuç: `flutter analyze` temiz, 107 test, `rls_test.sql` 64/64. `delete-account
 
 - (a) Üretilen: `Fighter` modeli, `FighterRepository`, `fighter_provider`, S14 ve S15, `test/fighters_test.dart`. analyze temiz, 129 test, emülatörde denendi. Commit `b717d40`.
 - (b) Üretilen: `FightCamp` modeli, `CampRepository`, `camp_provider`, S16, S18, S15'te aktif kamp, `test/camps_test.dart`. Haftalık hedef önerisi 7 günde bir eşit adımla. analyze temiz, 138 test, emülatörde denendi. Commit `b6dee2f`.
+- (c) Üretilen: `0011_camp_update_cancel.sql`, S17, kamp düzenleme ekranı, `test/camp_detail_test.dart`, SEC-24. analyze temiz, 146 test, yerelde RLS 87/87. `0011` Supabase'e yüklendi, `rls_test.sql` 87/87 (testin kamp eklemeleri yalnız test takımlarıyla sınırlandı; gerçek veri varken çakışıyordu).
 
 ## Doküman değişiklikleri
 | Tarih | Değişiklik |
 |---|---|
+| 2026-12-16 | Kamp düzenleme ve iptal veritabanı fonksiyonuyla: `update_camp`, `cancel_camp` (modules/fight-camp, 08 SEC-24, 0011) |
 | 2026-12-16 | S14: dövüşçüler tek seferde okunur, ekranda 20'şer gösterilir (modules/fight-camp) |
 | 2026-12-12 | İlk gereksinimler: Admin, Baş Antrenör, Dövüşçü |
 | 2026-12-12 | 4 rol, davet kodlu takım yapısı; Admin kaldırıldı; şema ve RLS yenilendi |

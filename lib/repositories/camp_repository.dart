@@ -52,6 +52,51 @@ class CampRepository {
     }
   }
 
+  /// Kamp detayı (hedefleriyle). Yoksa veya görme yetkisi yoksa `null`.
+  Future<FightCamp?> fetchById(String teamId, String id) async {
+    try {
+      final row = await _service.client
+          .from('fight_camps')
+          .select('$_columns, weight_targets(*)')
+          .eq('team_id', teamId)
+          .eq('id', id)
+          .maybeSingle();
+      return row == null ? null : FightCamp.fromJson(row);
+    } catch (error) {
+      throw failure(error);
+    }
+  }
+
+  Future<void> update(CampChanges changes) =>
+      _rpc('update_camp', changes.toParams());
+
+  /// Maç ve kampı kapatır, dövüşçünün rekorunu günceller.
+  Future<void> complete(String fightId, String result, String? method) => _rpc(
+    'complete_fight',
+    {'p_fight': fightId, 'p_result': result, 'p_method': method},
+    invalid: _closed,
+  );
+
+  Future<void> cancel(String campId) =>
+      _rpc('cancel_camp', {'p_camp': campId}, invalid: _closed);
+
+  static const _closed = 'Kamp zaten kapanmış. Yenile.';
+
+  Future<void> _rpc(
+    String name,
+    Map<String, dynamic> params, {
+    String? invalid,
+  }) async {
+    try {
+      await _service.client.rpc(name, params: params);
+    } on PostgrestException catch (error) {
+      if (error.code == '23514' && invalid != null) throw AppFailure(invalid);
+      throw failure(error);
+    } catch (error) {
+      throw failure(error);
+    }
+  }
+
   /// Maç, kamp ve kilo hedeflerini tek işlemde açar.
   Future<void> create(NewCamp camp) async {
     try {
@@ -67,6 +112,8 @@ class CampRepository {
       switch (error.code) {
         case '23505':
           return const AppFailure('Bu dövüşçünün aktif kampı var.');
+        case 'PT409':
+          return const AppFailure('Kayıt değişti, yenile.');
         case '23514':
           return const AppFailure(
             'Değer aralık dışında: kilo 30–200 olmalı, bitiş başlangıçtan '
