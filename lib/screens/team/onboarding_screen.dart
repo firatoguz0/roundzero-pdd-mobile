@@ -1,49 +1,196 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
+import '../../core/errors/app_failure.dart';
+import '../../core/validators.dart';
 import '../../providers/profile_provider.dart';
+import '../../providers/team_provider.dart';
+import '../../widgets/auth_form_scaffold.dart';
 import '../../widgets/sign_out_button.dart';
 
 /// S05 — Takım kur / Koda katıl.
 ///
-/// GEÇİCİ: Takım kurma ve koda katılma adım 4'te eklenecek. Şimdilik yalnız
-/// karşılama ve çıkış var; çıkış olmazsa takımsız kullanıcı başka hesapla
-/// deneme yapamaz.
-class OnboardingScreen extends ConsumerWidget {
+/// İki yol vardır: davet koduyla katılmak (rol kodun rolüdür) veya yeni takım
+/// kurmak (kuran Baş Antrenör olur). Takımsız kullanıcı Ayarlar'a giremediği
+/// için çıkış düğmesi burada kalıcıdır; takımı olan kullanıcı "Takım ekle" ile
+/// gelmişse geri okuyla döner.
+class OnboardingScreen extends ConsumerStatefulWidget {
   const OnboardingScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<OnboardingScreen> createState() => _OnboardingScreenState();
+}
+
+class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
+  final _joinKey = GlobalKey<FormState>();
+  final _createKey = GlobalKey<FormState>();
+  final _code = TextEditingController();
+  final _teamName = TextEditingController();
+
+  bool _busy = false;
+  String? _joinError;
+  String? _createError;
+
+  @override
+  void dispose() {
+    _code.dispose();
+    _teamName.dispose();
+    super.dispose();
+  }
+
+  Future<void> _join() async {
+    if (_busy || !_joinKey.currentState!.validate()) return;
+    await _run(
+      () => ref.read(teamActionsProvider).join(_code.text),
+      (message) => _joinError = message,
+    );
+  }
+
+  Future<void> _create() async {
+    if (_busy || !_createKey.currentState!.validate()) return;
+    await _run(
+      () => ref.read(teamActionsProvider).create(_teamName.text),
+      (message) => _createError = message,
+    );
+  }
+
+  /// İşlemi çalıştırır; başarılıysa ana sayfaya gider, değilse hatayı yazar.
+  Future<void> _run(
+    Future<void> Function() action,
+    void Function(String message) showError,
+  ) async {
+    setState(() {
+      _busy = true;
+      _joinError = null;
+      _createError = null;
+    });
+    try {
+      await action();
+      if (mounted) context.go('/home');
+    } catch (error) {
+      if (mounted) {
+        setState(() => showError(AppFailure.from(error).message));
+      }
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final name = ref.watch(currentProfileProvider).value?.firstName;
+    final hasTeam = ref.watch(membershipsProvider).value?.isNotEmpty ?? false;
     final text = Theme.of(context).textTheme;
 
     return Scaffold(
+      appBar: hasTeam
+          ? AppBar(
+              leading: BackButton(onPressed: () => context.go('/home')),
+              title: const Text('Takım ekle'),
+            )
+          : null,
       body: SafeArea(
         child: Center(
-          child: Padding(
+          child: SingleChildScrollView(
             padding: const EdgeInsets.all(24),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Text(
-                  name == null ? 'Hoş geldin' : 'Hoş geldin $name',
-                  style: text.headlineMedium,
-                  textAlign: TextAlign.center,
-                ),
-                const SizedBox(height: 12),
-                const Text(
-                  'S05 · Takım kurma ve davet koduyla katılma bir sonraki '
-                  'adımda eklenecek.',
-                  textAlign: TextAlign.center,
-                ),
-                const SizedBox(height: 32),
-                const SignOutButton(),
-              ],
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 440),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  if (!hasTeam) ...[
+                    Text(
+                      name == null ? 'Hoş geldin' : 'Hoş geldin $name',
+                      style: text.headlineMedium,
+                    ),
+                    const SizedBox(height: 8),
+                  ],
+                  Text('Davet kodun var mı?', style: text.titleMedium),
+                  const SizedBox(height: 16),
+                  Form(
+                    key: _joinKey,
+                    child: TextFormField(
+                      controller: _code,
+                      enabled: !_busy,
+                      textCapitalization: TextCapitalization.characters,
+                      textInputAction: TextInputAction.done,
+                      autocorrect: false,
+                      maxLength: Validators.inviteCodeLength,
+                      inputFormatters: [
+                        FilteringTextInputFormatter.allow(RegExp('[A-Za-z0-9]')),
+                        _UpperCaseFormatter(),
+                      ],
+                      validator: Validators.inviteCode,
+                      onChanged: (_) {
+                        if (_joinError != null) setState(() => _joinError = null);
+                      },
+                      onFieldSubmitted: (_) => _join(),
+                      decoration: InputDecoration(
+                        labelText: 'Davet kodu',
+                        errorText: _joinError,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  SubmitButton(label: 'Takıma katıl', busy: _busy, onPressed: _join),
+                  const SizedBox(height: 24),
+                  const Row(
+                    children: [
+                      Expanded(child: Divider()),
+                      Padding(
+                        padding: EdgeInsets.symmetric(horizontal: 12),
+                        child: Text('veya'),
+                      ),
+                      Expanded(child: Divider()),
+                    ],
+                  ),
+                  const SizedBox(height: 24),
+                  Form(
+                    key: _createKey,
+                    child: TextFormField(
+                      controller: _teamName,
+                      enabled: !_busy,
+                      textCapitalization: TextCapitalization.words,
+                      textInputAction: TextInputAction.done,
+                      validator: Validators.teamName,
+                      onChanged: (_) {
+                        if (_createError != null) {
+                          setState(() => _createError = null);
+                        }
+                      },
+                      onFieldSubmitted: (_) => _create(),
+                      decoration: InputDecoration(
+                        labelText: 'Yeni takımın adı',
+                        errorText: _createError,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  OutlinedButton(
+                    onPressed: _busy ? null : _create,
+                    child: const Text('Yeni takım kur'),
+                  ),
+                  if (!hasTeam) ...[
+                    const SizedBox(height: 32),
+                    const SignOutButton(),
+                  ],
+                ],
+              ),
             ),
           ),
         ),
       ),
     );
   }
+}
+
+/// Yazılan harfleri büyütür (kodlar büyük harfle üretilir).
+class _UpperCaseFormatter extends TextInputFormatter {
+  @override
+  TextEditingValue formatEditUpdate(
+    TextEditingValue oldValue,
+    TextEditingValue newValue,
+  ) => newValue.copyWith(text: newValue.text.toUpperCase());
 }

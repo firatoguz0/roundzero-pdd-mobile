@@ -75,6 +75,38 @@ final selectActiveTeamProvider =
       };
     });
 
+/// Takım kurma ve katılma (S05). Ekranlar repository'yi doğrudan çağırmaz.
+///
+/// Başarılı olunca yeni takım "aktif takım" olarak saklanır, üyelikler yeniden
+/// okunur ve aktif takım kurulana kadar beklenir. Böylece çağıran ekran hemen
+/// ana sayfaya gidebilir; oturum durumu arada eski haline dönmez.
+class TeamActions {
+  TeamActions(this._ref);
+
+  final Ref _ref;
+
+  Future<void> create(String name) async {
+    final teamId = await _ref.read(teamRepositoryProvider).createTeam(name);
+    await _activate(teamId);
+  }
+
+  Future<void> join(String code) async {
+    final teamId = await _ref.read(teamRepositoryProvider).joinTeam(code);
+    await _activate(teamId);
+  }
+
+  Future<void> _activate(String teamId) async {
+    final userId = _ref.read(authUserIdProvider);
+    if (userId == null) return;
+    await _ref.read(activeTeamStoreProvider).write(userId, teamId);
+    _ref.invalidate(membershipsByUserProvider(userId));
+    await _ref.read(membershipsByUserProvider(userId).future);
+    await _ref.read(activeTeamByUserProvider(userId).future);
+  }
+}
+
+final teamActionsProvider = Provider<TeamActions>(TeamActions.new);
+
 /// Bir rolün izinleri. İzinler role bağlıdır; rol değişince yeni örnek açılır,
 /// önceki rolün izinleri bir an bile görünmez.
 final permissionsByRoleProvider = FutureProvider.autoDispose

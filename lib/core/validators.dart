@@ -24,6 +24,25 @@ abstract final class Validators {
     return null;
   }
 
+  /// Davet kodu: 10 harf/rakam. Boşluk kırpılır, harf büyüklüğü önemsizdir.
+  static final _inviteCode = RegExp(r'^[A-Za-z0-9]{10}$');
+  static const inviteCodeLength = 10;
+
+  static String? inviteCode(String? value) {
+    final text = value?.trim() ?? '';
+    if (text.isEmpty) return 'Davet kodunu gir.';
+    if (!_inviteCode.hasMatch(text)) {
+      return 'Davet kodu $inviteCodeLength harf veya rakamdan oluşur.';
+    }
+    return null;
+  }
+
+  static String? teamName(String? value) {
+    final length = value?.trim().length ?? 0;
+    if (length < 2 || length > 60) return 'Takım adı 2–60 karakter olmalı.';
+    return null;
+  }
+
   static String? fullName(String? value) {
     final length = value?.trim().length ?? 0;
     if (length < 2 || length > 80) return 'Ad soyad 2 ile 80 karakter arasında olmalı.';

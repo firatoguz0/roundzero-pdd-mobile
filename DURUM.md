@@ -10,7 +10,11 @@
 - Adım 3 (authentication): giriş, kayıt + rıza, şifre sıfırlama, güvenli oturum saklama, rol bazlı yönlendirme ve alt menü; 70 test geçti, debug APK derlendi (15.12.2026). Bağımsız Opus incelemesi yapıldı, düzeltmeler uygulandı (`prompt-log.md`). `0005` Supabase'e yüklendi, `rls_test.sql` 44/44 geçti; emülatörde el testi yapıldı (kayıt → S05, çıkış/giriş, şifre sıfırlama e-postası). Commit `a78871e`, GitHub'a push edildi.
 
 ## Sıradaki adım
-`docs/prompts/user-management.md` — takım, davet, profil (S05, S07, S08, S10–S12).
+`docs/prompts/user-management.md` — takım, davet, profil (S05, S07, S08, S10–S12). **Parçalara bölündü** (karar 15.12.2026):
+- (a) S05 takım kur/katıl + takım seçici + ana sayfa — **kod yazıldı, 85 test geçti, analyze temiz, commit edildi (`Adım 4a`); emülatörde el testinin sonucu henüz bildirilmedi**
+- (b) S10–S12 üyeler, davet kodları (Kopyala/Paylaş; `share_plus` pubspec'te zaten var). Telefon ve rıza zamanı takım üyelerine **görünmeyecek** (karar): `profiles_sel` daraltan migration `0006` + doküman güncellemesi
+- (c) S07 profil, S08 ayarlar
+- (d) `delete-account` Edge Function (Supabase CLI kurulu değil; `npx supabase` ile denenecek, `login` gerekir)
 Sonraki sıra: `docs/prompts/prompt-log.md` içindeki liste.
 
 ## Yol haritası
@@ -42,6 +46,8 @@ Sonraki sıra: `docs/prompts/prompt-log.md` içindeki liste.
 - [x] Adım 3 push edildi (GitHub, 155681d)
 - [ ] Adım 4'te: S05'teki "Çıkış yap" düğmesi **kalıcı olacak** (karar 15.12.2026: takımsız kullanıcı Ayarlar'a giremediği için başka çıkış yolu yok). Önce `docs/05` S05 taslağına "Çıkış yap" eklenecek, sonra kodda "GEÇİCİ" notları kaldırılacak
 - [ ] Adım 4'te: profilde telefon/rıza zamanı görünürlüğü kararı (inceleme bulgusu 11)
+
+- [ ] Tasarım kısmında görsel kimlik (istek 16.12.2026): logo (sekizgen kafes) ve uygulama simgesi, kafes deseni, eldiven görseli. Logo henüz yok. Önce `docs/05`, sonra kod; yeni paket gerekirse onay alınır
 
 ## Bilinmesi gerekenler
 - Geçerli SQL `supabase/` altındadır; değişiklik yeni bir migration dosyasıyla yapılır (yüklenmiş dosyalar yeniden çalıştırılmaz).

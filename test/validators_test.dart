@@ -41,4 +41,25 @@ void main() {
       expect(Validators.fullName(null), isNotNull);
     });
   });
+
+  group('davet kodu', () {
+    test('10 harf veya rakam; boşluk kırpılır, küçük harf kabul', () {
+      expect(Validators.inviteCode('ABCDE12345'), isNull);
+      expect(Validators.inviteCode(' abcde12345 '), isNull);
+      expect(Validators.inviteCode('ABC'), isNotNull);
+      expect(Validators.inviteCode('ABCDE1234!'), isNotNull);
+      expect(Validators.inviteCode(''), isNotNull);
+      expect(Validators.inviteCode(null), isNotNull);
+    });
+  });
+
+  group('takım adı', () {
+    test('2–60 karakter', () {
+      expect(Validators.teamName('A'), isNotNull);
+      expect(Validators.teamName('Ab'), isNull);
+      expect(Validators.teamName('a' * 60), isNull);
+      expect(Validators.teamName('a' * 61), isNotNull);
+      expect(Validators.teamName(null), isNotNull);
+    });
+  });
 }

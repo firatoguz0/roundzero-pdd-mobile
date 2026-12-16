@@ -129,6 +129,33 @@ class FakeTeamRepository implements TeamRepository {
     return memberships;
   }
 
+  /// Sonraki `createTeam` / `joinTeam` çağrısında fırlatılır.
+  AppFailure? actionFailure;
+
+  /// Davet kodunun verdiği rol.
+  TeamRole joinRole = TeamRole.fighter;
+
+  final createdNames = <String>[];
+  final joinedCodes = <String>[];
+
+  @override
+  Future<String> createTeam(String name) async {
+    if (actionFailure != null) throw actionFailure!;
+    createdNames.add(name.trim());
+    final id = 'new-${createdNames.length}';
+    memberships = [...memberships, membership(TeamRole.headCoach, team: id, name: name.trim())];
+    return id;
+  }
+
+  @override
+  Future<String> joinTeam(String code) async {
+    if (actionFailure != null) throw actionFailure!;
+    joinedCodes.add(code);
+    final id = 'joined-${joinedCodes.length}';
+    memberships = [...memberships, membership(joinRole, team: id)];
+    return id;
+  }
+
   @override
   Future<Permissions> fetchPermissions(TeamRole role) async =>
       const Permissions({'weight:read'});

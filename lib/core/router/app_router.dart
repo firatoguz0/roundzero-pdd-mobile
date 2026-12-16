@@ -7,6 +7,7 @@ import '../../screens/auth/forgot_password_screen.dart';
 import '../../screens/auth/login_screen.dart';
 import '../../screens/auth/register_screen.dart';
 import '../../screens/auth/splash_screen.dart';
+import '../../screens/home_screen.dart';
 import '../../screens/placeholder_screen.dart';
 import '../../screens/team/onboarding_screen.dart';
 import '../constants/team_role.dart';
@@ -29,7 +30,7 @@ GoRoute _page(
 
 /// Her sekmenin kendi gezinme geçmişi vardır.
 List<RouteBase> _branchRoutes(AppTab tab) => switch (tab) {
-  AppTab.home => [_page('/home', 'S06', 'Ana sayfa')],
+  AppTab.home => [GoRoute(path: '/home', builder: (_, _) => const HomeScreen())],
   AppTab.fighters => [
     _page('/fighters', 'S14', 'Dövüşçüler', [
       _page(':id', 'S15', 'Dövüşçü detayı'),

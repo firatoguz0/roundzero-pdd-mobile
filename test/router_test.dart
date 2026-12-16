@@ -54,7 +54,7 @@ void main() {
         final allowed = screen.roles?.contains(role) ?? true;
 
         if (screen.id == 'S05') {
-          expect(find.text('Hoş geldin Emre'), findsOneWidget);
+          expect(find.text('Davet kodun var mı?'), findsOneWidget);
         } else if (isAuthPage || !allowed) {
           // Giriş ekranları ve yetkisiz ekranlar ana sayfaya döner.
           expect(

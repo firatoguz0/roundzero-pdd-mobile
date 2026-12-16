@@ -122,8 +122,10 @@ flowchart TD
 │ [ TAKIMA KATIL ]             │
 │ ── veya ──                   │
 │ [ Yeni takım kur ]           │
+│ [ Çıkış yap ]                │
 └──────────────────────────────┘
 ```
+"Çıkış yap" yalnız takımsız kullanıcıda görünür (takımsız kullanıcı Ayarlar'a giremez, başka çıkış yolu yoktur; karar 15.12.2026). "Takım ekle" ile gelen kullanıcıda onun yerine geri oku bulunur.
 
 **Dövüşçü ana sayfa**
 ```
