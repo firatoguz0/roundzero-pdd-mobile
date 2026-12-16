@@ -141,6 +141,14 @@ const screens = <ScreenInfo>[
     '/opponents',
     roles: {_head, _assistant},
   ),
+  // 'new', ':id' kalıbından önce gelmelidir.
+  ScreenInfo(
+    'S30',
+    'Yeni rakip',
+    '/opponents/new',
+    '/opponents/new',
+    roles: {_head, _assistant},
+  ),
   ScreenInfo(
     'S30',
     'Rakip detayı',

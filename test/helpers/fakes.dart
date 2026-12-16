@@ -8,6 +8,7 @@ import 'package:roundzero/core/errors/app_failure.dart';
 import 'package:roundzero/main.dart';
 import 'package:roundzero/models/fighter_profile.dart';
 import 'package:roundzero/models/membership.dart';
+import 'package:roundzero/models/opponent.dart';
 import 'package:roundzero/models/permissions.dart';
 import 'package:roundzero/models/profile.dart';
 import 'package:roundzero/models/team_invite.dart';
@@ -15,6 +16,7 @@ import 'package:roundzero/models/team_member.dart';
 import 'package:roundzero/providers/repository_providers.dart';
 import 'package:roundzero/repositories/auth_repository.dart';
 import 'package:roundzero/repositories/invite_repository.dart';
+import 'package:roundzero/repositories/opponent_repository.dart';
 import 'package:roundzero/repositories/profile_repository.dart';
 import 'package:roundzero/repositories/team_repository.dart';
 import 'package:roundzero/services/active_team_store.dart';
@@ -206,6 +208,11 @@ class FakeTeamRepository implements TeamRepository {
   Future<Permissions> fetchPermissions(TeamRole role) async => Permissions({
     'weight:read',
     if (role == TeamRole.headCoach) ...['invites:create', 'members:update'],
+    if (role == TeamRole.headCoach) 'opponents:delete',
+    if (role == TeamRole.headCoach || role == TeamRole.assistantCoach) ...[
+      'opponents:create',
+      'opponents:update',
+    ],
   });
 
   List<TeamMember> members = [];
@@ -285,6 +292,58 @@ class FakeInviteRepository implements InviteRepository {
   }
 }
 
+class FakeOpponentRepository implements OpponentRepository {
+  List<Opponent> opponents = [];
+
+  /// Sonraki kaydetme veya silmede fırlatılır.
+  AppFailure? actionFailure;
+
+  final saved = <Opponent>[];
+  final deleted = <String>[];
+
+  @override
+  Future<List<Opponent>> fetchPage(
+    String teamId, {
+    String query = '',
+    int? weightClassId,
+    String? stance,
+    int offset = 0,
+  }) async => opponents
+      .where(
+        (o) =>
+            o.teamId == teamId &&
+            o.fullName.toLowerCase().contains(query.toLowerCase()) &&
+            (weightClassId == null || o.weightClassId == weightClassId) &&
+            (stance == null || o.stance == stance),
+      )
+      .skip(offset)
+      .take(opponentPageSize)
+      .toList();
+
+  @override
+  Future<Opponent?> fetchById(String teamId, String id) async => opponents
+      .where((o) => o.teamId == teamId && o.id == id)
+      .firstOrNull;
+
+  @override
+  Future<void> create(Opponent opponent) async => _save(opponent);
+
+  @override
+  Future<void> update(Opponent opponent) async => _save(opponent);
+
+  void _save(Opponent opponent) {
+    if (actionFailure != null) throw actionFailure!;
+    saved.add(opponent);
+  }
+
+  @override
+  Future<void> delete(String teamId, String id) async {
+    if (actionFailure != null) throw actionFailure!;
+    deleted.add(id);
+    opponents = opponents.where((o) => o.id != id).toList();
+  }
+}
+
 class FakeActiveTeamStore implements ActiveTeamStore {
   final saved = <String, String>{};
 
@@ -309,7 +368,8 @@ class TestApp {
        teams = FakeTeamRepository(memberships: memberships),
        store = FakeActiveTeamStore(),
        invites = FakeInviteRepository(),
-       theme = FakeThemeStore();
+       theme = FakeThemeStore(),
+       opponents = FakeOpponentRepository();
 
   final FakeAuthRepository auth;
   final FakeProfileRepository profiles;
@@ -317,6 +377,7 @@ class TestApp {
   final FakeActiveTeamStore store;
   final FakeInviteRepository invites;
   final FakeThemeStore theme;
+  final FakeOpponentRepository opponents;
   final shared = <String>[];
 
   late final ProviderContainer container = ProviderContainer(
@@ -328,6 +389,7 @@ class TestApp {
       activeTeamStoreProvider.overrideWithValue(store),
       inviteRepositoryProvider.overrideWithValue(invites),
       themeStoreProvider.overrideWithValue(theme),
+      opponentRepositoryProvider.overrideWithValue(opponents),
       shareTextProvider.overrideWithValue((text) async => shared.add(text)),
     ],
   );

@@ -62,7 +62,8 @@ void main() {
             findsOneWidget,
             reason: '${screen.id} ${screen.example}',
           );
-        } else if (const {'S07', 'S08', 'S10', 'S11', 'S12'}.contains(screen.id)) {
+        } else if (const {'S07', 'S08', 'S10', 'S11', 'S12', 'S29', 'S30'}
+            .contains(screen.id)) {
           expect(
             find.widgetWithText(AppBar, screen.title),
             findsOneWidget,

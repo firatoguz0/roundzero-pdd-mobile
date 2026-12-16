@@ -17,7 +17,7 @@ Raunt bazlı maç planını dövüşçüye iletmek. (FR-13, 28, 29)
 ## 4. Ekranlar
 | Ekran | Davranış | Boş durum |
 |---|---|---|
-| S29 Rakipler | Arama, sıklet ve duruş filtresi, 20'şer yükleme | "Rakip eklenmemiş" + Ekle |
+| S29 Rakipler | Arama, sıklet ve duruş filtresi, 20'şer yükleme. Baş Antrenör ana sayfadaki düğmeden girer | "Rakip eklenmemiş" + Ekle |
 | S30 Rakip detayı / form | Ad, sıklet, duruş, reach, rekor, notlar; silme onaylı | – |
 | S31 Raunt analizi | Özet, maç planı, raunt sekmeleri (`scheduled_rounds` kadar), "Kaydet", "Yayınla" | "Henüz analiz yok" |
 

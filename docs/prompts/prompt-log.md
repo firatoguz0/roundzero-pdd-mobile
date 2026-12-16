@@ -59,6 +59,12 @@ Prompta ek olarak kullanıcıyla alınan kararlar:
 
 Sonuç: `flutter analyze` temiz, 107 test, `rls_test.sql` 64/64. `delete-account` CLI girişi açılamadığı için Supabase panelinden yüklendi. Emülatörde deneme hesabı silindi.
 
+## Adım 5 — opponent-analysis 9A (16.12.2026)
+
+- Üretilen: `Opponent` modeli, `OpponentRepository`, `opponent_provider`, S29 ve S30 ekranları, `test/opponents_test.dart`.
+- Prompta ek karar: Baş Antrenörün alt menüsünde "Rakipler" sekmesi olmadığı için ana sayfaya düğme kondu.
+- Sonuç: `flutter analyze` temiz, 122 test. Yeni migration veya paket yok.
+
 ## Doküman değişiklikleri
 | Tarih | Değişiklik |
 |---|---|
@@ -90,4 +96,5 @@ Sonuç: `flutter analyze` temiz, 107 test, `rls_test.sql` 64/64. `delete-account
 | 12 | [testing.md](testing.md) |
 | 2026-12-16 | Tek takımda Baş Antrenör (01, 02, 04, role-management); telefon takım üyelerine görünür (06, user-management, role-management); hesap silme kuralları (06) |
 | 2026-12-16 | Şifre kuralı: harf + rakam + yaygın şifre engeli (06, user-management) |
+| 2026-12-16 | Baş Antrenör S29'a ana sayfadaki "Rakipler" düğmesinden girer; yeni rakip adresi `/opponents/new` (05, 09, modules/opponent-analysis) |
 | 2026-12-16 | Son kişi ayrılınca/hesabını silince takım: kimse olmadıysa silinir, eski üye varsa kodlar iptal (06, role-management, 0010) |

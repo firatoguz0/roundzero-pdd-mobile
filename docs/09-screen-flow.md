@@ -37,6 +37,7 @@ flowchart LR
   H[Ana sayfa] --> F[S14 Dövüşçüler] --> FD[S15 Detay] --> C[S17 Kamp]
   H --> CL[S16 Kamplar] --> CF[S18 Yeni kamp]
   CL --> C
+  H -->|Rakipler düğmesi| OP[S29 Rakipler] --> OD[S30 Rakip detayı]
   H --> T[S10 Takım] --> INV[S12 Davet kodu]
   T --> M[S11 Üye / rol]
   C --> W[S19 Kilo]

@@ -18,6 +18,9 @@
 ## Takım seçici
 Ana sayfanın üstünde aktif takımın adı ve rolü yazar; dokununca üyelikler, "Takım üyeleri" (S10) ve "Takım ekle" açılır. "Takım üyeleri" dört rolde de görünür (yalnız Baş Antrenörde alt menüde ayrıca "Takım" sekmesi vardır). Takım değişince ana sayfaya dönülür, alt menü o takımdaki role göre kurulur. Tablolardaki yetkiler **aktif takımdaki** role göredir.
 
+## Rakipler girişi
+Baş Antrenörün alt menüsünde "Rakipler" sekmesi yoktur (en çok 5 sekme); S29'a ana sayfadaki "Rakipler" düğmesinden girer ve geri okuyla döner (karar 16.12.2026). Branş Antrenörü alt menüdeki sekmeyi kullanır.
+
 ## Ayarlar girişi
 S08'e S07'nin (Profil) sağ üstündeki dişli simgesinden girilir.
 
@@ -78,7 +81,7 @@ B = Baş Antrenör, A = Branş Antrenörü, F = Fizyo/Kondisyoner, D = Dövüş�
 | S10 | `/team` | S27 | `/health/injuries/:id` |
 | S11 | `/team/members/:id` | S28 | `/health/restrictions` |
 | S12 | `/team/invites` | S29 | `/opponents` |
-| | | S30 | `/opponents/:id` |
+| | | S30 | `/opponents/:id`; yeni kayıt `/opponents/new` (yalnız B, A) |
 | S14 | `/fighters` | S31 | `/fights/:id/analysis` |
 | S15 | `/fighters/:id` | S32 | `/reports` |
 | S16 | `/camps` | | |

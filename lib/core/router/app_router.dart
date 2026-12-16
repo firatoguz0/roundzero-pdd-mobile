@@ -8,6 +8,8 @@ import '../../screens/auth/login_screen.dart';
 import '../../screens/auth/register_screen.dart';
 import '../../screens/auth/splash_screen.dart';
 import '../../screens/home_screen.dart';
+import '../../screens/opponents/opponent_detail_screen.dart';
+import '../../screens/opponents/opponent_list_screen.dart';
 import '../../screens/placeholder_screen.dart';
 import '../../screens/profile/profile_screen.dart';
 import '../../screens/profile/settings_screen.dart';
@@ -66,9 +68,19 @@ List<RouteBase> _branchRoutes(AppTab tab) => switch (tab) {
     ]),
   ],
   AppTab.opponents => [
-    _page('/opponents', 'S29', 'Rakipler', [
-      _page(':id', 'S30', 'Rakip detayı'),
-    ]),
+    GoRoute(
+      path: '/opponents',
+      builder: (_, _) => const OpponentListScreen(),
+      routes: [
+        // 'new', ':id' rotasından önce tanımlanmalı.
+        GoRoute(path: 'new', builder: (_, _) => const OpponentDetailScreen()),
+        GoRoute(
+          path: ':id',
+          builder: (_, state) =>
+              OpponentDetailScreen(opponentId: state.pathParameters['id']),
+        ),
+      ],
+    ),
   ],
   AppTab.team => [
     GoRoute(

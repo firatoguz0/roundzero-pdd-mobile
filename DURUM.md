@@ -13,8 +13,11 @@
 
 - Adım 4 sonrası düzeltmeler (16.12.2026): şifre kuralı harf + rakam + yaygın şifre engeli (`a7bfbf8`); son kişi ayrılınca takım kuralı (`0010`, 108 test, Supabase'e yüklendi, `rls_test.sql` 74/74)
 
+## Adım 5 — rakip listesi (9A)
+S29, S30 ve Baş Antrenör için ana sayfada "Rakipler" düğmesi: kod yazıldı, 122 test geçti, analyze temiz; emülatörde denendi (16.12.2026). Yeni SQL veya paket yok. Dövüşçü görünümü ve "maçı olan rakip silinemez" adım 6'da maç eklenince uygulamadan görülebilir.
+
 ## Sıradaki adım
-`docs/prompts/opponent-analysis.md` — 9A, rakip listesi (sıra: `docs/prompts/prompt-log.md`). Başlamadan kullanıcı onayı alınır.
+`docs/prompts/fight-camp.md` — adım 6, maç ve dövüş kampı. Başlamadan kullanıcı onayı alınır.
 
 ## Adım 4 parçaları
 `docs/prompts/user-management.md` — takım, davet, profil (S05, S07, S08, S10–S12). **Parçalara bölündü** (karar 15.12.2026). Her parça (a, b, c, d) bitince commit + push (karar 16.12.2026):

@@ -3,6 +3,7 @@ import 'package:share_plus/share_plus.dart';
 
 import '../repositories/auth_repository.dart';
 import '../repositories/invite_repository.dart';
+import '../repositories/opponent_repository.dart';
 import '../repositories/profile_repository.dart';
 import '../repositories/team_repository.dart';
 import '../services/active_team_store.dart';
@@ -25,6 +26,10 @@ final profileRepositoryProvider = Provider<ProfileRepository>(
 
 final teamRepositoryProvider = Provider<TeamRepository>(
   (ref) => TeamRepository(ref.watch(supabaseServiceProvider)),
+);
+
+final opponentRepositoryProvider = Provider<OpponentRepository>(
+  (ref) => OpponentRepository(ref.watch(supabaseServiceProvider)),
 );
 
 final activeTeamStoreProvider = Provider<ActiveTeamStore>(
