@@ -101,7 +101,18 @@ class TeamRepository {
           .eq('team_id', teamId)
           .eq('status', 'active')
           .order('joined_at');
-      return [for (final row in rows) ?TeamMember.tryFromJson(row)];
+      // Telefon sütunu tablodan okunamaz; yalnız bu fonksiyon döndürür (0008).
+      final phoneRows =
+          await _service.client.rpc('team_phones', params: {'p_team': teamId})
+              as List<dynamic>;
+      final phones = {
+        for (final row in phoneRows.cast<Map<String, dynamic>>())
+          row['user_id'] as String: row['phone'] as String,
+      };
+      return [
+        for (final row in rows)
+          ?TeamMember.tryFromJson(row, phone: phones[row['user_id']]),
+      ];
     } catch (error) {
       throw AppFailure.from(error);
     }

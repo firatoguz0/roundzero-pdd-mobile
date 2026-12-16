@@ -15,6 +15,7 @@ class TeamMember {
     required this.fullName,
     required this.role,
     this.discipline,
+    this.phone,
   });
 
   final String id;
@@ -23,8 +24,11 @@ class TeamMember {
   final TeamRole role;
   final String? discipline;
 
+  /// Üye telefon yazmadıysa `null`.
+  final String? phone;
+
   /// Rolü tanınmayan satır için `null` döner.
-  static TeamMember? tryFromJson(Map<String, dynamic> json) {
+  static TeamMember? tryFromJson(Map<String, dynamic> json, {String? phone}) {
     final roleRow = json['roles'] as Map<String, dynamic>?;
     final role = TeamRole.fromCode(roleRow?['code'] as String?);
     if (role == null) return null;
@@ -35,6 +39,7 @@ class TeamMember {
       fullName: profile?['full_name'] as String? ?? 'İsimsiz üye',
       role: role,
       discipline: json['discipline'] as String?,
+      phone: phone,
     );
   }
 }

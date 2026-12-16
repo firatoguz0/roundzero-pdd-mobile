@@ -10,7 +10,7 @@ import 'package:roundzero/models/team_member.dart';
 import 'helpers/fakes.dart';
 
 const _me = TeamMember(id: 'm1', userId: 'u1', fullName: 'Emre Kaya', role: TeamRole.headCoach);
-const _coach = TeamMember(id: 'm2', userId: 'u2', fullName: 'Ali Demir', role: TeamRole.assistantCoach, discipline: 'bjj');
+const _coach = TeamMember(id: 'm2', userId: 'u2', fullName: 'Ali Demir', role: TeamRole.assistantCoach, discipline: 'bjj', phone: '5550001122');
 const _fighter = TeamMember(id: 'm3', userId: 'u3', fullName: 'Can Ak', role: TeamRole.fighter);
 
 Future<TestApp> _open(
@@ -34,7 +34,7 @@ void main() {
       await _open(tester, '/team');
       expect(find.text('Emre Kaya (sen)'), findsOneWidget);
       expect(find.text('Branş Antrenörü'), findsOneWidget);
-      expect(find.text('BJJ'), findsOneWidget);
+      expect(find.text('BJJ · 5550001122'), findsOneWidget);
       expect(find.byTooltip('Davet kodları'), findsOneWidget);
     });
 
@@ -46,6 +46,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Ali Demir'), findsOneWidget);
+      expect(find.text('BJJ · 5550001122'), findsOneWidget); // telefon görünür
       expect(find.byTooltip('Davet kodları'), findsNothing);
       expect(find.byIcon(Icons.chevron_right), findsNothing);
       await tester.tap(find.byType(BackButton));

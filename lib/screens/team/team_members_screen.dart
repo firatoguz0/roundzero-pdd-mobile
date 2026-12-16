@@ -14,6 +14,15 @@ import '../../widgets/async_view.dart';
 class TeamMembersScreen extends ConsumerWidget {
   const TeamMembersScreen({super.key});
 
+  /// Branş ve telefon; ikisi de yoksa alt satır çizilmez.
+  static Widget? _subtitle(TeamMember member) {
+    final parts = [
+      if (member.discipline != null) disciplineLabels[member.discipline]!,
+      ?member.phone,
+    ];
+    return parts.isEmpty ? null : Text(parts.join(' · '));
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final team = ref.watch(activeTeamProvider).value;
@@ -68,9 +77,7 @@ class TeamMembersScreen extends ConsumerWidget {
                               ? '${member.fullName} (sen)'
                               : member.fullName,
                         ),
-                        subtitle: member.discipline == null
-                            ? null
-                            : Text(disciplineLabels[member.discipline]!),
+                        subtitle: _subtitle(member),
                         trailing: canManage
                             ? const Icon(Icons.chevron_right)
                             : null,

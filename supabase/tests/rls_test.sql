@@ -220,6 +220,22 @@ insert into tap (line) select is(
 select pg_temp.login(null);
 insert into tap (line) select throws_ok('select * from public.my_profile()', '42501', null, 'SEC-19 oturumsuz my_profile çağıramaz');
 
+-- ── SEC-21 Telefon yalnız aktif takım arkadaşlarına (0008) ─────────────
+reset role;
+update public.profiles set phone = '555000000' || right(id::text, 1);
+select pg_temp.login('00000000-0000-4000-8000-000000000001');
+insert into tap (line) select is((select count(*) from public.team_phones('aaaaaaaa-0000-4000-8000-000000000001')), 5::bigint,
+  'SEC-21 Baş Antrenör 5 aktif üyenin telefonunu görür (ayrılan ve çıkarılan yok)');
+select pg_temp.login('00000000-0000-4000-8000-000000000004');
+insert into tap (line) select is((select count(*) from public.team_phones('aaaaaaaa-0000-4000-8000-000000000001')), 4::bigint,
+  'SEC-21 dövüşçü ekibi ve kendini görür, diğer dövüşçüyü görmez');
+select pg_temp.login('00000000-0000-4000-8000-000000000006');
+insert into tap (line) select is((select count(*) from public.team_phones('aaaaaaaa-0000-4000-8000-000000000001')), 0::bigint,
+  'SEC-21 başka takım telefon göremez');
+select pg_temp.login('00000000-0000-4000-8000-000000000008');
+insert into tap (line) select is((select count(*) from public.team_phones('aaaaaaaa-0000-4000-8000-000000000001')), 0::bigint,
+  'SEC-21 çıkarılan üye telefon göremez');
+
 -- ── SEC-20 Tek takımda Baş Antrenörlük (0007) ──────────────────────────
 reset role;
 insert into tap (line) select throws_ok($q$

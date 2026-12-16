@@ -28,7 +28,7 @@ Kayıt, giriş, oturum, profil ve hesap silme. (FR-01…04, FR-10, FR-33)
 - Kayıtta açık rıza zorunlu; zamanı `health_consent_at` alanına yazılır. Zorunluluk yalnız arayüzde değil veritabanındadır: `handle_new_user` rıza `true` değilse hesabı oluşturmaz (migration `0005`).
 - Profil satırını `handle_new_user` tetikleyicisi oluşturur; istemci ekleyemez.
 - Kullanıcı yalnız kendi `full_name`, `phone`, `avatar_url` alanlarını değiştirir.
-- Telefon ve rıza zamanını yalnız kişinin kendisi görür; takım üyeleri ad ve fotoğrafı görür (migration `0006`).
+- Rıza zamanını yalnız kişinin kendisi görür. Telefon isteğe bağlıdır; yazılırsa aynı takımın aktif üyeleri görür (`team_phones`, migration `0008`).
 - Üyesi olan bir takımın tek Baş Antrenörü hesabını silemez.
 - Çıkışta tüm provider önbelleği temizlenir.
 - Tema seçimi cihazda saklanır.

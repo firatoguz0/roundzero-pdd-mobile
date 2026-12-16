@@ -530,6 +530,7 @@ Bağımsız inceleme sonrası (`supabase/migrations/0005_require_consent.sql`).
 | # | Sorun | Düzeltme |
 |---|---|---|
 | 14 | Takım üyeleri birbirinin profil satırının tamamını (telefon, rıza zamanı) okuyabiliyordu (inceleme bulgusu 11) | `authenticated` yalnız `id, full_name, avatar_url, created_at` sütunlarını okur. Kişi kendi satırının tamamını `my_profile()` fonksiyonuyla alır |
+| 15 | Telefon hiç kimseye görünmediği için işlevsizdi | `0008_team_phones.sql`: aynı takımın aktif üyeleri `team_phones(takım)` ile görür (dövüşçü yine diğer dövüşçüleri görmez). Rıza zamanı gizli kalır |
 
 ## Hesap silme
 Mağaza kuralları gereği uygulama içinden yapılır (S08). `delete-account` Edge Function, çağıranın kimliğini doğrular ve yalnız o hesabı `service_role` ile siler (anahtar sunucuda kalır). Üyesi olduğu herhangi bir takımda başka üyeler varken tek Baş Antrenör ise silinemez; önce devretmelidir.

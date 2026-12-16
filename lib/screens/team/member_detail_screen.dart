@@ -122,6 +122,7 @@ class _MemberFormState extends ConsumerState<_MemberForm> {
       padding: const EdgeInsets.all(16),
       children: [
         Text(member.fullName, style: text.titleLarge),
+        if (member.phone != null) SelectableText(member.phone!),
         const SizedBox(height: 16),
         if (isFighter)
           const Text(

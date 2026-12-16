@@ -44,6 +44,7 @@ Self-servis takım, davet kodu, üyelik ve rol. (FR-05…08, FR-34)
 | Davet üret / iptal | `rpc('create_invite', {p_team, p_role, p_days, p_max_uses})` / `rpc('revoke_invite', {p_invite})` |
 | Rol değiştir / çıkar | `rpc('manage_member', {p_member, p_role, p_discipline, p_remove})` |
 | Ayrıl | `rpc('leave_team', {p_team})` |
+| Üye telefonları | `rpc('team_phones', {p_team})` |
 | Üye listesi | `from('team_members').select('*, roles(code,name), profiles(full_name)').eq('team_id', t).eq('status','active')` |
 | Kod listesi | `from('team_invites').select().eq('team_id', t)` |
 

@@ -160,7 +160,7 @@ class _ProfileFormState extends ConsumerState<_ProfileForm> {
               validator: Validators.phone,
               decoration: const InputDecoration(
                 labelText: 'Telefon (isteğe bağlı)',
-                helperText: 'Yalnız sen görürsün.',
+                helperText: 'Takımındakiler görür.',
               ),
             ),
             if (_fighter != null) ...[
