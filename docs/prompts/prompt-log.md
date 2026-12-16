@@ -65,9 +65,16 @@ Sonuç: `flutter analyze` temiz, 107 test, `rls_test.sql` 64/64. `delete-account
 - Prompta ek karar: Baş Antrenörün alt menüsünde "Rakipler" sekmesi olmadığı için ana sayfaya düğme kondu.
 - Sonuç: `flutter analyze` temiz, 122 test, emülatörde denendi. Yeni migration veya paket yok. Commit `63a399a`.
 
+## Adım 6 — fight-camp (16.12.2026)
+
+Üç parça: (a) dövüşçüler, (b) kamp açma ve liste, (c) kamp detayı, sonuç, iptal.
+
+- (a) Üretilen: `Fighter` modeli, `FighterRepository`, `fighter_provider`, S14 ve S15, `test/fighters_test.dart`. analyze temiz, 129 test.
+
 ## Doküman değişiklikleri
 | Tarih | Değişiklik |
 |---|---|
+| 2026-12-16 | S14: dövüşçüler tek seferde okunur, ekranda 20'şer gösterilir (modules/fight-camp) |
 | 2026-12-12 | İlk gereksinimler: Admin, Baş Antrenör, Dövüşçü |
 | 2026-12-12 | 4 rol, davet kodlu takım yapısı; Admin kaldırıldı; şema ve RLS yenilendi |
 | 2026-12-13 | Antrenör/fizyo için çoklu takım; dövüşçü kendi geçmişini okur; sürüm kontrolü ve indeksler |

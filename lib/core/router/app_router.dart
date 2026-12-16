@@ -7,6 +7,8 @@ import '../../screens/auth/forgot_password_screen.dart';
 import '../../screens/auth/login_screen.dart';
 import '../../screens/auth/register_screen.dart';
 import '../../screens/auth/splash_screen.dart';
+import '../../screens/fighters/fighter_detail_screen.dart';
+import '../../screens/fighters/fighter_list_screen.dart';
 import '../../screens/home_screen.dart';
 import '../../screens/opponents/opponent_detail_screen.dart';
 import '../../screens/opponents/opponent_list_screen.dart';
@@ -39,9 +41,17 @@ GoRoute _page(
 List<RouteBase> _branchRoutes(AppTab tab) => switch (tab) {
   AppTab.home => [GoRoute(path: '/home', builder: (_, _) => const HomeScreen())],
   AppTab.fighters => [
-    _page('/fighters', 'S14', 'Dövüşçüler', [
-      _page(':id', 'S15', 'Dövüşçü detayı'),
-    ]),
+    GoRoute(
+      path: '/fighters',
+      builder: (_, _) => const FighterListScreen(),
+      routes: [
+        GoRoute(
+          path: ':id',
+          builder: (_, state) =>
+              FighterDetailScreen(fighterId: state.pathParameters['id']!),
+        ),
+      ],
+    ),
   ],
   AppTab.camps => [
     _page('/camps', 'S16', 'Dövüş kampları', [

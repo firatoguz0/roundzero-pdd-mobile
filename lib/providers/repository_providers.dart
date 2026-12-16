@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../repositories/auth_repository.dart';
+import '../repositories/fighter_repository.dart';
 import '../repositories/invite_repository.dart';
 import '../repositories/opponent_repository.dart';
 import '../repositories/profile_repository.dart';
@@ -30,6 +31,10 @@ final teamRepositoryProvider = Provider<TeamRepository>(
 
 final opponentRepositoryProvider = Provider<OpponentRepository>(
   (ref) => OpponentRepository(ref.watch(supabaseServiceProvider)),
+);
+
+final fighterRepositoryProvider = Provider<FighterRepository>(
+  (ref) => FighterRepository(ref.watch(supabaseServiceProvider)),
 );
 
 final activeTeamStoreProvider = Provider<ActiveTeamStore>(

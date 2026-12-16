@@ -16,8 +16,13 @@
 ## Adım 5 — rakip listesi (9A)
 S29, S30 ve Baş Antrenör için ana sayfada "Rakipler" düğmesi: kod yazıldı, 122 test geçti, analyze temiz; emülatörde denendi (16.12.2026). Yeni SQL veya paket yok. Dövüşçü görünümü ve "maçı olan rakip silinemez" adım 6'da maç eklenince uygulamadan görülebilir.
 
+## Adım 6 — maç ve dövüş kampı (üç parça; her parça denendikten sonra commit)
+- (a) S14 dövüşçü listesi, S15 detayı: **kod yazıldı, 129 test geçti, analyze temiz; emülatörde denendi (16.12.2026)**
+- (b) S18 kamp formu, S16 kamp listesi; S15'e aktif kamp ve "Kamp aç"
+- (c) S17 kamp detayı, düzenleme, sonuç girme, iptal (iptal için yeni SQL dosyası gerekir)
+
 ## Sıradaki adım
-`docs/prompts/fight-camp.md` — adım 6, maç ve dövüş kampı. Başlamadan kullanıcı onayı alınır.
+6b (S18 kamp formu, S16 kamp listesi). Başlamadan kullanıcı onayı alınır.
 
 ## Adım 4 parçaları
 `docs/prompts/user-management.md` — takım, davet, profil (S05, S07, S08, S10–S12). **Parçalara bölündü** (karar 15.12.2026). Her parça (a, b, c, d) bitince commit + push (karar 16.12.2026):

@@ -23,7 +23,7 @@ Hazırlık sürecinin omurgası. (FR-12, 14, 15)
 | S17 Kamp detayı | Maç bilgisi, gün sayacı; role göre sekmeler (Kilo, Antrenman, Sparring, Sağlık, Analiz) | Sekme bazında |
 | S18 Kamp formu | Yalnız Baş Antrenör. Dövüşçü → rakip → maç → kamp → haftalık hedefler | – |
 
-Tüm ekranlarda yükleniyor iskeleti ve hata + Tekrar dene vardır; listeler 20'şer yüklenir.
+Tüm ekranlarda yükleniyor iskeleti ve hata + Tekrar dene vardır; listeler 20'şer yüklenir. İstisna S14: takım kadrosu küçük olduğu için dövüşçüler tek seferde okunur, ekranda 20'şer gösterilir; arama (ad, lakap) ve sıklet süzgeci uygulamada yapılır.
 
 ## 5. Kullanıcı işlemleri ve iş kuralları
 - BR-04. Hedef kilo varsayılanı sıklet limiti.

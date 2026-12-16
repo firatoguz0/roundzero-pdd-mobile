@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:roundzero/core/constants/team_role.dart';
 import 'package:roundzero/core/errors/app_failure.dart';
 import 'package:roundzero/main.dart';
+import 'package:roundzero/models/fighter.dart';
 import 'package:roundzero/models/fighter_profile.dart';
 import 'package:roundzero/models/membership.dart';
 import 'package:roundzero/models/opponent.dart';
@@ -15,6 +16,7 @@ import 'package:roundzero/models/team_invite.dart';
 import 'package:roundzero/models/team_member.dart';
 import 'package:roundzero/providers/repository_providers.dart';
 import 'package:roundzero/repositories/auth_repository.dart';
+import 'package:roundzero/repositories/fighter_repository.dart';
 import 'package:roundzero/repositories/invite_repository.dart';
 import 'package:roundzero/repositories/opponent_repository.dart';
 import 'package:roundzero/repositories/profile_repository.dart';
@@ -344,6 +346,17 @@ class FakeOpponentRepository implements OpponentRepository {
   }
 }
 
+class FakeFighterRepository implements FighterRepository {
+  List<Fighter> fighters = [];
+  AppFailure? failure;
+
+  @override
+  Future<List<Fighter>> fetchFighters(String teamId) async {
+    if (failure != null) throw failure!;
+    return fighters;
+  }
+}
+
 class FakeActiveTeamStore implements ActiveTeamStore {
   final saved = <String, String>{};
 
@@ -369,7 +382,8 @@ class TestApp {
        store = FakeActiveTeamStore(),
        invites = FakeInviteRepository(),
        theme = FakeThemeStore(),
-       opponents = FakeOpponentRepository();
+       opponents = FakeOpponentRepository(),
+       fighters = FakeFighterRepository();
 
   final FakeAuthRepository auth;
   final FakeProfileRepository profiles;
@@ -378,6 +392,7 @@ class TestApp {
   final FakeInviteRepository invites;
   final FakeThemeStore theme;
   final FakeOpponentRepository opponents;
+  final FakeFighterRepository fighters;
   final shared = <String>[];
 
   late final ProviderContainer container = ProviderContainer(
@@ -390,6 +405,7 @@ class TestApp {
       inviteRepositoryProvider.overrideWithValue(invites),
       themeStoreProvider.overrideWithValue(theme),
       opponentRepositoryProvider.overrideWithValue(opponents),
+      fighterRepositoryProvider.overrideWithValue(fighters),
       shareTextProvider.overrideWithValue((text) async => shared.add(text)),
     ],
   );
