@@ -7,6 +7,7 @@ import '../repositories/profile_repository.dart';
 import '../repositories/team_repository.dart';
 import '../services/active_team_store.dart';
 import '../services/supabase_service.dart';
+import '../services/theme_store.dart';
 
 // Testlerde bu provider'lar sahte (fake) sınıflarla değiştirilir.
 
@@ -39,3 +40,5 @@ final shareTextProvider = Provider<Future<void> Function(String text)>(
   (ref) =>
       (text) => SharePlus.instance.share(ShareParams(text: text)),
 );
+
+final themeStoreProvider = Provider<ThemeStore>((ref) => const ThemeStore());

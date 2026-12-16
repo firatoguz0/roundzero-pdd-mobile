@@ -51,6 +51,25 @@ abstract final class Validators {
     return null;
   }
 
+  /// Telefon isteğe bağlıdır; yazıldıysa 10–15 rakam (başta `+`, arada boşluk).
+  static final _phone = RegExp(r'^\+?[0-9 ]+$');
+
+  static String? phone(String? value) {
+    final text = value?.trim() ?? '';
+    if (text.isEmpty) return null;
+    final digits = text.replaceAll(RegExp(r'[^0-9]'), '').length;
+    if (!_phone.hasMatch(text) || digits < 10 || digits > 15) {
+      return 'Telefon 10–15 rakam olmalı.';
+    }
+    return null;
+  }
+
+  static String? heightCm(String? value) =>
+      (value?.trim() ?? '').isEmpty ? null : intRange(value, 120, 230);
+
+  static String? reachCm(String? value) =>
+      (value?.trim() ?? '').isEmpty ? null : intRange(value, 120, 250);
+
   static String? fullName(String? value) {
     final length = value?.trim().length ?? 0;
     if (length < 2 || length > 80) return 'Ad soyad 2 ile 80 karakter arasında olmalı.';

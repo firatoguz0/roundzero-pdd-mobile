@@ -9,6 +9,8 @@ import '../../screens/auth/register_screen.dart';
 import '../../screens/auth/splash_screen.dart';
 import '../../screens/home_screen.dart';
 import '../../screens/placeholder_screen.dart';
+import '../../screens/profile/profile_screen.dart';
+import '../../screens/profile/settings_screen.dart';
 import '../../screens/team/invites_screen.dart';
 import '../../screens/team/member_detail_screen.dart';
 import '../../screens/team/onboarding_screen.dart';
@@ -82,7 +84,9 @@ List<RouteBase> _branchRoutes(AppTab tab) => switch (tab) {
       ],
     ),
   ],
-  AppTab.profile => [_page('/profile', 'S07', 'Profil')],
+  AppTab.profile => [
+    GoRoute(path: '/profile', builder: (_, _) => const ProfileScreen()),
+  ],
 };
 
 /// Uygulamanın tüm rotaları ve oturum/rol yönlendirmesi.
@@ -106,7 +110,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: '/register', builder: (_, _) => const RegisterScreen()),
       GoRoute(path: '/forgot', builder: (_, _) => const ForgotPasswordScreen()),
       GoRoute(path: '/onboarding', builder: (_, _) => const OnboardingScreen()),
-      _page('/settings', 'S08', 'Ayarlar'),
+      GoRoute(path: '/settings', builder: (_, _) => const SettingsScreen()),
       _page('/notifications', 'S09', 'Bildirimler'),
       _page('/daily', 'S20', 'Günlük giriş'),
       _page('/pain/new', 'S21', 'Ağrı bildirimi'),

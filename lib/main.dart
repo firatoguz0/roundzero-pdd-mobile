@@ -6,6 +6,7 @@ import 'core/config/env.dart';
 import 'core/router/app_router.dart';
 import 'core/theme/app_theme.dart';
 import 'providers/session_provider.dart';
+import 'providers/theme_provider.dart';
 import 'services/secure_session_storage.dart';
 import 'services/supabase_service.dart';
 import 'widgets/error_state.dart';
@@ -85,7 +86,7 @@ class _RoundZeroAppState extends ConsumerState<RoundZeroApp>
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light,
       darkTheme: AppTheme.dark,
-      themeMode: ThemeMode.dark,
+      themeMode: ref.watch(themeModeProvider),
       routerConfig: ref.watch(routerProvider),
     );
   }

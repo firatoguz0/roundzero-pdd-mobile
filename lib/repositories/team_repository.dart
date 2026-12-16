@@ -121,4 +121,13 @@ class TeamRepository {
       throw rpcFailure(error, invalidValue: 'Önce başka bir Baş Antrenör ata.');
     }
   }
+
+  /// Takımdan ayrılır. Takımda başkaları varken tek Baş Antrenör ayrılamaz.
+  Future<void> leaveTeam(String teamId) async {
+    try {
+      await _service.client.rpc('leave_team', params: {'p_team': teamId});
+    } catch (error) {
+      throw rpcFailure(error, invalidValue: 'Önce başka bir Baş Antrenör ata.');
+    }
+  }
 }

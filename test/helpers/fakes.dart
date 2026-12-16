@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:roundzero/core/constants/team_role.dart';
 import 'package:roundzero/core/errors/app_failure.dart';
 import 'package:roundzero/main.dart';
+import 'package:roundzero/models/fighter_profile.dart';
 import 'package:roundzero/models/membership.dart';
 import 'package:roundzero/models/permissions.dart';
 import 'package:roundzero/models/profile.dart';
@@ -17,6 +18,7 @@ import 'package:roundzero/repositories/invite_repository.dart';
 import 'package:roundzero/repositories/profile_repository.dart';
 import 'package:roundzero/repositories/team_repository.dart';
 import 'package:roundzero/services/active_team_store.dart';
+import 'package:roundzero/services/theme_store.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 /// Gerçek Supabase yerine geçen sahte oturum servisi.
@@ -116,6 +118,39 @@ class FakeProfileRepository implements ProfileRepository {
     if (failure != null) throw failure!;
     return Profile(id: userId, fullName: name, createdAt: DateTime(2026, 12, 13));
   }
+
+  final updates = <({String fullName, String? phone})>[];
+  final fighterUpdates = <FighterProfile>[];
+
+  @override
+  Future<void> update(
+    String userId, {
+    required String fullName,
+    String? phone,
+  }) async => updates.add((fullName: fullName, phone: phone));
+
+  @override
+  Future<FighterProfile?> fetchFighter(String userId) async =>
+      FighterProfile(userId: userId);
+
+  @override
+  Future<void> updateFighter(FighterProfile fighter) async =>
+      fighterUpdates.add(fighter);
+
+  @override
+  Future<List<WeightClass>> fetchWeightClasses() async => const [
+    WeightClass(id: 1, name: 'Hafif', limitKg: 70.3),
+  ];
+}
+
+class FakeThemeStore implements ThemeStore {
+  bool isLight = false;
+
+  @override
+  Future<bool> readIsLight() async => isLight;
+
+  @override
+  Future<void> write({required bool isLight}) async => this.isLight = isLight;
 }
 
 class FakeTeamRepository implements TeamRepository {
@@ -166,6 +201,15 @@ class FakeTeamRepository implements TeamRepository {
   });
 
   List<TeamMember> members = [];
+
+  final leftTeams = <String>[];
+
+  @override
+  Future<void> leaveTeam(String teamId) async {
+    if (actionFailure != null) throw actionFailure!;
+    leftTeams.add(teamId);
+    memberships = memberships.where((m) => m.teamId != teamId).toList();
+  }
 
   final manageCalls =
       <({String memberId, TeamRole role, String? discipline, bool remove})>[];
@@ -252,13 +296,15 @@ class TestApp {
        profiles = FakeProfileRepository(),
        teams = FakeTeamRepository(memberships: memberships),
        store = FakeActiveTeamStore(),
-       invites = FakeInviteRepository();
+       invites = FakeInviteRepository(),
+       theme = FakeThemeStore();
 
   final FakeAuthRepository auth;
   final FakeProfileRepository profiles;
   final FakeTeamRepository teams;
   final FakeActiveTeamStore store;
   final FakeInviteRepository invites;
+  final FakeThemeStore theme;
   final shared = <String>[];
 
   late final ProviderContainer container = ProviderContainer(
@@ -269,6 +315,7 @@ class TestApp {
       teamRepositoryProvider.overrideWithValue(teams),
       activeTeamStoreProvider.overrideWithValue(store),
       inviteRepositoryProvider.overrideWithValue(invites),
+      themeStoreProvider.overrideWithValue(theme),
       shareTextProvider.overrideWithValue((text) async => shared.add(text)),
     ],
   );

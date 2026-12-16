@@ -42,6 +42,7 @@ Kayıt, giriş, oturum, profil ve hesap silme. (FR-01…04, FR-10, FR-33)
 | Kendi profilini okuma | `rpc('my_profile')` (telefon ve rıza zamanı yalnız buradan gelir) |
 | Profil güncelleme | `from('profiles').update().eq('id', uid)` |
 | Dövüşçü bilgisi | `from('fighter_profiles').select/update().eq('user_id', uid)` |
+| Sıklet listesi | `from('weight_classes').select()` |
 | Hesap silme | `functions.invoke('delete-account')` |
 
 Oturum `supabase_flutter` için özel depolama sınıfıyla `flutter_secure_storage` içinde tutulur (NFR-05).
@@ -55,6 +56,7 @@ Supabase Auth (e-posta/şifre, JWT). RLS: `profiles_sel`, `profiles_upd`, `fp_se
 | E-posta | Biçim kontrolü |
 | Şifre | En az 8 karakter; iki alan eşleşmeli |
 | Ad soyad | 2–80 karakter |
+| Telefon | İsteğe bağlı; yazılırsa 10–15 rakam (başta `+`, arada boşluk olabilir) |
 | Boy / reach | 120–230 cm / 120–250 cm |
 | Yanlış giriş | "E-posta veya şifre hatalı" (hesabın varlığı belli edilmez) |
 | Ağ yok | "Bağlantı yok" + Tekrar dene; form korunur |

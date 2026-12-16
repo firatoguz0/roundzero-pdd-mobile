@@ -139,6 +139,20 @@ class TeamActions {
     _ref.invalidate(teamInvitesProvider(teamId));
   }
 
+  /// S08: takımdan ayrılır. Kullanıcının başka takımı kaldıysa `true` döner.
+  Future<bool> leave(String teamId) async {
+    await _ref.read(teamRepositoryProvider).leaveTeam(teamId);
+    final userId = _ref.read(authUserIdProvider);
+    if (userId == null) return false;
+    _ref.invalidate(membershipsByUserProvider(userId));
+    final memberships = await _ref.read(
+      membershipsByUserProvider(userId).future,
+    );
+    if (memberships.isEmpty) return false;
+    await _ref.read(activeTeamByUserProvider(userId).future);
+    return true;
+  }
+
   Future<void> _activate(String teamId) async {
     final userId = _ref.read(authUserIdProvider);
     if (userId == null) return;

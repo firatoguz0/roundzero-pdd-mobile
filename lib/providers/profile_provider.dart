@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../models/fighter_profile.dart';
 import '../models/profile.dart';
 import 'auth_provider.dart';
 import 'repository_providers.dart';
@@ -17,3 +18,52 @@ final currentProfileProvider = Provider.autoDispose<AsyncValue<Profile?>>((ref) 
   if (userId == null) return const AsyncData(null);
   return ref.watch(profileByUserProvider(userId));
 });
+
+typedef ProfileFormKey = ({String userId, bool isFighter});
+
+/// S07 formunun ihtiyaç duyduğu her şey.
+class ProfileFormData {
+  const ProfileFormData(
+    this.profile, {
+    this.fighter,
+    this.weightClasses = const [],
+  });
+
+  final Profile profile;
+  final FighterProfile? fighter;
+  final List<WeightClass> weightClasses;
+}
+
+final profileFormProvider = FutureProvider.autoDispose
+    .family<ProfileFormData, ProfileFormKey>((ref, key) async {
+      final repository = ref.watch(profileRepositoryProvider);
+      final profile = await repository.fetch(key.userId);
+      if (!key.isFighter) return ProfileFormData(profile);
+      return ProfileFormData(
+        profile,
+        fighter: await repository.fetchFighter(key.userId),
+        weightClasses: await repository.fetchWeightClasses(),
+      );
+    });
+
+class ProfileActions {
+  ProfileActions(this._ref);
+
+  final Ref _ref;
+
+  Future<void> save({
+    required String fullName,
+    String? phone,
+    FighterProfile? fighter,
+  }) async {
+    final userId = _ref.read(authUserIdProvider);
+    if (userId == null) return;
+    final repository = _ref.read(profileRepositoryProvider);
+    await repository.update(userId, fullName: fullName, phone: phone);
+    if (fighter != null) await repository.updateFighter(fighter);
+    _ref.invalidate(profileByUserProvider(userId));
+    _ref.invalidate(profileFormProvider);
+  }
+}
+
+final profileActionsProvider = Provider<ProfileActions>(ProfileActions.new);
