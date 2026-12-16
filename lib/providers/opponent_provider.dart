@@ -5,6 +5,7 @@ import '../models/fighter_profile.dart';
 import '../models/opponent.dart';
 import '../repositories/opponent_repository.dart';
 import 'auth_provider.dart';
+import 'camp_provider.dart';
 import 'repository_providers.dart';
 
 /// S29'un süzgeci. Takım kimliği içinde olduğu için her takımın listesi ayrıdır.
@@ -126,6 +127,12 @@ class OpponentActions {
   void _invalidate() {
     _ref.invalidate(opponentListProvider);
     _ref.invalidate(opponentProvider);
+    // Başka sekmede açık kalan ekranlar da yenilensin: kamp formunun rakip
+    // seçimi ve kamplarda yazan rakip adı.
+    _ref.invalidate(opponentChoicesProvider);
+    _ref.invalidate(campListProvider);
+    _ref.invalidate(activeCampProvider);
+    _ref.invalidate(campProvider);
   }
 }
 

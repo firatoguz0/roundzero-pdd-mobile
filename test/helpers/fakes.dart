@@ -331,7 +331,18 @@ class FakeOpponentRepository implements OpponentRepository {
       .firstOrNull;
 
   @override
-  Future<void> create(Opponent opponent) async => _save(opponent);
+  Future<void> create(Opponent opponent) async {
+    _save(opponent);
+    opponents = [
+      ...opponents,
+      Opponent(
+        id: 'new-${saved.length}',
+        version: 1,
+        teamId: opponent.teamId,
+        fullName: opponent.fullName,
+      ),
+    ];
+  }
 
   @override
   Future<void> update(Opponent opponent) async => _save(opponent);

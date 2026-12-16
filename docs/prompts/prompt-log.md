@@ -72,6 +72,7 @@ Sonuç: `flutter analyze` temiz, 107 test, `rls_test.sql` 64/64. `delete-account
 - (a) Üretilen: `Fighter` modeli, `FighterRepository`, `fighter_provider`, S14 ve S15, `test/fighters_test.dart`. analyze temiz, 129 test, emülatörde denendi. Commit `b717d40`.
 - (b) Üretilen: `FightCamp` modeli, `CampRepository`, `camp_provider`, S16, S18, S15'te aktif kamp, `test/camps_test.dart`. Haftalık hedef önerisi 7 günde bir eşit adımla. analyze temiz, 138 test, emülatörde denendi. Commit `b6dee2f`.
 - (c) Üretilen: `0011_camp_update_cancel.sql`, S17, kamp düzenleme ekranı, `test/camp_detail_test.dart`, SEC-24. analyze temiz, 146 test, yerelde RLS 87/87. `0011` Supabase'e yüklendi, `rls_test.sql` 87/87 (testin kamp eklemeleri yalnız test takımlarıyla sınırlandı; gerçek veri varken çakışıyordu). Emülatörde denendi. Commit `2252ab4`.
+- Düzeltme (emülatörde bulundu): kamp formu açıkken eklenen rakip seçim listesine gelmiyordu; rakip kaydedilince veya silinince form ve kamp verisi de yenilenir. Test eklendi (147).
 
 ## Doküman değişiklikleri
 | Tarih | Değişiklik |

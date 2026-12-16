@@ -185,6 +185,33 @@ void main() {
     });
   });
 
+  testWidgets('form açıkken eklenen rakip seçim listesine gelir', (
+    tester,
+  ) async {
+    await _open(tester, '/camps');
+    Future<void> tap(Finder finder) async {
+      await tester.tap(finder);
+      await tester.pumpAndSettle();
+    }
+
+    Finder tab(String label) => find.descendant(
+      of: find.byType(NavigationBar),
+      matching: find.text(label),
+    );
+
+    // Form açık bırakılıp başka sekmeden rakip eklenir.
+    await tap(find.text('Kamp aç'));
+    await tap(tab('Ana Sayfa'));
+    await tap(find.widgetWithText(OutlinedButton, 'Rakipler'));
+    await tap(find.text('Rakip ekle'));
+    await tester.enterText(_field('Ad soyad'), 'Yeni Rakip');
+    await tap(find.text('Kaydet'));
+    await tap(tab('Kamplar'));
+
+    await tap(find.byType(DropdownButtonFormField<String>).last);
+    expect(find.text('Yeni Rakip'), findsWidgets);
+  });
+
   test('veritabanı hata kodları modül mesajlarına çevrilir', () {
     String message(String code) => CampRepository.failure(
       PostgrestException(message: 'x', code: code),

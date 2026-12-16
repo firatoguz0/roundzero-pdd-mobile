@@ -237,6 +237,8 @@ class _CampFormState extends ConsumerState<_CampForm> {
     final titles = Theme.of(context).textTheme.titleMedium;
     const gap = SizedBox(height: 12);
     final targets = _suggested;
+    // Seçili rakip bu arada silindiyse seçim boşalır.
+    if (!widget.opponents.any((o) => o.id == _opponentId)) _opponentId = null;
 
     return Form(
       key: _formKey,
@@ -261,6 +263,10 @@ class _CampFormState extends ConsumerState<_CampForm> {
             ),
             gap,
             DropdownButtonFormField<String>(
+              // Liste değişince alan güncel seçenekler ve seçimle kurulur.
+              key: ValueKey(
+                'opponents-${widget.opponents.map((o) => o.id).join()}',
+              ),
               initialValue: _opponentId,
               isExpanded: true,
               decoration: const InputDecoration(labelText: 'Rakip'),
