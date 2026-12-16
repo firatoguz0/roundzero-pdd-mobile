@@ -69,7 +69,7 @@ Sonuç: `flutter analyze` temiz, 107 test, `rls_test.sql` 64/64. `delete-account
 
 Üç parça: (a) dövüşçüler, (b) kamp açma ve liste, (c) kamp detayı, sonuç, iptal.
 
-- (a) Üretilen: `Fighter` modeli, `FighterRepository`, `fighter_provider`, S14 ve S15, `test/fighters_test.dart`. analyze temiz, 129 test.
+- (a) Üretilen: `Fighter` modeli, `FighterRepository`, `fighter_provider`, S14 ve S15, `test/fighters_test.dart`. analyze temiz, 129 test, emülatörde denendi. Commit `b717d40`.
 
 ## Doküman değişiklikleri
 | Tarih | Değişiklik |
