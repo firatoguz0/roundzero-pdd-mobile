@@ -87,8 +87,8 @@ void main() {
     Future<void> fillValid(WidgetTester tester) async {
       await _type(tester, 'Ad soyad', 'Emre Kaya');
       await _type(tester, 'E-posta', 'emre@ornek.com');
-      await _type(tester, 'Şifre (en az 8 karakter)', '12345678');
-      await _type(tester, 'Şifre (tekrar)', '12345678');
+      await _type(tester, 'Şifre (en az 8, harf ve rakam)', 'kafes2026');
+      await _type(tester, 'Şifre (tekrar)', 'kafes2026');
     }
 
     testWidgets('rıza kutusu işaretsiz gelir', (tester) async {
@@ -141,7 +141,7 @@ void main() {
 
       await _type(tester, 'Ad soyad', 'Emre Kaya');
       await _type(tester, 'E-posta', 'emre@ornek.com');
-      await _type(tester, 'Şifre (en az 8 karakter)', '1234567');
+      await _type(tester, 'Şifre (en az 8, harf ve rakam)', '1234567');
       await _type(tester, 'Şifre (tekrar)', '7654321');
       await tester.tap(find.byType(CheckboxListTile));
       await tester.tap(_button('Kayıt ol'));
@@ -218,7 +218,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Yeni şifre belirle'), findsOneWidget);
 
-      await _type(tester, 'Yeni şifre (en az 8 karakter)', 'yeni-sifre-1');
+      await _type(tester, 'Yeni şifre (en az 8, harf ve rakam)', 'yeni-sifre-1');
       await _type(tester, 'Yeni şifre (tekrar)', 'yeni-sifre-1');
       await tester.tap(_button('Şifreyi kaydet'));
       await tester.pumpAndSettle();

@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:flutter/foundation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 /// Kullanıcıya gösterilecek hata. Repository katmanı her hatayı buna çevirir.
@@ -39,6 +40,10 @@ class AppFailure implements Exception {
         error.code == 'invalid_credentials' ||
         error.message.toLowerCase().contains('invalid login credentials');
     if (isBadLogin) return const AppFailure('E-posta veya şifre hatalı.');
+    // Geliştirme sırasında tanınmayan hatayı bulmak için; yalnız kod yazılır.
+    if (kDebugMode) {
+      debugPrint('Auth hatası: ${error.code} (HTTP ${error.statusCode})');
+    }
 
     return switch (error.code) {
       'email_not_confirmed' => const AppFailure(
@@ -49,7 +54,7 @@ class AppFailure implements Exception {
         'Bu e-posta ile zaten bir hesap var. Giriş yapmayı dene.',
       ),
       'weak_password' => const AppFailure(
-        'Şifre çok zayıf. En az 8 karakter kullan.',
+        'Şifre çok zayıf. En az 8 karakter, harf ve rakam kullan.',
       ),
       'same_password' => const AppFailure(
         'Yeni şifre eskisinden farklı olmalı.',

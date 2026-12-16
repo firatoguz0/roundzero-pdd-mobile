@@ -21,7 +21,10 @@ void main() {
   group('şifre', () {
     test('en az 8 karakter', () {
       expect(Validators.password('1234567'), isNotNull);
-      expect(Validators.password('12345678'), isNull);
+      expect(Validators.password('kafes2026'), isNull);
+      expect(Validators.password('12345678'), isNotNull); // harf yok
+      expect(Validators.password('abcdefgh'), isNotNull); // rakam yok
+      expect(Validators.password('Password123'), isNotNull); // yaygın
       expect(Validators.password(null), isNotNull);
     });
 

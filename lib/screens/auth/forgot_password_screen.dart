@@ -160,7 +160,7 @@ class _NewPasswordFormState extends ConsumerState<_NewPasswordForm> {
             children: [
               PasswordField(
                 controller: _password,
-                label: 'Yeni şifre (en az ${Validators.minPasswordLength} karakter)',
+                label: 'Yeni şifre (en az ${Validators.minPasswordLength}, harf ve rakam)',
                 enabled: !_busy,
                 validator: Validators.password,
               ),

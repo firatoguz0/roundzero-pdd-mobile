@@ -54,7 +54,7 @@ Supabase Auth (e-posta/şifre, JWT). RLS: `profiles_sel`, `profiles_upd`, `fp_se
 | Alan / durum | Kural veya mesaj |
 |---|---|
 | E-posta | Biçim kontrolü |
-| Şifre | En az 8 karakter; iki alan eşleşmeli |
+| Şifre | En az 8 karakter, en az bir harf (a–z) ve bir rakam, yaygın şifre olamaz; iki alan eşleşmeli. Harf/rakam kuralı Supabase panelinde de açıktır; yaygın şifre listesi yalnız uygulamadadır |
 | Ad soyad | 2–80 karakter |
 | Telefon | İsteğe bağlı; yazılırsa 10–15 rakam (başta `+`, arada boşluk olabilir) |
 | Boy / reach | 120–230 cm / 120–250 cm |

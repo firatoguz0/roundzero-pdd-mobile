@@ -1,7 +1,7 @@
 # 06 — Kimlik Doğrulama ve Yetkilendirme
 
 ## Kimlik doğrulama ve takıma giriş
-- Supabase Auth, e-posta + şifre (en az 8 karakter). Kayıtta sağlık verisi için açık rıza onayı alınır.
+- Supabase Auth, e-posta + şifre (en az 8 karakter, en az bir harf ve bir rakam; yaygın şifreler uygulamada reddedilir). Kayıtta sağlık verisi için açık rıza onayı alınır.
 - Kayıt sırasında rol seçilmez. Takımsız kullanıcı S05'te iki yoldan birini seçer:
   - **Takım kur** → `create_team` → Baş Antrenör olur.
   - **Koda katıl** → `join_team` → rol, davet kodunun rolüdür.

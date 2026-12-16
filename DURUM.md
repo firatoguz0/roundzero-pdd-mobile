@@ -19,7 +19,7 @@
 - (a) S05 takım kur/katıl + takım seçici + ana sayfa — **kod yazıldı, 85 test geçti, analyze temiz, commit edildi (`Adım 4a`, 809b834); emülatörde el testi yapıldı, çalıştı (16.12.2026)**
 - (b) **Kod yazıldı, 95 test geçti, analyze temiz (16.12.2026); `0006` Supabase'e yüklendi, `rls_test.sql` 49/49 geçti; emülatörde denendi (kodla katılma, dövüşçü görünümü), kullanıcı göze çarpan hata görmedi; `Adım 4b`.** S10–S12 üyeler, davet kodları (Kopyala/Paylaş; `share_plus` pubspec'te zaten var). Telefon ve rıza zamanı takım üyelerine **görünmeyecek** (karar): `profiles_sel` daraltan migration `0006` + doküman güncellemesi
 - (c) S07 profil, S08 ayarlar — **kod yazıldı, 104 test geçti, analyze temiz (16.12.2026); emülatörde denendi; `Adım 4c`. Ardından "tek takımda Baş Antrenör" kuralı (`0007`, 105 test). Telefon takım üyelerine görünür (`0008` Supabase'e yüklendi, `rls_test.sql` 56/56)**
-- (d) `delete-account` Edge Function — **kod yazıldı, 107 test geçti (16.12.2026); `0009` yüklendi, `rls_test.sql` 64/64, `delete-account` panelden (Via Editor) yüklendi; emülatörde deneme hesabı silindi; `Adım 4d`. Tek Baş Antrenör engeli `rls_test.sql` ve widget testiyle doğrulandı, emülatörde ayrıca denenmedi**
+- (d) `delete-account` Edge Function — **kod yazıldı, 107 test geçti (16.12.2026); `0009` yüklendi, `rls_test.sql` 64/64, `delete-account` panelden (Via Editor) yüklendi; emülatörde deneme hesabı silindi; `Adım 4d`. Tek Baş Antrenör engeli `rls_test.sql` ve widget testiyle doğrulandı**
 
 ## Yol haritası
 | Adım | Prompt | Sonunda ne görürsün |

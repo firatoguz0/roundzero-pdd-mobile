@@ -106,7 +106,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
               const SizedBox(height: 16),
               PasswordField(
                 controller: _password,
-                label: 'Şifre (en az ${Validators.minPasswordLength} karakter)',
+                label: 'Şifre (en az ${Validators.minPasswordLength}, harf ve rakam)',
                 enabled: !_busy,
                 validator: Validators.password,
               ),

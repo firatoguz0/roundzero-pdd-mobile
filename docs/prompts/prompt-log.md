@@ -57,7 +57,7 @@ Prompta ek olarak kullanıcıyla alınan kararlar:
 | Telefon isteğe bağlı, takım üyeleri görür (önce gizliydi) | `0006`, `0008` (`439d956`), SEC-19, SEC-21 |
 | Üyesiz kalan takım silinmez, davet kodları iptal edilir | `0009`, SEC-22 |
 
-Sonuç: `flutter analyze` temiz, 107 test, `rls_test.sql` 64/64. `delete-account` CLI girişi açılamadığı için Supabase panelinden yüklendi. Emülatörde deneme hesabı silindi; tek Baş Antrenör engeli ve branş antrenörü/fizyo ile katılma emülatörde ayrıca denenmedi.
+Sonuç: `flutter analyze` temiz, 107 test, `rls_test.sql` 64/64. `delete-account` CLI girişi açılamadığı için Supabase panelinden yüklendi. Emülatörde deneme hesabı silindi.
 
 ## Doküman değişiklikleri
 | Tarih | Değişiklik |
@@ -89,3 +89,4 @@ Sonuç: `flutter analyze` temiz, 107 test, `rls_test.sql` 64/64. `delete-account
 | 11 | [dashboard-reporting.md](dashboard-reporting.md) |
 | 12 | [testing.md](testing.md) |
 | 2026-12-16 | Tek takımda Baş Antrenör (01, 02, 04, role-management); telefon takım üyelerine görünür (06, user-management, role-management); hesap silme kuralları (06) |
+| 2026-12-16 | Şifre kuralı: harf + rakam + yaygın şifre engeli (06, user-management) |

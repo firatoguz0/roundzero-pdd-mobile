@@ -16,8 +16,30 @@ abstract final class Validators {
     if ((value ?? '').length < minPasswordLength) {
       return 'Şifre en az $minPasswordLength karakter olmalı.';
     }
+    // Harf a–z: sunucudaki "Letters and digits" kuralıyla aynı küme.
+    if (!_letter.hasMatch(value!) || !_digit.hasMatch(value)) {
+      return 'Şifrede en az bir harf (a–z) ve bir rakam olmalı.';
+    }
+    if (_commonPasswords.contains(value.toLowerCase())) {
+      return 'Bu şifre çok yaygın; başka bir şifre seç.';
+    }
     return null;
   }
+
+  static final _letter = RegExp('[A-Za-z]');
+  static final _digit = RegExp('[0-9]');
+
+  /// Kuralı geçen ama ilk denenen şifreler (küçük harfle karşılaştırılır).
+  static const _commonPasswords = {
+    'password1', 'password12', 'password123', 'passw0rd', 'qwerty12',
+    'qwerty123', 'qwertyuiop1', '1qaz2wsx', '1q2w3e4r', '1q2w3e4r5t',
+    'abc12345', 'abcd1234', 'a1234567', 'a12345678', '12345678a',
+    '123456789a', '1234qwer', 'qwer1234', 'asdf1234', 'qwe12345',
+    'iloveyou1', 'welcome1', 'welcome123', 'admin123', 'test1234',
+    'sifre123', 'sifre1234', 'parola123', 'deneme123', 'roundzero1',
+    'galatasaray1', 'galatasaray1905', 'fenerbahce1', 'fenerbahce1907',
+    'besiktas1', 'besiktas1903',
+  };
 
   static String? passwordConfirmation(String? value, String password) {
     if (value != password) return 'Şifreler eşleşmiyor.';
