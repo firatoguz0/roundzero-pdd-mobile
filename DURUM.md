@@ -9,13 +9,17 @@
 
 - Adım 3 (authentication): giriş, kayıt + rıza, şifre sıfırlama, güvenli oturum saklama, rol bazlı yönlendirme ve alt menü; 70 test geçti, debug APK derlendi (15.12.2026). Bağımsız Opus incelemesi yapıldı, düzeltmeler uygulandı (`prompt-log.md`). `0005` Supabase'e yüklendi, `rls_test.sql` 44/44 geçti; emülatörde el testi yapıldı (kayıt → S05, çıkış/giriş, şifre sıfırlama e-postası). Commit `a78871e`, GitHub'a push edildi.
 
+- Adım 4 (user-management): S05, S07, S08, S10–S12, takım seçici, hesap silme; 107 test, `rls_test.sql` 64/64, migration `0006`–`0009` (16.12.2026). Ayrıntı aşağıda.
+
 ## Sıradaki adım
+`docs/prompts/opponent-analysis.md` — 9A, rakip listesi (sıra: `docs/prompts/prompt-log.md`). Başlamadan kullanıcı onayı alınır.
+
+## Adım 4 parçaları
 `docs/prompts/user-management.md` — takım, davet, profil (S05, S07, S08, S10–S12). **Parçalara bölündü** (karar 15.12.2026). Her parça (a, b, c, d) bitince commit + push (karar 16.12.2026):
 - (a) S05 takım kur/katıl + takım seçici + ana sayfa — **kod yazıldı, 85 test geçti, analyze temiz, commit edildi (`Adım 4a`, 809b834); emülatörde el testi yapıldı, çalıştı (16.12.2026)**
 - (b) **Kod yazıldı, 95 test geçti, analyze temiz (16.12.2026); `0006` Supabase'e yüklendi, `rls_test.sql` 49/49 geçti; emülatörde denendi (kodla katılma, dövüşçü görünümü), kullanıcı göze çarpan hata görmedi; `Adım 4b`.** S10–S12 üyeler, davet kodları (Kopyala/Paylaş; `share_plus` pubspec'te zaten var). Telefon ve rıza zamanı takım üyelerine **görünmeyecek** (karar): `profiles_sel` daraltan migration `0006` + doküman güncellemesi
 - (c) S07 profil, S08 ayarlar — **kod yazıldı, 104 test geçti, analyze temiz (16.12.2026); emülatörde denendi; `Adım 4c`. Ardından "tek takımda Baş Antrenör" kuralı (`0007`, 105 test). Telefon takım üyelerine görünür (`0008` Supabase'e yüklendi, `rls_test.sql` 56/56)**
-- (d) `delete-account` Edge Function (Supabase CLI kurulu değil; `npx supabase` ile denenecek, `login` gerekir)
-Sonraki sıra: `docs/prompts/prompt-log.md` içindeki liste.
+- (d) `delete-account` Edge Function — **kod yazıldı, 107 test geçti (16.12.2026); `0009` yüklendi, `rls_test.sql` 64/64, `delete-account` panelden (Via Editor) yüklendi; emülatörde deneme hesabı silindi; `Adım 4d`. Tek Baş Antrenör engeli `rls_test.sql` ve widget testiyle doğrulandı, emülatörde ayrıca denenmedi**
 
 ## Yol haritası
 | Adım | Prompt | Sonunda ne görürsün |
@@ -44,16 +48,16 @@ Sonraki sıra: `docs/prompts/prompt-log.md` içindeki liste.
 - [x] Adım 3'ün el testi (emülatörde)
 - [x] Adım 3 commit `a78871e`; numarası `prompt-log.md` içine yazıldı
 - [x] Adım 3 push edildi (GitHub, 155681d)
-- [ ] Adım 4'te: S05'teki "Çıkış yap" düğmesi **kalıcı olacak** (karar 15.12.2026: takımsız kullanıcı Ayarlar'a giremediği için başka çıkış yolu yok). Önce `docs/05` S05 taslağına "Çıkış yap" eklenecek, sonra kodda "GEÇİCİ" notları kaldırılacak
-- [ ] Adım 4'te: profilde telefon/rıza zamanı görünürlüğü kararı (inceleme bulgusu 11)
+- [x] Adım 4: S05'teki "Çıkış yap" kalıcı; telefon takım üyelerine görünür, rıza zamanı gizli (`0006`, `0008`)
 
 - [ ] Tasarım kısmında görsel kimlik (istek 16.12.2026): logo (sekizgen kafes) ve uygulama simgesi, kafes deseni, eldiven görseli. Logo henüz yok. Önce `docs/05`, sonra kod; yeni paket gerekirse onay alınır
 
 ## Bilinmesi gerekenler
 - Geçerli SQL `supabase/` altındadır; değişiklik yeni bir migration dosyasıyla yapılır (yüklenmiş dosyalar yeniden çalıştırılmaz).
-- Kararlar: 4 rol; antrenör ve fizyo birden fazla takımda olabilir ama kişi yalnız bir takımda Baş Antrenör olabilir (16.12.2026, `0007` Supabase'e yüklendi, `rls_test.sql` 52/52); dövüşçü tek takımda; push bildirim yok.
+- Kararlar: 4 rol; antrenör ve fizyo birden fazla takımda olabilir ama kişi yalnız bir takımda Baş Antrenör olabilir (16.12.2026, `0007` Supabase'e yüklendi, `rls_test.sql` 52/52); telefon isteğe bağlı, takımın aktif üyeleri görür; dövüşçü tek takımda; push bildirim yok.
 - Hesabı Supabase panelinden elle eklersen `user_metadata` içine `{"health_consent": true}` yaz; yoksa veritabanı hesabı reddeder (0005).
-- Test hesapları uygulamadan açılır (`seed.sql`'de kullanıcı yok). Takımlı rolü elle denemek için adım 4'ü bekle veya SQL Editor'den üyelik ekle.
+- Test hesapları uygulamadan açılır (`seed.sql`'de kullanıcı yok). Takımlı rol için uygulamada davet koduyla katıl.
+- `delete-account` Supabase panelinden (Edge Functions → Via Editor) yüklenir; kod değişirse `supabase/functions/delete-account/index.ts` yeniden yapıştırılır.
 
 ## Ortam (13.12.2026)
 - Proje yolu: D:\oguzf\roundzero (C sürücüsünde yer az)

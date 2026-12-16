@@ -252,6 +252,34 @@ select pg_temp.login('00000000-0000-4000-8000-000000000001');
 insert into tap (line) select throws_ok($q$select public.create_team('İkinci takım')$q$, '23505', null,
   'SEC-20 Baş Antrenör ikinci takım kuramaz');
 
+-- ── SEC-22 Hesap silme (0009) ──────────────────────────────────────────
+select pg_temp.login('00000000-0000-4000-8000-000000000001');
+insert into tap (line) select is(public.account_deletion_blocker(), 'Takım A', 'SEC-22 tek Baş Antrenöre engel bildirilir');
+select pg_temp.login('00000000-0000-4000-8000-000000000004');
+insert into tap (line) select is(public.account_deletion_blocker(), null, 'SEC-22 dövüşçüye engel yok');
+insert into tap (line) select throws_ok($q$select public.blocking_team('00000000-0000-4000-8000-000000000001')$q$, '42501', null,
+  'SEC-22 başkası için sorulamaz');
+reset role;
+select set_config('request.jwt.claims', '{}', true);
+insert into tap (line) select throws_ok($q$delete from auth.users where id = '00000000-0000-4000-8000-000000000001'$q$, '23514', null,
+  'SEC-22 tek Baş Antrenör silinemez');
+insert into tap (line) select lives_ok($q$delete from auth.users where id = '00000000-0000-4000-8000-000000000004'$q$,
+  'SEC-22 verisi olan dövüşçü silinir');
+insert into tap (line) select is((select count(*) from public.fighter_profiles where user_id = '00000000-0000-4000-8000-000000000004')
+  + (select count(*) from public.fights where fighter_id = '00000000-0000-4000-8000-000000000004'), 0::bigint,
+  'SEC-22 dövüşçünün kayıtları kalmaz');
+-- Tek üyesi 02 olan takım: hesap silinince davet kodu iptal edilir
+insert into public.teams (id, name) values ('cccccccc-0000-4000-8000-000000000001', 'Takım C');
+insert into public.team_members (team_id, user_id, role_id)
+  select 'cccccccc-0000-4000-8000-000000000001', '00000000-0000-4000-8000-000000000002', id from public.roles where code = 'head_coach';
+insert into public.team_invites (team_id, role_id, code, expires_at, max_uses)
+  select 'cccccccc-0000-4000-8000-000000000001', id, 'SEC22CODE1', now() + interval '1 day', 1
+  from public.roles where code = 'fighter';
+insert into tap (line) select lives_ok($q$delete from auth.users where id = '00000000-0000-4000-8000-000000000002'$q$,
+  'SEC-22 takımda tek üye olan silinir');
+insert into tap (line) select is((select count(*) from public.team_invites
+  where code = 'SEC22CODE1' and revoked_at is not null), 1::bigint, 'SEC-22 üyesiz takımın kodu iptal');
+
 -- ── Rapor ──────────────────────────────────────────────────────────────
 reset role;
 do $$

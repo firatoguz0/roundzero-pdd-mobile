@@ -3,13 +3,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/errors/app_failure.dart';
-import '../../providers/theme_provider.dart';
+import '../../providers/profile_provider.dart';
 import '../../providers/team_provider.dart';
+import '../../providers/theme_provider.dart';
 import '../../widgets/auth_form_scaffold.dart';
 import '../../widgets/confirm_dialog.dart';
 import '../../widgets/sign_out_button.dart';
 
-/// S08 — Ayarlar: tema, çıkış, takımdan ayrıl. Hesap silme sonraki parçada.
+/// S08 — Ayarlar: tema, çıkış, takımdan ayrıl, hesabı sil (iki adımlı onay).
 class SettingsScreen extends ConsumerStatefulWidget {
   const SettingsScreen({super.key});
 
@@ -39,6 +40,36 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     try {
       final hasTeam = await ref.read(teamActionsProvider).leave(teamId);
       router.go(hasTeam ? '/home' : '/onboarding');
+    } catch (error) {
+      if (mounted) setState(() => _error = AppFailure.from(error).message);
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _deleteAccount() async {
+    final first = await confirmAction(
+      context,
+      title: 'Hesabı sil',
+      message:
+          'Profilin, takım üyeliklerin ve sana ait sportif ve sağlık kayıtları '
+          'silinecek.',
+      confirmLabel: 'Devam',
+    );
+    if (!first || !mounted) return;
+    final second = await confirmAction(
+      context,
+      title: 'Emin misin?',
+      message: 'Bu işlem geri alınamaz.',
+      confirmLabel: 'Hesabımı sil',
+    );
+    if (!second || !mounted) return;
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    try {
+      await ref.read(profileActionsProvider).deleteAccount();
     } catch (error) {
       if (mounted) setState(() => _error = AppFailure.from(error).message);
     } finally {
@@ -86,6 +117,16 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               label: Text('${team.teamName} takımından ayrıl'),
             ),
           ],
+          const SizedBox(height: 32),
+          TextButton.icon(
+            style: TextButton.styleFrom(
+              foregroundColor: Theme.of(context).colorScheme.error,
+              minimumSize: const Size.fromHeight(48),
+            ),
+            onPressed: _busy ? null : _deleteAccount,
+            icon: const Icon(Icons.delete_forever_outlined),
+            label: const Text('Hesabı sil'),
+          ),
           const SizedBox(height: 12),
           FormError(_error),
         ],

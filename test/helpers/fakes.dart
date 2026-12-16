@@ -120,6 +120,14 @@ class FakeProfileRepository implements ProfileRepository {
   }
 
   final updates = <({String fullName, String? phone})>[];
+  AppFailure? deleteFailure;
+  var deleteCount = 0;
+
+  @override
+  Future<void> deleteAccount() async {
+    if (deleteFailure != null) throw deleteFailure!;
+    deleteCount++;
+  }
   final fighterUpdates = <FighterProfile>[];
 
   @override

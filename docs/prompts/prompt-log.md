@@ -45,6 +45,20 @@ Her prompt'un etkisi, sonradan istenenler ve düzeltmeler.
 
 - Adım 4 için notlar: koda katılınca/takım kurunca `/home`'a gidilmeli (hazır kullanıcı için `/onboarding` açık kalır); S05'teki "Çıkış yap" **kalıcı olacak** (karar 15.12.2026; önce docs/05 S05 taslağına eklenecek); `selectActiveTeamProvider` takım seçici için hazır.
 
+## Adım 4 — user-management (16.12.2026)
+
+Dört parça, her biri ayrı commit: 4a `809b834`, 4b `6d98db1`, 4c `fb669b9`, 4d "Adım 4d".
+
+Prompta ek olarak kullanıcıyla alınan kararlar:
+
+| Karar | Uygulama |
+|---|---|
+| Kişi yalnız bir takımda Baş Antrenör olabilir | `0007` (`05cc857`), SEC-20 |
+| Telefon isteğe bağlı, takım üyeleri görür (önce gizliydi) | `0006`, `0008` (`439d956`), SEC-19, SEC-21 |
+| Üyesiz kalan takım silinmez, davet kodları iptal edilir | `0009`, SEC-22 |
+
+Sonuç: `flutter analyze` temiz, 107 test, `rls_test.sql` 64/64. `delete-account` CLI girişi açılamadığı için Supabase panelinden yüklendi. Emülatörde deneme hesabı silindi; tek Baş Antrenör engeli ve branş antrenörü/fizyo ile katılma emülatörde ayrıca denenmedi.
+
 ## Doküman değişiklikleri
 | Tarih | Değişiklik |
 |---|---|
@@ -74,3 +88,4 @@ Her prompt'un etkisi, sonradan istenenler ve düzeltmeler.
 | 10 | [notification.md](notification.md) |
 | 11 | [dashboard-reporting.md](dashboard-reporting.md) |
 | 12 | [testing.md](testing.md) |
+| 2026-12-16 | Tek takımda Baş Antrenör (01, 02, 04, role-management); telefon takım üyelerine görünür (06, user-management, role-management); hesap silme kuralları (06) |

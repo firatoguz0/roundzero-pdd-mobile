@@ -1,3 +1,5 @@
+import 'package:supabase_flutter/supabase_flutter.dart' show FunctionException;
+
 import '../core/errors/app_failure.dart';
 import '../models/fighter_profile.dart';
 import '../models/profile.dart';
@@ -68,6 +70,24 @@ class ProfileRepository {
           .select('id, name, limit_kg')
           .order('limit_kg');
       return [for (final row in rows) WeightClass.fromJson(row)];
+    } catch (error) {
+      throw AppFailure.from(error);
+    }
+  }
+
+  /// Oturumdaki hesabı siler. Kimliği sunucu oturumdan okur; parametre yoktur.
+  Future<void> deleteAccount() async {
+    try {
+      await _service.client.functions.invoke('delete-account');
+    } on FunctionException catch (error) {
+      final details = error.details;
+      if (error.status == 409 && details is Map && details['team'] != null) {
+        throw AppFailure(
+          '${details['team']} takımının tek Baş Antrenörüsün. '
+          'Önce başka bir Baş Antrenör ata.',
+        );
+      }
+      throw AppFailure.from(error);
     } catch (error) {
       throw AppFailure.from(error);
     }

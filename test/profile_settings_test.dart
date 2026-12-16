@@ -108,6 +108,33 @@ void main() {
       expect(find.text('Davet kodun var mı?'), findsOneWidget);
     });
 
+    testWidgets('hesap silme iki onay ister, sonra giriş ekranı gelir', (tester) async {
+      final app = await _open(tester, '/settings');
+      await tester.tap(find.text('Hesabı sil'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Devam'));
+      await tester.pumpAndSettle();
+      expect(app.profiles.deleteCount, 0);
+      await tester.tap(find.text('Hesabımı sil'));
+      await tester.pumpAndSettle();
+      expect(app.profiles.deleteCount, 1);
+      expect(app.auth.signOutCount, 1);
+      expect(find.text('Şifremi unuttum'), findsOneWidget);
+    });
+
+    testWidgets('silme reddedilirse hata yazılır, oturum açık kalır', (tester) async {
+      final app = await _open(tester, '/settings');
+      app.profiles.deleteFailure = const AppFailure('Önce başka bir Baş Antrenör ata.');
+      await tester.tap(find.text('Hesabı sil'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Devam'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Hesabımı sil'));
+      await tester.pumpAndSettle();
+      expect(find.text('Önce başka bir Baş Antrenör ata.'), findsOneWidget);
+      expect(app.auth.signOutCount, 0);
+    });
+
     testWidgets('tek Baş Antrenör ayrılamaz, hata yazılır', (tester) async {
       final app = await _open(tester, '/settings');
       app.teams.actionFailure = const AppFailure('Önce başka bir Baş Antrenör ata.');

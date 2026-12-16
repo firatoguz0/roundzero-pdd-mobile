@@ -51,6 +51,12 @@ class ProfileActions {
 
   final Ref _ref;
 
+  /// Hesabı siler, ardından cihazdaki oturumu kapatır (router `/login` açar).
+  Future<void> deleteAccount() async {
+    await _ref.read(profileRepositoryProvider).deleteAccount();
+    await _ref.read(authRepositoryProvider).signOut();
+  }
+
   Future<void> save({
     required String fullName,
     String? phone,

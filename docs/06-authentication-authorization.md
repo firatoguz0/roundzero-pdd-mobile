@@ -536,3 +536,7 @@ Bağımsız inceleme sonrası (`supabase/migrations/0005_require_consent.sql`).
 Mağaza kuralları gereği uygulama içinden yapılır (S08). `delete-account` Edge Function, çağıranın kimliğini doğrular ve yalnız o hesabı `service_role` ile siler (anahtar sunucuda kalır). Üyesi olduğu herhangi bir takımda başka üyeler varken tek Baş Antrenör ise silinemez; önce devretmelidir.
 
 > Bu SQL henüz bir veritabanında çalıştırılmadı. [Test planındaki](08-test-plan.md) güvenlik testleriyle doğrulanmalıdır.
+
+- Kural veritabanı tetikleyicisindedir (`0009_account_deletion.sql`); Edge Function yalnız anlaşılır mesaj için `account_deletion_blocker()` ile önden sorar.
+- Kişiye ait kayıtlar zincirleme silinir; yazdığı analiz ve notlarda yazar alanı boşaltılır.
+- Takımın tek üyesiyse takım kaydı silinmez, davet kodları iptal edilir (ayrılmış üyelerin verisi korunur).
