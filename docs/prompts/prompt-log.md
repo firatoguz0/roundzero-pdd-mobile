@@ -63,7 +63,7 @@ Sonuç: `flutter analyze` temiz, 107 test, `rls_test.sql` 64/64. `delete-account
 
 - Üretilen: `Opponent` modeli, `OpponentRepository`, `opponent_provider`, S29 ve S30 ekranları, `test/opponents_test.dart`.
 - Prompta ek karar: Baş Antrenörün alt menüsünde "Rakipler" sekmesi olmadığı için ana sayfaya düğme kondu.
-- Sonuç: `flutter analyze` temiz, 122 test. Yeni migration veya paket yok.
+- Sonuç: `flutter analyze` temiz, 122 test, emülatörde denendi. Yeni migration veya paket yok. Commit `63a399a`.
 
 ## Doküman değişiklikleri
 | Tarih | Değişiklik |
