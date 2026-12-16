@@ -10,7 +10,7 @@
 - Adım 3 (authentication): giriş, kayıt + rıza, şifre sıfırlama, güvenli oturum saklama, rol bazlı yönlendirme ve alt menü; 70 test geçti, debug APK derlendi (15.12.2026). Bağımsız Opus incelemesi yapıldı, düzeltmeler uygulandı (`prompt-log.md`). `0005` Supabase'e yüklendi, `rls_test.sql` 44/44 geçti; emülatörde el testi yapıldı (kayıt → S05, çıkış/giriş, şifre sıfırlama e-postası). Commit `a78871e`, GitHub'a push edildi.
 
 ## Sıradaki adım
-`docs/prompts/user-management.md` — takım, davet, profil (S05, S07, S08, S10–S12). **Parçalara bölündü** (karar 15.12.2026):
+`docs/prompts/user-management.md` — takım, davet, profil (S05, S07, S08, S10–S12). **Parçalara bölündü** (karar 15.12.2026). Her parça (a, b, c, d) bitince commit + push (karar 16.12.2026):
 - (a) S05 takım kur/katıl + takım seçici + ana sayfa — **kod yazıldı, 85 test geçti, analyze temiz, commit edildi (`Adım 4a`, 809b834); emülatörde el testi yapıldı, çalıştı (16.12.2026)**
 - (b) S10–S12 üyeler, davet kodları (Kopyala/Paylaş; `share_plus` pubspec'te zaten var). Telefon ve rıza zamanı takım üyelerine **görünmeyecek** (karar): `profiles_sel` daraltan migration `0006` + doküman güncellemesi
 - (c) S07 profil, S08 ayarlar
