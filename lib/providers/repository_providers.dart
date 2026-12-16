@@ -1,6 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:share_plus/share_plus.dart';
 
 import '../repositories/auth_repository.dart';
+import '../repositories/invite_repository.dart';
 import '../repositories/profile_repository.dart';
 import '../repositories/team_repository.dart';
 import '../services/active_team_store.dart';
@@ -26,4 +28,14 @@ final teamRepositoryProvider = Provider<TeamRepository>(
 
 final activeTeamStoreProvider = Provider<ActiveTeamStore>(
   (ref) => const ActiveTeamStore(),
+);
+
+final inviteRepositoryProvider = Provider<InviteRepository>(
+  (ref) => InviteRepository(ref.watch(supabaseServiceProvider)),
+);
+
+/// Telefonun paylaşım menüsünü açar (testlerde sahtesiyle değiştirilir).
+final shareTextProvider = Provider<Future<void> Function(String text)>(
+  (ref) =>
+      (text) => SharePlus.instance.share(ShareParams(text: text)),
 );

@@ -43,6 +43,14 @@ abstract final class Validators {
     return null;
   }
 
+  static String? intRange(String? value, int min, int max) {
+    final number = int.tryParse(value?.trim() ?? '');
+    if (number == null || number < min || number > max) {
+      return '$min ile $max arasında bir sayı gir.';
+    }
+    return null;
+  }
+
   static String? fullName(String? value) {
     final length = value?.trim().length ?? 0;
     if (length < 2 || length > 80) return 'Ad soyad 2 ile 80 karakter arasında olmalı.';

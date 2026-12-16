@@ -9,8 +9,11 @@ import 'package:roundzero/main.dart';
 import 'package:roundzero/models/membership.dart';
 import 'package:roundzero/models/permissions.dart';
 import 'package:roundzero/models/profile.dart';
+import 'package:roundzero/models/team_invite.dart';
+import 'package:roundzero/models/team_member.dart';
 import 'package:roundzero/providers/repository_providers.dart';
 import 'package:roundzero/repositories/auth_repository.dart';
+import 'package:roundzero/repositories/invite_repository.dart';
 import 'package:roundzero/repositories/profile_repository.dart';
 import 'package:roundzero/repositories/team_repository.dart';
 import 'package:roundzero/services/active_team_store.dart';
@@ -157,8 +160,73 @@ class FakeTeamRepository implements TeamRepository {
   }
 
   @override
-  Future<Permissions> fetchPermissions(TeamRole role) async =>
-      const Permissions({'weight:read'});
+  Future<Permissions> fetchPermissions(TeamRole role) async => Permissions({
+    'weight:read',
+    if (role == TeamRole.headCoach) ...['invites:create', 'members:update'],
+  });
+
+  List<TeamMember> members = [];
+
+  final manageCalls =
+      <({String memberId, TeamRole role, String? discipline, bool remove})>[];
+
+  @override
+  Future<List<TeamMember>> fetchMembers(String teamId) async => members;
+
+  @override
+  Future<void> manageMember({
+    required String memberId,
+    required TeamRole role,
+    String? discipline,
+    bool remove = false,
+  }) async {
+    if (actionFailure != null) throw actionFailure!;
+    manageCalls.add((
+      memberId: memberId,
+      role: role,
+      discipline: discipline,
+      remove: remove,
+    ));
+    if (remove) members = members.where((m) => m.id != memberId).toList();
+  }
+}
+
+class FakeInviteRepository implements InviteRepository {
+  List<TeamInvite> invites = [];
+  final created = <({TeamRole role, int days, int maxUses})>[];
+  final revoked = <String>[];
+
+  @override
+  Future<List<TeamInvite>> fetchInvites(String teamId) async => invites;
+
+  @override
+  Future<String> createInvite({
+    required String teamId,
+    required TeamRole role,
+    required int days,
+    required int maxUses,
+  }) async {
+    created.add((role: role, days: days, maxUses: maxUses));
+    final code = 'KOD000000${created.length}';
+    invites = [
+      ...invites,
+      TeamInvite(
+        id: 'i${created.length}',
+        code: code,
+        role: role,
+        expiresAt: DateTime.now().add(Duration(days: days)),
+        maxUses: maxUses,
+        usedCount: 0,
+      ),
+    ];
+    return code;
+  }
+
+  @override
+  Future<void> revokeInvite(String inviteId) async {
+    revoked.add(inviteId);
+    invites = invites.where((i) => i.id != inviteId).toList();
+  }
 }
 
 class FakeActiveTeamStore implements ActiveTeamStore {
@@ -183,12 +251,15 @@ class TestApp {
   }) : auth = FakeAuthRepository(userId: userId),
        profiles = FakeProfileRepository(),
        teams = FakeTeamRepository(memberships: memberships),
-       store = FakeActiveTeamStore();
+       store = FakeActiveTeamStore(),
+       invites = FakeInviteRepository();
 
   final FakeAuthRepository auth;
   final FakeProfileRepository profiles;
   final FakeTeamRepository teams;
   final FakeActiveTeamStore store;
+  final FakeInviteRepository invites;
+  final shared = <String>[];
 
   late final ProviderContainer container = ProviderContainer(
     retry: (_, _) => null,
@@ -197,6 +268,8 @@ class TestApp {
       profileRepositoryProvider.overrideWithValue(profiles),
       teamRepositoryProvider.overrideWithValue(teams),
       activeTeamStoreProvider.overrideWithValue(store),
+      inviteRepositoryProvider.overrideWithValue(invites),
+      shareTextProvider.overrideWithValue((text) async => shared.add(text)),
     ],
   );
 

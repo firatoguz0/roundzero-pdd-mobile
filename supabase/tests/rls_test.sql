@@ -207,6 +207,19 @@ insert into tap (line) select throws_ok($q$
   update public.fight_camps set notes = 'x', version = 99 where id = '30000000-0000-4000-8000-000000000004'
 $q$, 'PT409', null, 'SEC-16 eski sürümle güncelleme reddedilir');
 
+-- ── SEC-19 Telefon ve rıza zamanı gizli (0006) ─────────────────────────
+select pg_temp.login('00000000-0000-4000-8000-000000000001');
+insert into tap (line) select throws_ok('select phone from public.profiles', '42501', null, 'SEC-19 başkasının telefonu okunamaz');
+insert into tap (line) select throws_ok('select health_consent_at from public.profiles', '42501', null, 'SEC-19 rıza zamanı okunamaz');
+insert into tap (line) select is(
+  (select full_name from public.profiles where id = '00000000-0000-4000-8000-000000000004'), 'Test 4',
+  'SEC-19 takım üyesinin adı okunur');
+insert into tap (line) select is(
+  (select id from public.my_profile()), '00000000-0000-4000-8000-000000000001'::uuid,
+  'SEC-19 my_profile yalnız kendi satırını döndürür');
+select pg_temp.login(null);
+insert into tap (line) select throws_ok('select * from public.my_profile()', '42501', null, 'SEC-19 oturumsuz my_profile çağıramaz');
+
 -- ── Rapor ──────────────────────────────────────────────────────────────
 reset role;
 do $$

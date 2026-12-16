@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../core/constants/team_role.dart';
 import '../models/membership.dart';
 import '../models/permissions.dart';
+import '../models/team_invite.dart';
+import '../models/team_member.dart';
 import 'auth_provider.dart';
 import 'repository_providers.dart';
 
@@ -95,6 +97,48 @@ class TeamActions {
     await _activate(teamId);
   }
 
+  /// S11: rol/branş değiştirme veya çıkarma. Kendi rolü değiştiyse üyelikler
+  /// de yenilenir; menü ve yetkiler yeni role göre kurulur.
+  Future<void> manageMember({
+    required String teamId,
+    required TeamMember member,
+    required TeamRole role,
+    String? discipline,
+    bool remove = false,
+  }) async {
+    await _ref.read(teamRepositoryProvider).manageMember(
+      memberId: member.id,
+      role: role,
+      discipline: discipline,
+      remove: remove,
+    );
+    _ref.invalidate(teamMembersProvider(teamId));
+    final userId = _ref.read(authUserIdProvider);
+    if (userId != null && member.userId == userId) {
+      _ref.invalidate(membershipsByUserProvider(userId));
+    }
+  }
+
+  Future<void> createInvite({
+    required String teamId,
+    required TeamRole role,
+    required int days,
+    required int maxUses,
+  }) async {
+    await _ref.read(inviteRepositoryProvider).createInvite(
+      teamId: teamId,
+      role: role,
+      days: days,
+      maxUses: maxUses,
+    );
+    _ref.invalidate(teamInvitesProvider(teamId));
+  }
+
+  Future<void> revokeInvite(String teamId, String inviteId) async {
+    await _ref.read(inviteRepositoryProvider).revokeInvite(inviteId);
+    _ref.invalidate(teamInvitesProvider(teamId));
+  }
+
   Future<void> _activate(String teamId) async {
     final userId = _ref.read(authUserIdProvider);
     if (userId == null) return;
@@ -120,3 +164,20 @@ final permissionsProvider = Provider.autoDispose<AsyncValue<Permissions>>((ref) 
   if (role == null) return const AsyncData(Permissions.none());
   return ref.watch(permissionsByRoleProvider(role));
 });
+
+// Takım verisi takım kimliğine göre ayrı tutulur; takım veya kullanıcı
+// değişince eskisi gösterilmez, ekran kapanınca silinir.
+
+/// S10/S11: bir takımın aktif üyeleri.
+final teamMembersProvider = FutureProvider.autoDispose
+    .family<List<TeamMember>, String>((ref, teamId) {
+      ref.watch(authUserIdProvider);
+      return ref.watch(teamRepositoryProvider).fetchMembers(teamId);
+    });
+
+/// S12: bir takımın davet kodları.
+final teamInvitesProvider = FutureProvider.autoDispose
+    .family<List<TeamInvite>, String>((ref, teamId) {
+      ref.watch(authUserIdProvider);
+      return ref.watch(inviteRepositoryProvider).fetchInvites(teamId);
+    });

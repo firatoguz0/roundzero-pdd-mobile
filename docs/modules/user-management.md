@@ -28,6 +28,7 @@ Kayıt, giriş, oturum, profil ve hesap silme. (FR-01…04, FR-10, FR-33)
 - Kayıtta açık rıza zorunlu; zamanı `health_consent_at` alanına yazılır. Zorunluluk yalnız arayüzde değil veritabanındadır: `handle_new_user` rıza `true` değilse hesabı oluşturmaz (migration `0005`).
 - Profil satırını `handle_new_user` tetikleyicisi oluşturur; istemci ekleyemez.
 - Kullanıcı yalnız kendi `full_name`, `phone`, `avatar_url` alanlarını değiştirir.
+- Telefon ve rıza zamanını yalnız kişinin kendisi görür; takım üyeleri ad ve fotoğrafı görür (migration `0006`).
 - Üyesi olan bir takımın tek Baş Antrenörü hesabını silemez.
 - Çıkışta tüm provider önbelleği temizlenir.
 - Tema seçimi cihazda saklanır.
@@ -38,7 +39,8 @@ Kayıt, giriş, oturum, profil ve hesap silme. (FR-01…04, FR-10, FR-33)
 | Kayıt | `auth.signUp(email, password, data: {full_name, health_consent: true})` |
 | Giriş / çıkış | `auth.signInWithPassword` / `auth.signOut` |
 | Şifre sıfırlama | `auth.resetPasswordForEmail(email, redirectTo: 'roundzero://reset')`, sonra `auth.updateUser` |
-| Profil okuma / güncelleme | `from('profiles').select/update().eq('id', uid)` |
+| Kendi profilini okuma | `rpc('my_profile')` (telefon ve rıza zamanı yalnız buradan gelir) |
+| Profil güncelleme | `from('profiles').update().eq('id', uid)` |
 | Dövüşçü bilgisi | `from('fighter_profiles').select/update().eq('user_id', uid)` |
 | Hesap silme | `functions.invoke('delete-account')` |
 

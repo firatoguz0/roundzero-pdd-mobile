@@ -10,11 +10,9 @@ class ProfileRepository {
   /// Kullanıcının kendi profili. Satırı `handle_new_user` tetikleyicisi açar.
   Future<Profile> fetch(String userId) async {
     try {
-      final row = await _service.client
-          .from('profiles')
-          .select()
-          .eq('id', userId)
-          .single();
+      // Telefon ve rıza zamanı tablodan okunamaz (0006); kendi satırımız
+      // yalnız `my_profile` ile gelir.
+      final row = await _service.client.rpc('my_profile').single();
       return Profile.fromJson(row);
     } catch (error) {
       throw AppFailure.from(error);

@@ -1,10 +1,10 @@
-import 'package:flutter/foundation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../core/constants/team_role.dart';
 import '../core/errors/app_failure.dart';
 import '../models/membership.dart';
 import '../models/permissions.dart';
+import '../models/team_member.dart';
 import '../services/supabase_service.dart';
 
 class TeamRepository {
@@ -58,7 +58,6 @@ class TeamRepository {
 
   /// Takım RPC'lerinin hata kodlarını modül dokümanındaki mesajlara çevirir
   /// (docs/modules/role-management.md, bölüm 8). Diğer hatalar genel eşlemeden geçer.
-  @visibleForTesting
   static AppFailure rpcFailure(Object error, {String? invalidValue}) {
     if (error is PostgrestException) {
       switch (error.code) {
@@ -83,6 +82,43 @@ class TeamRepository {
       return Permissions.fromRows(rows);
     } catch (error) {
       throw AppFailure.from(error);
+    }
+  }
+
+  /// Takımın aktif üyeleri. Dövüşçü yalnız ekibi ve kendini görür (RLS).
+  Future<List<TeamMember>> fetchMembers(String teamId) async {
+    try {
+      final rows = await _service.client
+          .from('team_members')
+          .select('id, user_id, discipline, roles(code), profiles(full_name)')
+          .eq('team_id', teamId)
+          .eq('status', 'active')
+          .order('joined_at');
+      return [for (final row in rows) ?TeamMember.tryFromJson(row)];
+    } catch (error) {
+      throw AppFailure.from(error);
+    }
+  }
+
+  /// Rol/branş değiştirir veya üyeyi çıkarır. Kurallar veritabanındadır.
+  Future<void> manageMember({
+    required String memberId,
+    required TeamRole role,
+    String? discipline,
+    bool remove = false,
+  }) async {
+    try {
+      await _service.client.rpc(
+        'manage_member',
+        params: {
+          'p_member': memberId,
+          'p_role': role.code,
+          'p_discipline': discipline,
+          'p_remove': remove,
+        },
+      );
+    } catch (error) {
+      throw rpcFailure(error, invalidValue: 'Önce başka bir Baş Antrenör ata.');
     }
   }
 }

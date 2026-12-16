@@ -62,6 +62,12 @@ void main() {
             findsOneWidget,
             reason: '${screen.id} ${screen.example}',
           );
+        } else if (const {'S10', 'S11', 'S12'}.contains(screen.id)) {
+          expect(
+            find.widgetWithText(AppBar, screen.title),
+            findsOneWidget,
+            reason: '${screen.id} ${screen.example}',
+          );
         } else {
           expect(
             find.text('${screen.id} · Yapım aşamasında'),

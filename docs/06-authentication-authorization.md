@@ -524,6 +524,13 @@ Bağımsız inceleme sonrası (`supabase/migrations/0005_require_consent.sql`).
 | 12 | Çıkış yapıp tekrar girince, ağ hatasında eski oturumun üyelik listesi kullanılıyor ve kullanıcı yanlışlıkla S05'e düşüyordu | Üyelik, profil, aktif takım ve izin provider'ları kullanıcıya göre ayrı örnek (`family`) ve oturum kapanınca silinir (`autoDispose`) |
 | 13 | Güvenli depo (Keystore) bozulursa uygulama açılışta çökebilirdi; çevrimdışı çıkışta yanlış "Bağlantı yok" hatası çıkıyordu | Depo hataları "kayıt yok" sayılır, başlatma hatasında bozuk oturum silinip açıklayıcı ekran gösterilir; çıkış, yerel oturum silindiyse her zaman başarılıdır |
 
+## Adım 4 düzeltmeleri
+`supabase/migrations/0006_hide_phone.sql`.
+
+| # | Sorun | Düzeltme |
+|---|---|---|
+| 14 | Takım üyeleri birbirinin profil satırının tamamını (telefon, rıza zamanı) okuyabiliyordu (inceleme bulgusu 11) | `authenticated` yalnız `id, full_name, avatar_url, created_at` sütunlarını okur. Kişi kendi satırının tamamını `my_profile()` fonksiyonuyla alır |
+
 ## Hesap silme
 Mağaza kuralları gereği uygulama içinden yapılır (S08). `delete-account` Edge Function, çağıranın kimliğini doğrular ve yalnız o hesabı `service_role` ile siler (anahtar sunucuda kalır). Üyesi olduğu herhangi bir takımda başka üyeler varken tek Baş Antrenör ise silinemez; önce devretmelidir.
 

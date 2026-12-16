@@ -9,7 +9,10 @@ import '../../screens/auth/register_screen.dart';
 import '../../screens/auth/splash_screen.dart';
 import '../../screens/home_screen.dart';
 import '../../screens/placeholder_screen.dart';
+import '../../screens/team/invites_screen.dart';
+import '../../screens/team/member_detail_screen.dart';
 import '../../screens/team/onboarding_screen.dart';
+import '../../screens/team/team_members_screen.dart';
 import '../constants/team_role.dart';
 import 'app_shell.dart';
 import 'redirect.dart';
@@ -66,10 +69,18 @@ List<RouteBase> _branchRoutes(AppTab tab) => switch (tab) {
     ]),
   ],
   AppTab.team => [
-    _page('/team', 'S10', 'Takım ve üyeler', [
-      _page('members/:id', 'S11', 'Üye detayı'),
-      _page('invites', 'S12', 'Davet kodları'),
-    ]),
+    GoRoute(
+      path: '/team',
+      builder: (_, _) => const TeamMembersScreen(),
+      routes: [
+        GoRoute(
+          path: 'members/:id',
+          builder: (_, state) =>
+              MemberDetailScreen(memberId: state.pathParameters['id']!),
+        ),
+        GoRoute(path: 'invites', builder: (_, _) => const InvitesScreen()),
+      ],
+    ),
   ],
   AppTab.profile => [_page('/profile', 'S07', 'Profil')],
 };

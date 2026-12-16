@@ -16,7 +16,7 @@
 - Renkler koda sabit yazılmaz, temadan alınır (açık tema da çalışsın).
 
 ## Takım seçici
-Ana sayfanın üstünde aktif takımın adı ve rolü yazar; dokununca üyelikler ve "Takım ekle" açılır. Takım değişince ana sayfaya dönülür, alt menü o takımdaki role göre kurulur. Tablolardaki yetkiler **aktif takımdaki** role göredir.
+Ana sayfanın üstünde aktif takımın adı ve rolü yazar; dokununca üyelikler, "Takım üyeleri" (S10) ve "Takım ekle" açılır. "Takım üyeleri" dört rolde de görünür (yalnız Baş Antrenörde alt menüde ayrıca "Takım" sekmesi vardır). Takım değişince ana sayfaya dönülür, alt menü o takımdaki role göre kurulur. Tablolardaki yetkiler **aktif takımdaki** role göredir.
 
 ## Ortak durumlar
 Loading: iskelet kart · Empty: ikon + açıklama + (yetki varsa) ekle butonu · Error: mesaj + "Tekrar dene".
