@@ -90,3 +90,4 @@ Sonuç: `flutter analyze` temiz, 107 test, `rls_test.sql` 64/64. `delete-account
 | 12 | [testing.md](testing.md) |
 | 2026-12-16 | Tek takımda Baş Antrenör (01, 02, 04, role-management); telefon takım üyelerine görünür (06, user-management, role-management); hesap silme kuralları (06) |
 | 2026-12-16 | Şifre kuralı: harf + rakam + yaygın şifre engeli (06, user-management) |
+| 2026-12-16 | Son kişi ayrılınca/hesabını silince takım: kimse olmadıysa silinir, eski üye varsa kodlar iptal (06, role-management, 0010) |

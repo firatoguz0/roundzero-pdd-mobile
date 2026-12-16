@@ -5,6 +5,7 @@ import '../models/membership.dart';
 import '../models/permissions.dart';
 import '../models/team_invite.dart';
 import '../models/team_member.dart';
+import '../repositories/team_repository.dart';
 import 'auth_provider.dart';
 import 'repository_providers.dart';
 
@@ -138,6 +139,9 @@ class TeamActions {
     await _ref.read(inviteRepositoryProvider).revokeInvite(inviteId);
     _ref.invalidate(teamInvitesProvider(teamId));
   }
+
+  Future<LeaveOutcome> leaveOutcome(String teamId) =>
+      _ref.read(teamRepositoryProvider).leaveOutcome(teamId);
 
   /// S08: takımdan ayrılır. Kullanıcının başka takımı kaldıysa `true` döner.
   Future<bool> leave(String teamId) async {

@@ -11,6 +11,8 @@
 
 - Adım 4 (user-management): S05, S07, S08, S10–S12, takım seçici, hesap silme; 107 test, `rls_test.sql` 64/64, migration `0006`–`0009` (16.12.2026). Ayrıntı aşağıda.
 
+- Adım 4 sonrası düzeltmeler (16.12.2026): şifre kuralı harf + rakam + yaygın şifre engeli (`a7bfbf8`); son kişi ayrılınca takım kuralı (`0010`, 108 test, Supabase'e yüklendi, `rls_test.sql` 74/74)
+
 ## Sıradaki adım
 `docs/prompts/opponent-analysis.md` — 9A, rakip listesi (sıra: `docs/prompts/prompt-log.md`). Başlamadan kullanıcı onayı alınır.
 
@@ -50,6 +52,7 @@
 - [x] Adım 3 push edildi (GitHub, 155681d)
 - [x] Adım 4: S05'teki "Çıkış yap" kalıcı; telefon takım üyelerine görünür, rıza zamanı gizli (`0006`, `0008`)
 
+- [ ] Adım 12'de: verileri CSV olarak indirme (karar 16.12.2026). Herkes yalnız görebildiğini indirir; her zaman açık, takımdan ayrılırken ve hesap silerken hatırlatılır; sağlık verisi uyarısı. Önce `docs/modules/reporting.md` (şu an "kapsam dışı") güncellenir; PDF yeni paket ister, onaysız eklenmez
 - [ ] Tasarım kısmında görsel kimlik (istek 16.12.2026): logo (sekizgen kafes) ve uygulama simgesi, kafes deseni, eldiven görseli. Logo henüz yok. Önce `docs/05`, sonra kod; yeni paket gerekirse onay alınır
 
 ## Bilinmesi gerekenler

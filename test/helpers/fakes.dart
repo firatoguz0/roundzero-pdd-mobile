@@ -211,6 +211,10 @@ class FakeTeamRepository implements TeamRepository {
   List<TeamMember> members = [];
 
   final leftTeams = <String>[];
+  LeaveOutcome outcome = LeaveOutcome.leave;
+
+  @override
+  Future<LeaveOutcome> leaveOutcome(String teamId) async => outcome;
 
   @override
   Future<void> leaveTeam(String teamId) async {

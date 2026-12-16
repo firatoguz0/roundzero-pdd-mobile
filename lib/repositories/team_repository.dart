@@ -144,6 +144,23 @@ class TeamRepository {
     }
   }
 
+  /// Ayrılınca takıma ne olacağı; onay penceresi buna göre uyarır.
+  Future<LeaveOutcome> leaveOutcome(String teamId) async {
+    try {
+      final value = await _service.client.rpc(
+        'leave_outcome',
+        params: {'p_team': teamId},
+      );
+      return switch (value) {
+        'delete' => LeaveOutcome.deleteTeam,
+        'close' => LeaveOutcome.closeTeam,
+        _ => LeaveOutcome.leave,
+      };
+    } catch (error) {
+      throw AppFailure.from(error);
+    }
+  }
+
   /// Takımdan ayrılır. Takımda başkaları varken tek Baş Antrenör ayrılamaz.
   Future<void> leaveTeam(String teamId) async {
     try {
@@ -152,4 +169,16 @@ class TeamRepository {
       throw rpcFailure(error, invalidValue: 'Önce başka bir Baş Antrenör ata.');
     }
   }
+}
+
+/// Son kişi ayrılınca takıma ne olur (migration `0010`).
+enum LeaveOutcome {
+  /// Takımda başka aktif üye var; yalnız kişi ayrılır.
+  leave,
+
+  /// Başka aktif üye yok ama eski üyeler var: takım kalır, kodlar iptal.
+  closeTeam,
+
+  /// Takımda kişiden başka kimse olmadı: takım ve kayıtları silinir.
+  deleteTeam,
 }

@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/errors/app_failure.dart';
 import '../../providers/profile_provider.dart';
+import '../../repositories/team_repository.dart';
 import '../../providers/team_provider.dart';
 import '../../providers/theme_provider.dart';
 import '../../widgets/auth_form_scaffold.dart';
@@ -23,13 +24,40 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   String? _error;
 
   Future<void> _leave(String teamId, String teamName) async {
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    final LeaveOutcome outcome;
+    try {
+      outcome = await ref.read(teamActionsProvider).leaveOutcome(teamId);
+    } catch (error) {
+      if (mounted) {
+        setState(() {
+          _busy = false;
+          _error = AppFailure.from(error).message;
+        });
+      }
+      return;
+    }
+    if (!mounted) return;
+    setState(() => _busy = false);
     final ok = await confirmAction(
       context,
-      title: 'Takımdan ayrıl',
-      message:
-          '$teamName takımından ayrılacaksın. Geri dönmek için yeni davet kodu '
-          'gerekir.',
-      confirmLabel: 'Ayrıl',
+      title: outcome == LeaveOutcome.deleteTeam ? 'Takımı sil' : 'Takımdan ayrıl',
+      message: switch (outcome) {
+        LeaveOutcome.leave =>
+          '$teamName takımından ayrılacaksın. Geri dönmek için yeni davet '
+              'kodu gerekir.',
+        LeaveOutcome.closeTeam =>
+          'Takımda başka kimse kalmadı. $teamName boş kalacak ve davet kodları '
+              'iptal edilecek; eski üyelerin kayıtları korunur. Takım bir daha '
+              'açılamaz ve sen de takım verilerine erişemezsin.',
+        LeaveOutcome.deleteTeam =>
+          'Takımda senden başka kimse olmadı. $teamName ve tüm kayıtları '
+              'kalıcı olarak silinecek. Bu işlem geri alınamaz.',
+      },
+      confirmLabel: outcome == LeaveOutcome.deleteTeam ? 'Takımı sil' : 'Ayrıl',
     );
     if (!ok || !mounted) return;
     setState(() {

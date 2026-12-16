@@ -31,6 +31,7 @@ Self-servis takım, davet kodu, üyelik ve rol. (FR-05…08, FR-34)
 ## 5. Kullanıcı işlemleri ve iş kuralları
 - BR-01, 02, 03, 09.
 - Takımı kuran Baş Antrenör olur.
+- Son aktif üye ayrılınca: takımda başka kimse olmadıysa takım silinir, eski üyeler varsa takım kalır ve davet kodları iptal edilir (`0010`).
 - Bir kişi yalnız bir takımda Baş Antrenör olabilir: zaten Baş Antrenör olan ikinci takım kuramaz (S05'te "Takım kur" gösterilmez) ve ikinci takımda Baş Antrenör yapılamaz. Başka takımda branş antrenörü veya fizyo olabilir.
 - Dövüşçü ↔ ekip rolü dönüşümü yoktur: çıkarılır, yeni kodla davet edilir.
 - Aynı kişi bir takımda Baş Antrenör, diğerinde Branş Antrenörü olabilir; dövüşçü üyeliği tektir.

@@ -4,6 +4,7 @@ import 'package:roundzero/core/constants/team_role.dart';
 import 'package:roundzero/core/errors/app_failure.dart';
 import 'package:roundzero/core/router/app_router.dart';
 import 'package:roundzero/core/validators.dart';
+import 'package:roundzero/repositories/team_repository.dart';
 
 import 'helpers/fakes.dart';
 
@@ -133,6 +134,17 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Önce başka bir Baş Antrenör ata.'), findsOneWidget);
       expect(app.auth.signOutCount, 0);
+    });
+
+    testWidgets('kimsenin olmadığı takımda silme uyarısı çıkar', (tester) async {
+      final app = await _open(tester, '/settings');
+      app.teams.outcome = LeaveOutcome.deleteTeam;
+      await tester.tap(find.text('Kaplan MMA takımından ayrıl'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('kalıcı olarak silinecek'), findsOneWidget);
+      await tester.tap(find.widgetWithText(FilledButton, 'Takımı sil'));
+      await tester.pumpAndSettle();
+      expect(app.teams.leftTeams, ['t1']);
     });
 
     testWidgets('tek Baş Antrenör ayrılamaz, hata yazılır', (tester) async {

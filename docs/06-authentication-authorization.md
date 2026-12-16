@@ -539,4 +539,7 @@ Mağaza kuralları gereği uygulama içinden yapılır (S08). `delete-account` E
 
 - Kural veritabanı tetikleyicisindedir (`0009_account_deletion.sql`); Edge Function yalnız anlaşılır mesaj için `account_deletion_blocker()` ile önden sorar.
 - Kişiye ait kayıtlar zincirleme silinir; yazdığı analiz ve notlarda yazar alanı boşaltılır.
-- Takımın tek üyesiyse takım kaydı silinmez, davet kodları iptal edilir (ayrılmış üyelerin verisi korunur).
+- Takımın tek aktif üyesiyse aynı kural uygulanır (bkz. "Son kişi ayrılınca").
+
+## Son kişi ayrılınca
+Takımın tek aktif üyesi ayrılırsa veya hesabını silerse (`0010_empty_team.sql`): takımda kendisinden başka kimse hiç üye olmadıysa takım ve tüm kayıtları silinir; eski üyeler varsa takım kalır ve davet kodları iptal edilir (eski üyelerin kayıtları korunur, FR-35). S08 onay penceresi sonucu `leave_outcome(takım)` ile önceden sorup uyarır.

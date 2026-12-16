@@ -268,17 +268,41 @@ insert into tap (line) select lives_ok($q$delete from auth.users where id = '000
 insert into tap (line) select is((select count(*) from public.fighter_profiles where user_id = '00000000-0000-4000-8000-000000000004')
   + (select count(*) from public.fights where fighter_id = '00000000-0000-4000-8000-000000000004'), 0::bigint,
   'SEC-22 dövüşçünün kayıtları kalmaz');
--- Tek üyesi 02 olan takım: hesap silinince davet kodu iptal edilir
-insert into public.teams (id, name) values ('cccccccc-0000-4000-8000-000000000001', 'Takım C');
-insert into public.team_members (team_id, user_id, role_id)
-  select 'cccccccc-0000-4000-8000-000000000001', '00000000-0000-4000-8000-000000000002', id from public.roles where code = 'head_coach';
+-- 02, C'nin tek aktif üyesi ama C'de eski üye (09) var; C2'de hiç başkası olmadı
+insert into public.teams (id, name) values ('cccccccc-0000-4000-8000-000000000001', 'Takım C'), ('cccccccc-0000-4000-8000-000000000002', 'Takım C2');
+insert into public.team_members (team_id, user_id, role_id, status) values
+  ('cccccccc-0000-4000-8000-000000000001', '00000000-0000-4000-8000-000000000002', (select id from public.roles where code = 'head_coach'), 'active'), ('cccccccc-0000-4000-8000-000000000001', '00000000-0000-4000-8000-000000000009', (select id from public.roles where code = 'fighter'), 'left'),
+  ('cccccccc-0000-4000-8000-000000000002', '00000000-0000-4000-8000-000000000002', (select id from public.roles where code = 'physio_sc'), 'active');
 insert into public.team_invites (team_id, role_id, code, expires_at, max_uses)
-  select 'cccccccc-0000-4000-8000-000000000001', id, 'SEC22CODE1', now() + interval '1 day', 1
-  from public.roles where code = 'fighter';
+  select 'cccccccc-0000-4000-8000-000000000001', id, 'SEC22CODE1', now() + interval '1 day', 1 from public.roles where code = 'fighter';
 insert into tap (line) select lives_ok($q$delete from auth.users where id = '00000000-0000-4000-8000-000000000002'$q$,
   'SEC-22 takımda tek üye olan silinir');
 insert into tap (line) select is((select count(*) from public.team_invites
-  where code = 'SEC22CODE1' and revoked_at is not null), 1::bigint, 'SEC-22 üyesiz takımın kodu iptal');
+  where code = 'SEC22CODE1' and revoked_at is not null), 1::bigint, 'SEC-22 eski üyeli takım kalır, kodu iptal');
+insert into tap (line) select is((select count(*) from public.teams where id = 'cccccccc-0000-4000-8000-000000000002'), 0::bigint,
+  'SEC-22 kimsenin olmadığı takım silinir');
+
+-- ── SEC-23 Son kişi ayrılınca takım (0010) ─────────────────────────────
+-- D: yalnız 03 vardı. E: 03 aktif, 08 eskiden üye.
+insert into public.teams (id, name) values ('dddddddd-0000-4000-8000-000000000001', 'Takım D'), ('eeeeeeee-0000-4000-8000-000000000001', 'Takım E');
+insert into public.team_members (team_id, user_id, role_id, status) values
+  ('dddddddd-0000-4000-8000-000000000001', '00000000-0000-4000-8000-000000000003', (select id from public.roles where code = 'physio_sc'), 'active'),
+  ('eeeeeeee-0000-4000-8000-000000000001', '00000000-0000-4000-8000-000000000003', (select id from public.roles where code = 'physio_sc'), 'active'), ('eeeeeeee-0000-4000-8000-000000000001', '00000000-0000-4000-8000-000000000008', (select id from public.roles where code = 'physio_sc'), 'left');
+insert into public.team_invites (team_id, role_id, code, expires_at, max_uses)
+  select 'eeeeeeee-0000-4000-8000-000000000001', id, 'SEC23CODE1', now() + interval '1 day', 1 from public.roles where code = 'fighter';
+select pg_temp.login('00000000-0000-4000-8000-000000000003');
+insert into tap (line) select is(public.leave_outcome('dddddddd-0000-4000-8000-000000000001'), 'delete', 'SEC-23 tek kişilik takımda uyarı: silinecek');
+insert into tap (line) select is(public.leave_outcome('eeeeeeee-0000-4000-8000-000000000001'), 'close', 'SEC-23 eski üyeli takımda uyarı: kapanacak');
+insert into tap (line) select is(public.leave_outcome('aaaaaaaa-0000-4000-8000-000000000001'), 'leave', 'SEC-23 dolu takımda normal ayrılma');
+insert into tap (line) select lives_ok($q$select public.leave_team('dddddddd-0000-4000-8000-000000000001')$q$, 'SEC-23 son kişi ayrılır');
+insert into tap (line) select lives_ok($q$select public.leave_team('eeeeeeee-0000-4000-8000-000000000001')$q$, 'SEC-23 eski üyeli takımdan son kişi ayrılır');
+select pg_temp.login('00000000-0000-4000-8000-000000000006');
+insert into tap (line) select is(public.leave_outcome('dddddddd-0000-4000-8000-000000000001'), null, 'SEC-23 üye olmayana sonuç verilmez');
+reset role;
+insert into tap (line) select is((select count(*) from public.teams where id = 'dddddddd-0000-4000-8000-000000000001'), 0::bigint, 'SEC-23 kimsenin olmadığı takım silindi');
+insert into tap (line) select is((select count(*) from public.teams where id = 'eeeeeeee-0000-4000-8000-000000000001'), 1::bigint, 'SEC-23 eski üyeli takım kaldı');
+insert into tap (line) select is((select count(*) from public.team_invites where code = 'SEC23CODE1' and revoked_at is null),
+  0::bigint, 'SEC-23 kalan takımın kodu iptal');
 
 -- ── Rapor ──────────────────────────────────────────────────────────────
 reset role;
