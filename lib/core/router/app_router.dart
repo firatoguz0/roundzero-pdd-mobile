@@ -7,6 +7,8 @@ import '../../screens/auth/forgot_password_screen.dart';
 import '../../screens/auth/login_screen.dart';
 import '../../screens/auth/register_screen.dart';
 import '../../screens/auth/splash_screen.dart';
+import '../../screens/camps/camp_form_screen.dart';
+import '../../screens/camps/camp_list_screen.dart';
 import '../../screens/fighters/fighter_detail_screen.dart';
 import '../../screens/fighters/fighter_list_screen.dart';
 import '../../screens/home_screen.dart';
@@ -54,11 +56,21 @@ List<RouteBase> _branchRoutes(AppTab tab) => switch (tab) {
     ),
   ],
   AppTab.camps => [
-    _page('/camps', 'S16', 'Dövüş kampları', [
-      // 'edit', ':id' rotasından önce tanımlanmalı.
-      _page('edit', 'S18', 'Kamp formu'),
-      _page(':id', 'S17', 'Kamp detayı', [_page('weight', 'S19', 'Kilo takibi')]),
-    ]),
+    GoRoute(
+      path: '/camps',
+      builder: (_, _) => const CampListScreen(),
+      routes: [
+        // 'edit', ':id' rotasından önce tanımlanmalı.
+        GoRoute(
+          path: 'edit',
+          builder: (_, state) =>
+              CampFormScreen(fighterId: state.uri.queryParameters['fighter']),
+        ),
+        _page(':id', 'S17', 'Kamp detayı', [
+          _page('weight', 'S19', 'Kilo takibi'),
+        ]),
+      ],
+    ),
   ],
   AppTab.weight => [_page('/weight', 'S19', 'Kilo takibi')],
   AppTab.training => [

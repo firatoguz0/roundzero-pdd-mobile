@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:roundzero/core/constants/team_role.dart';
 import 'package:roundzero/core/errors/app_failure.dart';
 import 'package:roundzero/main.dart';
+import 'package:roundzero/models/fight_camp.dart';
 import 'package:roundzero/models/fighter.dart';
 import 'package:roundzero/models/fighter_profile.dart';
 import 'package:roundzero/models/membership.dart';
@@ -16,6 +17,7 @@ import 'package:roundzero/models/team_invite.dart';
 import 'package:roundzero/models/team_member.dart';
 import 'package:roundzero/providers/repository_providers.dart';
 import 'package:roundzero/repositories/auth_repository.dart';
+import 'package:roundzero/repositories/camp_repository.dart';
 import 'package:roundzero/repositories/fighter_repository.dart';
 import 'package:roundzero/repositories/invite_repository.dart';
 import 'package:roundzero/repositories/opponent_repository.dart';
@@ -211,6 +213,7 @@ class FakeTeamRepository implements TeamRepository {
     'weight:read',
     if (role == TeamRole.headCoach) ...['invites:create', 'members:update'],
     if (role == TeamRole.headCoach) 'opponents:delete',
+    if (role == TeamRole.headCoach) 'camps:create',
     if (role == TeamRole.headCoach || role == TeamRole.assistantCoach) ...[
       'opponents:create',
       'opponents:update',
@@ -357,6 +360,34 @@ class FakeFighterRepository implements FighterRepository {
   }
 }
 
+class FakeCampRepository implements CampRepository {
+  List<FightCamp> camps = [];
+  AppFailure? actionFailure;
+  final created = <NewCamp>[];
+
+  @override
+  Future<List<FightCamp>> fetchPage(
+    String teamId, {
+    String? status,
+    int offset = 0,
+  }) async => camps
+      .where((c) => status == null || c.status == status)
+      .skip(offset)
+      .take(campPageSize)
+      .toList();
+
+  @override
+  Future<FightCamp?> fetchActive(String teamId, String fighterId) async => camps
+      .where((c) => c.fighterId == fighterId && c.status == 'active')
+      .firstOrNull;
+
+  @override
+  Future<void> create(NewCamp camp) async {
+    if (actionFailure != null) throw actionFailure!;
+    created.add(camp);
+  }
+}
+
 class FakeActiveTeamStore implements ActiveTeamStore {
   final saved = <String, String>{};
 
@@ -383,7 +414,8 @@ class TestApp {
        invites = FakeInviteRepository(),
        theme = FakeThemeStore(),
        opponents = FakeOpponentRepository(),
-       fighters = FakeFighterRepository();
+       fighters = FakeFighterRepository(),
+       camps = FakeCampRepository();
 
   final FakeAuthRepository auth;
   final FakeProfileRepository profiles;
@@ -393,6 +425,7 @@ class TestApp {
   final FakeThemeStore theme;
   final FakeOpponentRepository opponents;
   final FakeFighterRepository fighters;
+  final FakeCampRepository camps;
   final shared = <String>[];
 
   late final ProviderContainer container = ProviderContainer(
@@ -406,6 +439,7 @@ class TestApp {
       themeStoreProvider.overrideWithValue(theme),
       opponentRepositoryProvider.overrideWithValue(opponents),
       fighterRepositoryProvider.overrideWithValue(fighters),
+      campRepositoryProvider.overrideWithValue(camps),
       shareTextProvider.overrideWithValue((text) async => shared.add(text)),
     ],
   );

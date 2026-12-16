@@ -1,8 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
+import '../../core/errors/app_failure.dart';
+import '../../models/fight_camp.dart';
 import '../../models/fighter.dart';
 import '../../models/fighter_profile.dart';
+import '../../providers/camp_provider.dart';
 import '../../providers/fighter_provider.dart';
 import '../../providers/opponent_provider.dart' show weightClassesProvider;
 import '../../providers/team_provider.dart';
@@ -10,7 +14,7 @@ import '../../widgets/async_view.dart';
 import '../../widgets/empty_state.dart';
 
 /// S15 — Dövüşçü detayı: sportif bilgiler (salt okunur; dövüşçü kendi
-/// bilgilerini Profil'den değiştirir). Aktif kamp bölümü 6b'de eklenecek.
+/// bilgilerini Profil'den değiştirir) ve aktif kamp.
 class FighterDetailScreen extends ConsumerWidget {
   const FighterDetailScreen({super.key, required this.fighterId});
 
@@ -35,7 +39,12 @@ class FighterDetailScreen extends ConsumerWidget {
           if (fighter == null) {
             return const EmptyState(message: 'Dövüşçü bulunamadı.');
           }
-          return _details(context, fighter, weightClasses);
+          return _details(
+            context,
+            fighter,
+            weightClasses,
+            _ActiveCamp(teamId: team.teamId, fighterId: fighter.userId),
+          );
         },
       ),
     );
@@ -45,6 +54,7 @@ class FighterDetailScreen extends ConsumerWidget {
     BuildContext context,
     Fighter fighter,
     List<WeightClass> weightClasses,
+    Widget camp,
   ) {
     final sport = fighter.profile;
     final weightClass = weightClasses
@@ -62,6 +72,7 @@ class FighterDetailScreen extends ConsumerWidget {
       padding: const EdgeInsets.all(16),
       children: [
         Text(fighter.fullName, style: Theme.of(context).textTheme.titleLarge),
+        camp,
         for (final row in rows.entries)
           ListTile(
             contentPadding: EdgeInsets.zero,
@@ -69,6 +80,71 @@ class FighterDetailScreen extends ConsumerWidget {
             subtitle: Text(row.value ?? 'Belirtilmedi'),
           ),
       ],
+    );
+  }
+}
+
+/// Aktif kamp kartı; yoksa ve yetki varsa "Kamp aç".
+class _ActiveCamp extends ConsumerWidget {
+  const _ActiveCamp({required this.teamId, required this.fighterId});
+
+  final String teamId;
+  final String fighterId;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final canCreate =
+        ref.watch(permissionsProvider).value?.can('camps', 'create') ?? false;
+    final provider = activeCampProvider((
+      teamId: teamId,
+      fighterId: fighterId,
+    ));
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 12),
+      child: ref
+          .watch(provider)
+          .when(
+            loading: () => const Card(child: SizedBox(height: 72)),
+            error: (error, _) => Card(
+              child: ListTile(
+                title: Text(AppFailure.from(error).message),
+                trailing: TextButton(
+                  onPressed: () => ref.invalidate(provider),
+                  child: const Text('Tekrar dene'),
+                ),
+              ),
+            ),
+            data: (camp) => camp == null
+                ? Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      const Text('Aktif kamp yok'),
+                      if (canCreate) ...[
+                        const SizedBox(height: 8),
+                        FilledButton(
+                          onPressed: () =>
+                              context.go('/camps/edit?fighter=$fighterId'),
+                          child: const Text('Kamp aç'),
+                        ),
+                      ],
+                    ],
+                  )
+                : Card(
+                    child: ListTile(
+                      title: Text('Aktif kamp: ${camp.eventName}'),
+                      subtitle: Text(
+                        [
+                          if (camp.opponentName != null)
+                            'vs. ${camp.opponentName}',
+                          'Maç: ${formatDate(camp.fightDate)}',
+                        ].join(' · '),
+                      ),
+                      trailing: const Icon(Icons.chevron_right),
+                      onTap: () => context.go('/camps/${camp.id}'),
+                    ),
+                  ),
+          ),
     );
   }
 }
