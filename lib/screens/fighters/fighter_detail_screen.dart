@@ -6,6 +6,7 @@ import '../../core/errors/app_failure.dart';
 import '../../models/fight_camp.dart';
 import '../../models/fighter.dart';
 import '../../models/fighter_profile.dart';
+import '../../models/sparring.dart';
 import '../../providers/camp_provider.dart';
 import '../../providers/fighter_provider.dart';
 import '../../providers/opponent_provider.dart' show weightClassesProvider;
@@ -41,6 +42,8 @@ class FighterDetailScreen extends ConsumerWidget {
           }
           return _details(
             context,
+            // Fizyonun sparring'e erişimi yok.
+            canEditSparring(team.role),
             fighter,
             weightClasses,
             _ActiveCamp(teamId: team.teamId, fighterId: fighter.userId),
@@ -52,6 +55,7 @@ class FighterDetailScreen extends ConsumerWidget {
 
   Widget _details(
     BuildContext context,
+    bool sparring,
     Fighter fighter,
     List<WeightClass> weightClasses,
     Widget camp,
@@ -78,6 +82,12 @@ class FighterDetailScreen extends ConsumerWidget {
           icon: const Icon(Icons.fitness_center),
           label: const Text('Antrenmanlar'),
         ),
+        if (sparring)
+          OutlinedButton.icon(
+            onPressed: () => context.go('/sparring?fighter=${fighter.userId}'),
+            icon: const Icon(Icons.sports_kabaddi),
+            label: const Text('Sparring'),
+          ),
         for (final row in rows.entries)
           ListTile(
             contentPadding: EdgeInsets.zero,

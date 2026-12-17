@@ -12,7 +12,7 @@
 | FR-16…20 | weight_targets, weight_logs, daily_checkins | S18–S20 | 05, 06 | T-11, T-12 | Yapıldı (bildirimlerin listelenmesi bildirim adımında) |
 | FR-21…23 | pain_reports, injuries, injury_updates, training_restrictions | S21, S26–S28 | 08 | T-13, T-14 | Yapılmadı |
 | FR-24, 25 | training_sessions | S22, S23 | 07 | T-15, SEC-27 | Yapıldı |
-| FR-26, 27 | sparring_sessions, sparring_rounds | S24, S25 | 07 | T-16 | Yapılmadı |
+| FR-26, 27 | sparring_sessions, sparring_rounds | S24, S25 | 07 | T-16, SEC-28 | Yapıldı |
 | FR-28, 29 | opponent_analyses, round_analyses | S31 | 09B | T-17 | Yapılmadı |
 | FR-30 | notifications | S09 | 10 | T-18 | Yapılmadı |
 | FR-31, 32 | (okuma) | S06, S32 | 11 | T-20 | Yapılmadı |

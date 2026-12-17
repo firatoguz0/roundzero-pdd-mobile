@@ -21,8 +21,8 @@ Türler: `striking`, `wrestling`, `bjj`, `sparring`, `conditioning`, `strength`,
 |---|---|---|
 | S22 Takvim | Haftalık görünüm, tür ve durum ikonu; haftanın uyumu ve yükü. `?fighter=` ile tek dövüşçü. Kamp detayının "Antrenman" sekmesinde de aynı görünüm (o dövüşçü) | "Bu hafta antrenman yok" |
 | S23 Detay / form | Yetkili plan yapar (`/training/new?fighter=`); dövüşçü tamamlandı/kaçırıldı, RPE, not girer | – |
-| S24 Sparring listesi | Partner araması, tarih ve yoğunluk filtresi, 20'şer yükleme | "Sparring kaydı yok" |
-| S25 Rauntlar | Raunt kartları, +/- sayaçlar; dövüşçüde salt okunur | "Raunt ekle" |
+| S24 Sparring listesi | Partner araması, tarih aralığı ve yoğunluk filtresi, 20'şer yükleme. `?fighter=` ile tek dövüşçü; kamp detayının "Sparring" sekmesinde de aynı görünüm. Yeni kayıt `/sparring/new?fighter=` (yalnız B, A) | "Sparring kaydı yok" |
+| S25 Rauntlar | Kayıt bilgisi, vuruş farkı, raunt kartları, +/- sayaçlar; B ve A düzenler ve siler (onaylı); dövüşçüde salt okunur | "Raunt ekle" |
 
 Tüm ekranlarda yükleniyor iskeleti ve hata + Tekrar dene.
 
@@ -35,6 +35,8 @@ Tüm ekranlarda yükleniyor iskeleti ve hata + Tekrar dene.
 - Baş Antrenör takvime S15'teki "Antrenmanlar" düğmesinden veya kamp detayından girer (alt menüsünde Antrenman yok).
 - Branşa göre ayrım (vuruş/grappling antrenörü) şimdilik yok; ileride gerekirse üyeliğe branş bilgisi eklenir (karar 17.12.2026).
 - Sparring formunda aktif bayrak üstte gösterilir: "Sparring Yasak" kaydı engeller, "Hafif Temas" `light` önerir ve uyarır.
+- Sparring eklenirken dövüşçünün aktif kampı varsa ve gün kamp tarihleri içindeyse `camp_id` o kamp olur.
+- Antrenörler S15'teki "Sparring" düğmesinden veya kamp detayından girer (Baş Antrenörün alt menüsünde Sparring yok).
 - Uyum = tamamlanan / (tamamlanan + kaçırılan). Haftalık yük = Σ(RPE × süre). Sparring farkı = vurulan − yenilen.
 
 ## 6. Backend iletişimi

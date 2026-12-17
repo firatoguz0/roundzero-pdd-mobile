@@ -115,6 +115,14 @@ const screens = <ScreenInfo>[
     '/sparring',
     roles: {_head, _assistant, _fighter},
   ),
+  // 'new', ':id' kalıbından önce gelmelidir.
+  ScreenInfo(
+    'S25',
+    'Yeni sparring',
+    '/sparring/new',
+    '/sparring/new',
+    roles: {_head, _assistant},
+  ),
   ScreenInfo(
     'S25',
     'Sparring rauntları',

@@ -19,6 +19,9 @@ import '../../screens/opponents/opponent_list_screen.dart';
 import '../../screens/placeholder_screen.dart';
 import '../../screens/profile/profile_screen.dart';
 import '../../screens/profile/settings_screen.dart';
+import '../../screens/sparring/sparring_detail_screen.dart';
+import '../../screens/sparring/sparring_form.dart';
+import '../../screens/sparring/sparring_screen.dart';
 import '../../screens/team/invites_screen.dart';
 import '../../screens/team/member_detail_screen.dart';
 import '../../screens/team/onboarding_screen.dart';
@@ -119,9 +122,25 @@ List<RouteBase> _branchRoutes(AppTab tab) => switch (tab) {
     ),
   ],
   AppTab.sparring => [
-    _page('/sparring', 'S24', 'Sparring', [
-      _page(':id', 'S25', 'Sparring rauntları'),
-    ]),
+    GoRoute(
+      path: '/sparring',
+      builder: (_, state) =>
+          SparringScreen(fighterId: state.uri.queryParameters['fighter']),
+      routes: [
+        // 'new', ':id' rotasından önce tanımlanmalı.
+        GoRoute(
+          path: 'new',
+          builder: (_, state) => SparringFormScreen(
+            fighterId: state.uri.queryParameters['fighter'],
+          ),
+        ),
+        GoRoute(
+          path: ':id',
+          builder: (_, state) =>
+              SparringDetailScreen(sparringId: state.pathParameters['id']!),
+        ),
+      ],
+    ),
   ],
   AppTab.health => [
     _page('/health', 'S26', 'Sağlık', [

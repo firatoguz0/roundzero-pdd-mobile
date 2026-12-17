@@ -15,6 +15,7 @@ import '../../widgets/auth_form_scaffold.dart';
 import '../../widgets/confirm_dialog.dart';
 import '../../widgets/empty_state.dart';
 import '../../widgets/kg_dialog.dart';
+import '../sparring/sparring_list_view.dart';
 import '../training/training_week_view.dart';
 import '../weight/weight_view.dart';
 
@@ -76,6 +77,12 @@ class CampDetailScreen extends ConsumerWidget {
                         )
                       else if (s == 'Antrenman')
                         TrainingWeekView(
+                          teamId: team.teamId,
+                          role: team.role,
+                          fighterId: camp.fighterId,
+                        )
+                      else if (s == 'Sparring')
+                        SparringListView(
                           teamId: team.teamId,
                           role: team.role,
                           fighterId: camp.fighterId,

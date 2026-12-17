@@ -416,6 +416,40 @@ $q$, 'SEC-27 dövüşçü durum, RPE ve not girer');
 insert into tap (line) select is((select version from training_sessions where id = '60000000-0000-4000-8000-000000000001'), 2,
   'SEC-27 güncelleme sürümü artırır');
 
+-- ── SEC-28 Sparring (adım 8b) ──────────────────────────────────────────
+-- 05'te "no_sparring" bayrağı var (test verisi); bitişini dün yapıp açıyoruz.
+reset role;
+update public.training_restrictions set starts_on = current_date - 10, ends_on = current_date - 1
+where fighter_id = '00000000-0000-4000-8000-000000000005';
+select pg_temp.login('00000000-0000-4000-8000-000000000006');
+insert into tap (line) select lives_ok($q$
+  insert into public.sparring_sessions (id, team_id, fighter_id, partner_name, intensity)
+  values ('70000000-0000-4000-8000-000000000001', 'aaaaaaaa-0000-4000-8000-000000000001',
+          '00000000-0000-4000-8000-000000000005', 'Partner', 'light')
+$q$, 'SEC-28 bayrak bitince branş antrenörü sparring ekler');
+insert into tap (line) select lives_ok($q$
+  insert into public.sparring_rounds (sparring_id, round_no, strikes_landed)
+  values ('70000000-0000-4000-8000-000000000001', 1, 10)
+$q$, 'SEC-28 antrenör raunt ekler');
+insert into tap (line) select throws_ok($q$
+  insert into public.sparring_rounds (sparring_id, round_no) values ('70000000-0000-4000-8000-000000000001', 1)
+$q$, '23505', null, 'SEC-28 aynı raunt numarası reddedilir');
+insert into tap (line) select throws_ok($q$
+  insert into public.sparring_rounds (sparring_id, round_no) values ('70000000-0000-4000-8000-000000000001', 21)
+$q$, '23514', null, 'SEC-28 raunt 1–20 dışı reddedilir');
+select pg_temp.login('00000000-0000-4000-8000-000000000005');
+insert into tap (line) select is((select count(*) from sparring_rounds where sparring_id = '70000000-0000-4000-8000-000000000001'), 1::bigint,
+  'SEC-28 dövüşçü kendi rauntlarını okur');
+insert into tap (line) select is_empty($q$
+  update public.sparring_rounds set strikes_landed = 99 where sparring_id = '70000000-0000-4000-8000-000000000001' returning 1
+$q$, 'SEC-28 dövüşçü raunt değiştiremez');
+insert into tap (line) select is_empty($q$
+  delete from public.sparring_sessions where id = '70000000-0000-4000-8000-000000000001' returning 1
+$q$, 'SEC-28 dövüşçü sparring silemez');
+select pg_temp.login('00000000-0000-4000-8000-000000000003');
+insert into tap (line) select is((select count(*) from sparring_sessions where team_id = 'aaaaaaaa-0000-4000-8000-000000000001'), 0::bigint,
+  'SEC-28 fizyo sparring görmez');
+
 -- ── Rapor ──────────────────────────────────────────────────────────────
 reset role;
 do $$

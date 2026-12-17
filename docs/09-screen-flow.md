@@ -44,6 +44,7 @@ flowchart LR
   C --> TR[S22 Antrenman]
   FD -->|Antrenmanlar düğmesi| TR
   C --> SP[S24 Sparring]
+  FD -->|Sparring düğmesi| SP
   C --> HE[S26 Sağlık]
   C --> AN[S31 Analiz]
   C --> R[S32 Rapor]

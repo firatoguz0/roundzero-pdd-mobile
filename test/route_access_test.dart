@@ -26,6 +26,7 @@ const _forbidden = <TeamRole, Set<String>>{
     '/daily',
     '/pain/new',
     '/sparring',
+    '/sparring/new',
     '/sparring/ornek',
     '/opponents',
     '/opponents/new',
@@ -41,6 +42,7 @@ const _forbidden = <TeamRole, Set<String>>{
     '/opponents',
     '/opponents/new',
     '/training/new',
+    '/sparring/new',
   },
 };
 

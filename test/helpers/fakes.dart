@@ -27,6 +27,8 @@ import 'package:roundzero/repositories/invite_repository.dart';
 import 'package:roundzero/repositories/opponent_repository.dart';
 import 'package:roundzero/repositories/profile_repository.dart';
 import 'package:roundzero/repositories/team_repository.dart';
+import 'package:roundzero/models/sparring.dart';
+import 'package:roundzero/repositories/sparring_repository.dart';
 import 'package:roundzero/models/training_session.dart';
 import 'package:roundzero/repositories/training_repository.dart';
 import 'package:roundzero/services/active_team_store.dart';
@@ -547,6 +549,88 @@ class FakeTrainingRepository implements TrainingRepository {
   }
 }
 
+class FakeSparringRepository implements SparringRepository {
+  List<SparringSession> sessions = [];
+  List<Restriction> restrictions = [];
+  AppFailure? actionFailure;
+  final filters = <SparringFilter>[];
+  final created = <({SparringPlan plan, String? campId})>[];
+  final updated = <SparringPlan>[];
+  final deleted = <String>[];
+  final addedRounds = <int>[];
+  final updatedRounds = <SparringRound>[];
+  final deletedRounds = <String>[];
+
+  void _throwIfFailing() {
+    if (actionFailure != null) throw actionFailure!;
+  }
+
+  @override
+  Future<List<SparringSession>> fetchPage(
+    SparringFilter filter, {
+    int offset = 0,
+  }) async {
+    filters.add(filter);
+    return sessions
+        .where(
+          (s) =>
+              (filter.fighterId == null || s.fighterId == filter.fighterId) &&
+              (filter.intensity == null || s.intensity == filter.intensity) &&
+              s.partnerName.toLowerCase().contains(filter.query.toLowerCase()),
+        )
+        .skip(offset)
+        .take(sparringPageSize)
+        .toList();
+  }
+
+  @override
+  Future<SparringSession?> fetchById(String teamId, String id) async =>
+      sessions.where((s) => s.id == id).firstOrNull;
+
+  @override
+  Future<List<Restriction>> fetchRestrictions(
+    String teamId,
+    String fighterId,
+  ) async => restrictions;
+
+  @override
+  Future<String> create(SparringPlan plan, {String? campId}) async {
+    _throwIfFailing();
+    created.add((plan: plan, campId: campId));
+    return 'new';
+  }
+
+  @override
+  Future<void> update(SparringSession session, SparringPlan plan) async {
+    _throwIfFailing();
+    updated.add(plan);
+  }
+
+  @override
+  Future<void> delete(String id) async {
+    _throwIfFailing();
+    deleted.add(id);
+  }
+
+  @override
+  Future<void> addRound(String sparringId, int roundNo) async {
+    _throwIfFailing();
+    addedRounds.add(roundNo);
+  }
+
+  @override
+  Future<void> updateRound(SparringRound round) async {
+    _throwIfFailing();
+    updatedRounds.add(round);
+  }
+
+  @override
+  Future<void> deleteRound(String id) async {
+    _throwIfFailing();
+    deletedRounds.add(id);
+  }
+}
+
 class FakeActiveTeamStore implements ActiveTeamStore {
   final saved = <String, String>{};
 
@@ -577,7 +661,8 @@ class TestApp {
        camps = FakeCampRepository(),
        weights = FakeWeightRepository(),
        checkins = FakeCheckinRepository(),
-       trainings = FakeTrainingRepository();
+       trainings = FakeTrainingRepository(),
+       sparrings = FakeSparringRepository();
 
   final FakeAuthRepository auth;
   final FakeProfileRepository profiles;
@@ -591,6 +676,7 @@ class TestApp {
   final FakeWeightRepository weights;
   final FakeCheckinRepository checkins;
   final FakeTrainingRepository trainings;
+  final FakeSparringRepository sparrings;
   final shared = <String>[];
 
   late final ProviderContainer container = ProviderContainer(
@@ -608,6 +694,7 @@ class TestApp {
       weightRepositoryProvider.overrideWithValue(weights),
       checkinRepositoryProvider.overrideWithValue(checkins),
       trainingRepositoryProvider.overrideWithValue(trainings),
+      sparringRepositoryProvider.overrideWithValue(sparrings),
       shareTextProvider.overrideWithValue((text) async => shared.add(text)),
     ],
   );
