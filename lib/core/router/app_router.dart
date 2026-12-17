@@ -24,6 +24,7 @@ import '../../screens/team/member_detail_screen.dart';
 import '../../screens/team/onboarding_screen.dart';
 import '../../screens/team/team_members_screen.dart';
 import '../../screens/weight/daily_entry_screen.dart';
+import '../../screens/weight/weight_screen.dart';
 import '../constants/team_role.dart';
 import 'app_shell.dart';
 import 'redirect.dart';
@@ -79,12 +80,20 @@ List<RouteBase> _branchRoutes(AppTab tab) => switch (tab) {
           path: ':id',
           builder: (_, state) =>
               CampDetailScreen(campId: state.pathParameters['id']!),
-          routes: [_page('weight', 'S19', 'Kilo takibi')],
+          routes: [
+            GoRoute(
+              path: 'weight',
+              builder: (_, state) =>
+                  WeightScreen(campId: state.pathParameters['id']),
+            ),
+          ],
         ),
       ],
     ),
   ],
-  AppTab.weight => [_page('/weight', 'S19', 'Kilo takibi')],
+  AppTab.weight => [
+    GoRoute(path: '/weight', builder: (_, _) => const WeightScreen()),
+  ],
   AppTab.training => [
     _page('/training', 'S22', 'Antrenman takvimi', [
       _page(':id', 'S23', 'Antrenman detayı'),

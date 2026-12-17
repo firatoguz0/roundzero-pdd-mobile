@@ -17,7 +17,7 @@ Kiloyu hedef eğriyle karşılaştırmak, uyku ve yorgunluğu izlemek. (FR-16…
 ## 4. Ekranlar
 | Ekran | Davranış | Boş durum |
 |---|---|---|
-| S19 Kilo grafiği | `fl_chart`: sabah çizgisi + hedef çizgisi (akşam tartıları soluk), kesme dönemi ayrı renkte bölge, resmi tartı ayrı nokta; güncel kilo, fark, kalan gün, liste. Baş Antrenör listedeki tartıya dokunup yalnız kilosunu düzeltir | "Henüz tartı yok" + (dövüşçüde) Ekle |
+| S19 Kilo grafiği | `fl_chart`: sabah çizgisi + hedef çizgisi (akşam tartıları mavi noktalar), kesme dönemi ayrı renkte bölge, resmi tartı ayrı nokta; güncel kilo, fark, kalan gün, liste. Baş Antrenör listedeki tartıya dokunup yalnız kilosunu düzeltir | "Henüz tartı yok" + (dövüşçüde) Ekle |
 | S20 Günlük giriş | Yalnız dövüşçü; ana sayfadaki "Günlük giriş" düğmesinden açılır. Yalnız bugün için: sabah/akşam (15.00'ten önce sabah ön seçili), kilo (zorunlu); uyku, yorgunluk 1–5 (zorunlu), su, not. Bugün girilmiş değerler dolu gelir. Sayısal klavye, tek "Kaydet" | – |
 
 Yükleniyor iskeleti; hata + Tekrar dene; kaydetme hatasında form korunur (NFR-08).
@@ -31,7 +31,9 @@ Yükleniyor iskeleti; hata + Tekrar dene; kaydetme hatasında form korunur (NFR-
 - Son kesme dönemi (kesme başlangıcı ≤ tarih ≤ kamp bitişi) tartılarında iki uyarı da hesaplanmaz, bildirim gitmez (BR-12).
 - Resmi tartı (`weigh_in`) uyarıya girmez; yalnız Baş Antrenör girer (BR-13), S17'den.
 - Baş Antrenör yalnız var olan sabah/akşam tartısının kilosunu düzeltir; yeni tartı girmez, tarih ve dönem değişmez. Günlük durum (uyku, yorgunluk) dövüşçünün öz bildirimi olduğu için Baş Antrenöre düzeltme ekranı yoktur (yetkisi veritabanında kalır).
-- Uyarı metni: "Kilon planın dışında. Antrenörün ve sağlık uzmanınla görüş."
+- Uyarı metni: "Kilon planın dışında. Antrenörün ve sağlık uzmanınla görüş." Baş Antrenör ve Fizyo ekranında: "Dövüşçünün kilosu planın dışında." Altında nedeni yazar.
+- Ekran uyarısı yalnız aktif kampın son sabah tartısına bakar. Sınır değerinin kendisi (%2 üstü, %1,5 düşüş) uyarı sayılmaz.
+- S19, S17'nin "Kilo" sekmesinde de aynı içerikle gösterilir. Kamp görünümü kampın tarih aralığındaki tartıları gösterir; güncel kilo son sabah tartısıdır.
 - Giriş 30 saniyeden kısa sürmeli (NFR-07).
 
 ## 6. Backend iletişimi

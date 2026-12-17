@@ -24,10 +24,10 @@ S29, S30 ve Baş Antrenör için ana sayfada "Rakipler" düğmesi: kod yazıldı
 ## Adım 7 — kilo (`docs/prompts/weight-cut.md`; her parça denendikten sonra commit)
 - (7-0) son kesme + resmi tartı: **kod yazıldı, 157 test geçti, analyze temiz; yerel RLS 99/99. `0012` Supabase'e yüklendi, `rls_test.sql` başarılı (kullanıcı bildirdi). emülatörde denendi, çalışıyor (17.12.2026). Commit `e6c8069`**
 - (a) S20 günlük giriş: **kod yazıldı, 161 test geçti, analyze temiz (17.12.2026). emülatörde denendi; boş kilo mesajı düzeltildi (162 test)**
-- (b) S19 kilo grafiği, BR-07 uyarısı, Baş Antrenörün tartı düzeltmesi
+- (b) S19 kilo grafiği, BR-07 uyarısı, Baş Antrenörün tartı düzeltmesi: **kod yazıldı, 170 test geçti, analyze temiz; emülatörde denendi (17.12.2026). Adım 7 tamamlandı.**
 
 ## Sıradaki adım
-(b) S19 kilo grafiği. Her parçaya başlamadan kullanıcı onayı alınır.
+Adım 8. Her parçaya başlamadan kullanıcı onayı alınır.
 
 ## Adım 4 parçaları
 `docs/prompts/user-management.md` — takım, davet, profil (S05, S07, S08, S10–S12). **Parçalara bölündü** (karar 15.12.2026). Her parça (a, b, c, d) bitince commit + push (karar 16.12.2026):

@@ -14,6 +14,8 @@ import '../../widgets/async_view.dart';
 import '../../widgets/auth_form_scaffold.dart';
 import '../../widgets/confirm_dialog.dart';
 import '../../widgets/empty_state.dart';
+import '../../widgets/kg_dialog.dart';
+import '../weight/weight_view.dart';
 
 /// S17 — Kamp detayı: maç bilgisi, gün sayacı ve role göre sekmeler.
 class CampDetailScreen extends ConsumerWidget {
@@ -62,7 +64,17 @@ class CampDetailScreen extends ConsumerWidget {
                   children: [
                     _Overview(camp: camp, teamId: team.teamId, role: team.role),
                     for (final s in sections)
-                      Center(child: Text('$s · Yapım aşamasında')),
+                      if (s == 'Kilo')
+                        WeightView(
+                          fighter: (
+                            teamId: team.teamId,
+                            fighterId: camp.fighterId,
+                          ),
+                          role: team.role,
+                          camp: camp,
+                        )
+                      else
+                        Center(child: Text('$s · Yapım aşamasında')),
                   ],
                 ),
         ),
@@ -139,7 +151,8 @@ class _OverviewState extends ConsumerState<_Overview> {
   Future<void> _enterWeighIn() async {
     final kg = await showDialog<double>(
       context: context,
-      builder: (_) => _WeighInDialog(initial: widget.camp.weighInKg),
+      builder: (_) =>
+          KgDialog(title: 'Resmi tartı', initial: widget.camp.weighInKg),
     );
     if (kg == null || !mounted) return;
     await _run(
@@ -295,60 +308,6 @@ class _OverviewState extends ConsumerState<_Overview> {
             label: const Text('Kampı iptal et'),
           ),
         ],
-      ],
-    );
-  }
-}
-
-/// Resmi tartı kilosu. Onaylanırsa kg döner.
-class _WeighInDialog extends StatefulWidget {
-  const _WeighInDialog({this.initial});
-
-  final double? initial;
-
-  @override
-  State<_WeighInDialog> createState() => _WeighInDialogState();
-}
-
-class _WeighInDialogState extends State<_WeighInDialog> {
-  final _formKey = GlobalKey<FormState>();
-  late final _kg = TextEditingController(
-    text: widget.initial == null ? '' : formatKg(widget.initial!),
-  );
-
-  @override
-  void dispose() {
-    _kg.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return AlertDialog(
-      title: const Text('Resmi tartı'),
-      content: Form(
-        key: _formKey,
-        child: TextFormField(
-          controller: _kg,
-          autofocus: true,
-          keyboardType: const TextInputType.numberWithOptions(decimal: true),
-          validator: validateKg,
-          decoration: const InputDecoration(labelText: 'Kilo (kg)'),
-        ),
-      ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.of(context).pop(),
-          child: const Text('Vazgeç'),
-        ),
-        FilledButton(
-          onPressed: () {
-            if (_formKey.currentState!.validate()) {
-              Navigator.of(context).pop(parseKg(_kg.text));
-            }
-          },
-          child: const Text('Kaydet'),
-        ),
       ],
     );
   }

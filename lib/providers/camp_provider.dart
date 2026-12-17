@@ -8,6 +8,7 @@ import '../repositories/opponent_repository.dart';
 import 'auth_provider.dart';
 import 'fighter_provider.dart';
 import 'repository_providers.dart';
+import 'weight_provider.dart';
 
 /// S16 süzgeci. `status` `null` ise tüm durumlar.
 typedef CampFilter = ({String teamId, String? status});
@@ -135,6 +136,7 @@ class CampActions {
 
   Future<void> saveWeighIn(String teamId, FightCamp camp, double kg) async {
     await _repository.saveWeighIn(teamId, camp, kg);
+    _ref.invalidate(weightLogsProvider);
     _invalidate();
   }
 

@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../models/daily_entry.dart';
+import '../models/weight_log.dart';
 import 'auth_provider.dart';
 import 'camp_provider.dart';
 import 'repository_providers.dart';
@@ -19,6 +20,15 @@ final todayEntryProvider = FutureProvider.autoDispose
           .fetchDay(key.teamId, key.fighterId, date);
       final (w, c) = await (weights, checkin).wait;
       return TodayEntry(date: date, weights: w, checkin: c);
+    });
+
+/// S19: dövüşçünün tartıları.
+final weightLogsProvider = FutureProvider.autoDispose
+    .family<List<WeightLog>, FighterKey>((ref, key) {
+      ref.watch(authUserIdProvider);
+      return ref
+          .watch(weightRepositoryProvider)
+          .fetchLogs(key.teamId, key.fighterId);
     });
 
 class DailyActions {
@@ -48,6 +58,8 @@ class DailyActions {
           period: period,
           kg: kg,
         );
+    // Tartı kaydedildiyse grafik yenilenir (günlük durum sonradan hata verse de).
+    _ref.invalidate(weightLogsProvider);
     await _ref
         .read(checkinRepositoryProvider)
         .save(
@@ -56,6 +68,12 @@ class DailyActions {
           date: date,
           checkin: checkin,
         );
+  }
+
+  /// S19: Baş Antrenörün kilo düzeltmesi.
+  Future<void> correct(String logId, double kg) async {
+    await _ref.read(weightRepositoryProvider).updateKg(logId, kg);
+    _ref.invalidate(weightLogsProvider);
   }
 }
 

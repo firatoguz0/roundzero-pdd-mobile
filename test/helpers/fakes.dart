@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:roundzero/models/daily_entry.dart';
+import 'package:roundzero/models/weight_log.dart';
 import 'package:roundzero/repositories/checkin_repository.dart';
 import 'package:roundzero/repositories/weight_repository.dart';
 import 'package:roundzero/core/constants/team_role.dart';
@@ -436,6 +437,18 @@ class FakeCampRepository implements CampRepository {
 
 class FakeWeightRepository implements WeightRepository {
   Map<String, double> today = {};
+  List<WeightLog> logs = [];
+  final corrected = <({String id, double kg})>[];
+
+  @override
+  Future<List<WeightLog>> fetchLogs(String teamId, String fighterId) async =>
+      logs;
+
+  @override
+  Future<void> updateKg(String id, double kg) async {
+    if (actionFailure != null) throw actionFailure!;
+    corrected.add((id: id, kg: kg));
+  }
   AppFailure? actionFailure;
   final saved = <({String? campId, String period, double kg})>[];
 

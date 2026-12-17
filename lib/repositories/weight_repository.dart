@@ -2,6 +2,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../core/errors/app_failure.dart';
 import '../models/fight_camp.dart' show isoDate;
+import '../models/weight_log.dart';
 import '../services/supabase_service.dart';
 
 /// Sabah/akşam tartıları (`weight_logs`).
@@ -30,6 +31,38 @@ class WeightRepository {
     } catch (error) {
       throw failure(error);
     }
+  }
+
+  /// Dövüşçünün tartıları, yeniden eskiye (en çok 1000 kayıt).
+  Future<List<WeightLog>> fetchLogs(String teamId, String fighterId) async {
+    try {
+      final rows = await _service.client
+          .from('weight_logs')
+          .select('id, log_date, period, weight_kg')
+          .eq('team_id', teamId)
+          .eq('fighter_id', fighterId)
+          .order('log_date', ascending: false)
+          .limit(1000);
+      return [for (final row in rows) WeightLog.fromJson(row)];
+    } catch (error) {
+      throw failure(error);
+    }
+  }
+
+  /// Var olan tartının yalnız kilosunu değiştirir (Baş Antrenör). Yetki yoksa
+  /// veritabanı satır güncellemez.
+  Future<void> updateKg(String id, double kg) async {
+    final List<Map<String, dynamic>> rows;
+    try {
+      rows = await _service.client
+          .from('weight_logs')
+          .update({'weight_kg': kg})
+          .eq('id', id)
+          .select('id');
+    } catch (error) {
+      throw failure(error);
+    }
+    if (rows.isEmpty) throw const AppFailure('Bu işlem için yetkin yok.');
   }
 
   /// Aynı gün ve dönemdeki kayıt varsa güncellenir (BR-05).
