@@ -42,6 +42,7 @@ flowchart LR
   T --> M[S11 Üye / rol]
   C --> W[S19 Kilo]
   C --> TR[S22 Antrenman]
+  FD -->|Antrenmanlar düğmesi| TR
   C --> SP[S24 Sparring]
   C --> HE[S26 Sağlık]
   C --> AN[S31 Analiz]

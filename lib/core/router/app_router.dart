@@ -23,6 +23,9 @@ import '../../screens/team/invites_screen.dart';
 import '../../screens/team/member_detail_screen.dart';
 import '../../screens/team/onboarding_screen.dart';
 import '../../screens/team/team_members_screen.dart';
+import '../../screens/training/training_detail_screen.dart';
+import '../../screens/training/training_form.dart';
+import '../../screens/training/training_screen.dart';
 import '../../screens/weight/daily_entry_screen.dart';
 import '../../screens/weight/weight_screen.dart';
 import '../constants/team_role.dart';
@@ -95,9 +98,25 @@ List<RouteBase> _branchRoutes(AppTab tab) => switch (tab) {
     GoRoute(path: '/weight', builder: (_, _) => const WeightScreen()),
   ],
   AppTab.training => [
-    _page('/training', 'S22', 'Antrenman takvimi', [
-      _page(':id', 'S23', 'Antrenman detayı'),
-    ]),
+    GoRoute(
+      path: '/training',
+      builder: (_, state) =>
+          TrainingScreen(fighterId: state.uri.queryParameters['fighter']),
+      routes: [
+        // 'new', ':id' rotasından önce tanımlanmalı.
+        GoRoute(
+          path: 'new',
+          builder: (_, state) => TrainingFormScreen(
+            fighterId: state.uri.queryParameters['fighter'],
+          ),
+        ),
+        GoRoute(
+          path: ':id',
+          builder: (_, state) =>
+              TrainingDetailScreen(trainingId: state.pathParameters['id']!),
+        ),
+      ],
+    ),
   ],
   AppTab.sparring => [
     _page('/sparring', 'S24', 'Sparring', [

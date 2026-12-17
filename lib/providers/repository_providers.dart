@@ -9,6 +9,7 @@ import '../repositories/invite_repository.dart';
 import '../repositories/opponent_repository.dart';
 import '../repositories/profile_repository.dart';
 import '../repositories/team_repository.dart';
+import '../repositories/training_repository.dart';
 import '../repositories/weight_repository.dart';
 import '../services/active_team_store.dart';
 import '../services/supabase_service.dart';
@@ -50,6 +51,10 @@ final weightRepositoryProvider = Provider<WeightRepository>(
 
 final checkinRepositoryProvider = Provider<CheckinRepository>(
   (ref) => CheckinRepository(ref.watch(supabaseServiceProvider)),
+);
+
+final trainingRepositoryProvider = Provider<TrainingRepository>(
+  (ref) => TrainingRepository(ref.watch(supabaseServiceProvider)),
 );
 
 final activeTeamStoreProvider = Provider<ActiveTeamStore>(

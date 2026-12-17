@@ -26,8 +26,12 @@ S29, S30 ve Baş Antrenör için ana sayfada "Rakipler" düğmesi: kod yazıldı
 - (a) S20 günlük giriş: **kod yazıldı, 161 test geçti, analyze temiz (17.12.2026). emülatörde denendi; boş kilo mesajı düzeltildi (162 test)**
 - (b) S19 kilo grafiği, BR-07 uyarısı, Baş Antrenörün tartı düzeltmesi: **kod yazıldı, 170 test geçti, analyze temiz; emülatörde denendi (17.12.2026). Adım 7 tamamlandı.**
 
+## Adım 8 — antrenman ve sparring (`docs/prompts/training-sparring.md`; her parça denendikten sonra commit)
+- (a) S22 antrenman takvimi, S23 detay/plan/değerlendirme, S17 "Antrenman" sekmesi, S15 "Antrenmanlar" düğmesi: **kod yazıldı, 191 test geçti, analyze temiz; emülatörde denendi, çalışıyor (17.12.2026). Yeni migration yok; `rls_test.sql`'e SEC-27 eklendi**
+- (b) S24 sparring listesi, S25 rauntlar, sparring yasağı: bekliyor
+
 ## Sıradaki adım
-Adım 8. Her parçaya başlamadan kullanıcı onayı alınır.
+Adım 8b (sparring). Her parçaya başlamadan kullanıcı onayı alınır.
 
 ## Adım 4 parçaları
 `docs/prompts/user-management.md` — takım, davet, profil (S05, S07, S08, S10–S12). **Parçalara bölündü** (karar 15.12.2026). Her parça (a, b, c, d) bitince commit + push (karar 16.12.2026):
@@ -54,6 +58,7 @@ Adım 8. Her parçaya başlamadan kullanıcı onayı alınır.
 | 13 | testing | Teslime hazır uygulama |
 
 ## Bekleyen işler
+- [ ] İleride (adım 12'den sonra, vakit kalırsa): Branş Antrenörüne branş bilgisi (Vuruş / Grappling); kendi branşının antrenman türlerini planlar. Üyeliğe sütun + yetki + kısıtlayıcı politika + S11 alanı (karar 17.12.2026: şimdilik yok)
 - [ ] İleride gerekirse: haftalık hedefler arasında günlük hedef hesabı (karar 17.12.2026: şimdilik yok, uygulama karmaşıklaşmasın)
 - [x] Android SDK kurulumu; `flutter doctor` Android satırı temiz
 - [x] Geçici geliştirici menüsü ve rol seçimi kaldırıldı (adım 3)

@@ -74,7 +74,7 @@ B = Baş Antrenör, A = Branş Antrenörü, F = Fizyo/Kondisyoner, D = Dövüş�
 | S03 | `/register` | S20 | `/daily` |
 | S04 | `/forgot` | S21 | `/pain/new` |
 | S05 | `/onboarding` | S22 | `/training` |
-| S06 | `/home` | S23 | `/training/:id` |
+| S06 | `/home` | S23 | `/training/:id`; yeni plan `/training/new` (yalnız B, F) |
 | S07 | `/profile` | S24 | `/sparring` |
 | S08 | `/settings` | S25 | `/sparring/:id` |
 | S09 | `/notifications` | S26 | `/health` |

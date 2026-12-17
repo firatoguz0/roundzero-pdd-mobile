@@ -82,9 +82,17 @@ Parçalar: (7-0) son kesme ve resmi tartı, (a) S20 günlük giriş, (b) S19 gra
 - (a) Üretilen: `daily_entry` modeli, `WeightRepository`, `CheckinRepository`, `weight_provider`, S20, ana sayfada dövüşçüye "Günlük giriş" düğmesi, `test/daily_entry_test.dart`. Prompta ek: bugünün kayıtları forma dolu gelir (yoksa akşam girişi sabahki uyku/yorgunluğu silerdi). Emülatörde denendi; boş kilo alanı için "Kilo girmelisin." mesajı eklendi. analyze temiz, 162 test. Commit `aceac25`.
 - (b) Üretilen: `weight_log` modeli ve BR-07 saf fonksiyonu, S19 (`fl_chart` grafiği, özet, uyarı, liste, Baş Antrenör düzeltmesi), S17 "Kilo" sekmesi, ortak `KgDialog`, `test/weight_test.dart`. Yeni SQL veya paket yok. analyze temiz, 170 test. Emülatörde denendi; uçtaki noktaların kesilmesi ve soluk akşam noktasının görünmemesi (mavi yapıldı) kullanıcı denemesinde düzeltildi. Commit `53745e9`.
 
+## Adım 8 — training-sparring (17.12.2026)
+
+Parçalar: (a) antrenman S22/S23, (b) sparring S24/S25.
+
+- Karar: Branş Antrenörü tek rol kalır, branşa göre ayrım ileride (DURUM.md bekleyen işler). Rolün planlayabildiği türler tek fonksiyonda (`plannableTypes`) toplandı ki ayrım sonra kolay eklensin.
+- (a) Üretilen: `training_session` modeli ve saf hesaplar (hafta başı, uyum, haftalık yük, süre kontrolü), `TrainingRepository`, `training_provider`, S22 (`TrainingWeekView`, hafta gezinme, tür/durum simgesi, tek dövüşçüde uyum ve yük), S23 (Baş Antrenör/Fizyo plan ve iptal, dövüşçü tamamlandı/kaçırıldı + RPE + not, Branş Antrenörü okur), `/training/new`, S17 "Antrenman" sekmesi, S15 "Antrenmanlar" düğmesi, `test/training_test.dart`, `rls_test.sql` SEC-27 (13 kontrol). Prompta ek: plan aktif kampa (gün kamp içindeyse) bağlanır; antrenman silinmez, iptal edilir. Yeni migration veya paket yok. analyze temiz, 191 test. Emülatörde denendi (ilk denemede uygulama eski sürümdeydi; yeniden başlatınca çalıştı).
+
 ## Doküman değişiklikleri
 | Tarih | Değişiklik |
 |---|---|
+| 2026-12-17 | Antrenman: S22 tek dövüşçü (`?fighter=`) ve kamp sekmesi, `/training/new` (yalnız B, F), plan aktif kampa bağlanır, iptal (silme yok), S15 "Antrenmanlar" düğmesi; branş ayrımı ileriye bırakıldı (05, 09, modules/training-sparring, DURUM) |
 | 2026-12-17 | Son kesme ve resmi tartı: FR-36, FR-37, BR-12, BR-13 (01, 02, 04, 06, 07, 08, modules/fight-camp, modules/weight-cut, prompts/weight-cut); Baş Antrenörün tartı düzeltmesi S19 listesinden; hızlı düşüş ölçümü tanımlandı |
 | 2026-12-16 | Kamp düzenleme ve iptal veritabanı fonksiyonuyla: `update_camp`, `cancel_camp` (modules/fight-camp, 08 SEC-24, 0011) |
 | 2026-12-16 | S14: dövüşçüler tek seferde okunur, ekranda 20'şer gösterilir (modules/fight-camp) |

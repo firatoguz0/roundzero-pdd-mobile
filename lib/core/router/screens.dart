@@ -99,6 +99,14 @@ const screens = <ScreenInfo>[
     roles: {_fighter},
   ),
   ScreenInfo('S22', 'Antrenman takvimi', '/training', '/training'),
+  // 'new', ':id' kalıbından önce gelmelidir.
+  ScreenInfo(
+    'S23',
+    'Yeni antrenman',
+    '/training/new',
+    '/training/new',
+    roles: {_head, _physio},
+  ),
   ScreenInfo('S23', 'Antrenman detayı', '/training/:id', '/training/ornek'),
   ScreenInfo(
     'S24',

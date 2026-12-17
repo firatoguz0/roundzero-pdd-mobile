@@ -19,8 +19,8 @@ Türler: `striking`, `wrestling`, `bjj`, `sparring`, `conditioning`, `strength`,
 ## 4. Ekranlar
 | Ekran | Davranış | Boş durum |
 |---|---|---|
-| S22 Takvim | Haftalık görünüm, tür ve durum ikonu | "Bu hafta antrenman yok" |
-| S23 Detay / form | Yetkili plan yapar; dövüşçü tamamlandı/kaçırıldı, RPE, not girer | – |
+| S22 Takvim | Haftalık görünüm, tür ve durum ikonu; haftanın uyumu ve yükü. `?fighter=` ile tek dövüşçü. Kamp detayının "Antrenman" sekmesinde de aynı görünüm (o dövüşçü) | "Bu hafta antrenman yok" |
+| S23 Detay / form | Yetkili plan yapar (`/training/new?fighter=`); dövüşçü tamamlandı/kaçırıldı, RPE, not girer | – |
 | S24 Sparring listesi | Partner araması, tarih ve yoğunluk filtresi, 20'şer yükleme | "Sparring kaydı yok" |
 | S25 Rauntlar | Raunt kartları, +/- sayaçlar; dövüşçüde salt okunur | "Raunt ekle" |
 
@@ -29,7 +29,11 @@ Tüm ekranlarda yükleniyor iskeleti ve hata + Tekrar dene.
 ## 5. Kullanıcı işlemleri ve iş kuralları
 - BR-06, 08, 10.
 - Fizyo yalnız kondisyon, kuvvet ve toparlanma planlar.
-- Dövüşçü yalnız `status`, `rpe`, `fighter_note` alanlarını değiştirir; iptal edemez.
+- Dövüşçü yalnız `status`, `rpe`, `fighter_note` alanlarını değiştirir; iptal edemez. RPE yalnız "tamamlandı"da girilir.
+- Antrenman silinmez, "iptal" edilir (planlayan rol). İptal edilen kayıt uygulamada salt okunurdur (dövüşçü için veritabanı da engeller: `guard_training_update`).
+- Plan eklenirken dövüşçünün aktif kampı varsa ve antrenman günü kamp tarihleri içindeyse `camp_id` o kamp olur (karar 17.12.2026).
+- Baş Antrenör takvime S15'teki "Antrenmanlar" düğmesinden veya kamp detayından girer (alt menüsünde Antrenman yok).
+- Branşa göre ayrım (vuruş/grappling antrenörü) şimdilik yok; ileride gerekirse üyeliğe branş bilgisi eklenir (karar 17.12.2026).
 - Sparring formunda aktif bayrak üstte gösterilir: "Sparring Yasak" kaydı engeller, "Hafif Temas" `light` önerir ve uyarır.
 - Uyum = tamamlanan / (tamamlanan + kaçırılan). Haftalık yük = Σ(RPE × süre). Sparring farkı = vurulan − yenilen.
 

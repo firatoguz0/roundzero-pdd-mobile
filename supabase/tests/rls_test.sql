@@ -365,6 +365,57 @@ insert into tap (line) select is_empty($q$delete from public.weight_logs where p
 select pg_temp.login('00000000-0000-4000-8000-000000000003');
 insert into tap (line) select is((select count(*) from weight_logs where period = 'weigh_in'), 0::bigint, 'SEC-26 branş antrenörü resmi tartıyı görmez');
 
+-- ── SEC-27 Antrenman (adım 8a) ─────────────────────────────────────────
+-- Buraya gelindiğinde 02 ve 04 silindi; A'da Baş Antrenör 01, fizyo 03,
+-- branş antrenörü 06 (SEC-20), dövüşçü 05.
+select pg_temp.login('00000000-0000-4000-8000-000000000001');
+insert into tap (line) select lives_ok($q$
+  insert into public.training_sessions (id, team_id, fighter_id, type, title, scheduled_at, duration_min)
+  values ('60000000-0000-4000-8000-000000000001', 'aaaaaaaa-0000-4000-8000-000000000001',
+          '00000000-0000-4000-8000-000000000005', 'wrestling', 'Güreş', now() + interval '1 day', 60)
+$q$, 'SEC-27 Baş Antrenör güreş antrenmanı planlar');
+insert into tap (line) select throws_ok($q$
+  insert into public.training_sessions (team_id, fighter_id, type, title, scheduled_at, duration_min)
+  values ('aaaaaaaa-0000-4000-8000-000000000001', '00000000-0000-4000-8000-000000000005', 'striking', 'X', now(), 5)
+$q$, '23514', null, 'SEC-27 süre 10–300 dışı reddedilir');
+select pg_temp.login('00000000-0000-4000-8000-000000000003');
+insert into tap (line) select throws_ok($q$
+  insert into public.training_sessions (team_id, fighter_id, type, title, scheduled_at, duration_min)
+  values ('aaaaaaaa-0000-4000-8000-000000000001', '00000000-0000-4000-8000-000000000005', 'wrestling', 'X', now(), 60)
+$q$, '42501', null, 'SEC-27 fizyo güreş antrenmanı oluşturamaz');
+insert into tap (line) select lives_ok($q$
+  insert into public.training_sessions (team_id, fighter_id, type, title, scheduled_at, duration_min)
+  values ('aaaaaaaa-0000-4000-8000-000000000001', '00000000-0000-4000-8000-000000000005', 'conditioning', 'Koşu', now(), 45)
+$q$, 'SEC-27 fizyo kondisyon antrenmanı planlar');
+insert into tap (line) select is_empty($q$
+  update public.training_sessions set title = 'x' where id = '60000000-0000-4000-8000-000000000001' returning 1
+$q$, 'SEC-27 fizyo güreş antrenmanını değiştiremez');
+select pg_temp.login('00000000-0000-4000-8000-000000000006');
+insert into tap (line) select is((select count(*) from training_sessions where team_id = 'aaaaaaaa-0000-4000-8000-000000000001'), 2::bigint, 'SEC-27 branş antrenörü antrenmanları okur');
+insert into tap (line) select throws_ok($q$
+  insert into public.training_sessions (team_id, fighter_id, type, title, scheduled_at, duration_min)
+  values ('aaaaaaaa-0000-4000-8000-000000000001', '00000000-0000-4000-8000-000000000005', 'striking', 'X', now(), 60)
+$q$, '42501', null, 'SEC-27 branş antrenörü antrenman ekleyemez');
+select pg_temp.login('00000000-0000-4000-8000-000000000005');
+insert into tap (line) select throws_ok($q$
+  insert into public.training_sessions (team_id, fighter_id, type, title, scheduled_at, duration_min)
+  values ('aaaaaaaa-0000-4000-8000-000000000001', '00000000-0000-4000-8000-000000000005', 'striking', 'X', now(), 60)
+$q$, '42501', null, 'SEC-27 dövüşçü antrenman ekleyemez');
+insert into tap (line) select throws_ok($q$
+  update public.training_sessions set scheduled_at = now() + interval '2 days' where id = '60000000-0000-4000-8000-000000000001'
+$q$, '42501', null, 'SEC-27 dövüşçü antrenman saatini değiştiremez');
+insert into tap (line) select throws_ok($q$
+  update public.training_sessions set status = 'cancelled' where id = '60000000-0000-4000-8000-000000000001'
+$q$, '42501', null, 'SEC-27 dövüşçü antrenmanı iptal edemez');
+insert into tap (line) select throws_ok($q$
+  update public.training_sessions set status = 'completed', rpe = 11 where id = '60000000-0000-4000-8000-000000000001'
+$q$, '23514', null, 'SEC-27 RPE 1–10 dışı reddedilir');
+insert into tap (line) select lives_ok($q$
+  update public.training_sessions set status = 'completed', rpe = 7, fighter_note = 'iyi' where id = '60000000-0000-4000-8000-000000000001'
+$q$, 'SEC-27 dövüşçü durum, RPE ve not girer');
+insert into tap (line) select is((select version from training_sessions where id = '60000000-0000-4000-8000-000000000001'), 2,
+  'SEC-27 güncelleme sürümü artırır');
+
 -- ── Rapor ──────────────────────────────────────────────────────────────
 reset role;
 do $$

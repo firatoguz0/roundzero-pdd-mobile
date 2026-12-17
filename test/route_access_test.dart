@@ -17,6 +17,7 @@ const _forbidden = <TeamRole, Set<String>>{
     '/pain/new',
     '/health',
     '/health/injuries/ornek',
+    '/training/new',
   },
   TeamRole.physio: {
     '/team/members/ornek',
@@ -39,6 +40,7 @@ const _forbidden = <TeamRole, Set<String>>{
     '/camps/edit',
     '/opponents',
     '/opponents/new',
+    '/training/new',
   },
 };
 

@@ -27,6 +27,8 @@ import 'package:roundzero/repositories/invite_repository.dart';
 import 'package:roundzero/repositories/opponent_repository.dart';
 import 'package:roundzero/repositories/profile_repository.dart';
 import 'package:roundzero/repositories/team_repository.dart';
+import 'package:roundzero/models/training_session.dart';
+import 'package:roundzero/repositories/training_repository.dart';
 import 'package:roundzero/services/active_team_store.dart';
 import 'package:roundzero/services/theme_store.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -493,6 +495,58 @@ class FakeCheckinRepository implements CheckinRepository {
   }) async => saved.add(checkin);
 }
 
+class FakeTrainingRepository implements TrainingRepository {
+  List<TrainingSession> sessions = [];
+  AppFailure? actionFailure;
+  final created = <({TrainingPlan plan, String? campId})>[];
+  final planUpdates = <({String id, TrainingPlan plan})>[];
+  final reports = <({String id, String status, int? rpe, String? note})>[];
+  final cancelled = <String>[];
+
+  /// Haftaya bakılmaz; testler yalnız bu haftanın kayıtlarını verir.
+  @override
+  Future<List<TrainingSession>> fetchWeek(
+    String teamId,
+    DateTime start, {
+    String? fighterId,
+  }) async => sessions
+      .where((s) => fighterId == null || s.fighterId == fighterId)
+      .toList();
+
+  @override
+  Future<TrainingSession?> fetchById(String teamId, String id) async =>
+      sessions.where((s) => s.id == id).firstOrNull;
+
+  @override
+  Future<void> create(TrainingPlan plan, {String? campId}) async {
+    if (actionFailure != null) throw actionFailure!;
+    created.add((plan: plan, campId: campId));
+  }
+
+  @override
+  Future<void> updatePlan(TrainingSession session, TrainingPlan plan) async {
+    if (actionFailure != null) throw actionFailure!;
+    planUpdates.add((id: session.id, plan: plan));
+  }
+
+  @override
+  Future<void> report(
+    TrainingSession session, {
+    required String status,
+    int? rpe,
+    String? note,
+  }) async {
+    if (actionFailure != null) throw actionFailure!;
+    reports.add((id: session.id, status: status, rpe: rpe, note: note));
+  }
+
+  @override
+  Future<void> cancel(TrainingSession session) async {
+    if (actionFailure != null) throw actionFailure!;
+    cancelled.add(session.id);
+  }
+}
+
 class FakeActiveTeamStore implements ActiveTeamStore {
   final saved = <String, String>{};
 
@@ -522,7 +576,8 @@ class TestApp {
        fighters = FakeFighterRepository(),
        camps = FakeCampRepository(),
        weights = FakeWeightRepository(),
-       checkins = FakeCheckinRepository();
+       checkins = FakeCheckinRepository(),
+       trainings = FakeTrainingRepository();
 
   final FakeAuthRepository auth;
   final FakeProfileRepository profiles;
@@ -535,6 +590,7 @@ class TestApp {
   final FakeCampRepository camps;
   final FakeWeightRepository weights;
   final FakeCheckinRepository checkins;
+  final FakeTrainingRepository trainings;
   final shared = <String>[];
 
   late final ProviderContainer container = ProviderContainer(
@@ -551,6 +607,7 @@ class TestApp {
       campRepositoryProvider.overrideWithValue(camps),
       weightRepositoryProvider.overrideWithValue(weights),
       checkinRepositoryProvider.overrideWithValue(checkins),
+      trainingRepositoryProvider.overrideWithValue(trainings),
       shareTextProvider.overrideWithValue((text) async => shared.add(text)),
     ],
   );

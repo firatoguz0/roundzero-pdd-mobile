@@ -73,6 +73,11 @@ class FighterDetailScreen extends ConsumerWidget {
       children: [
         Text(fighter.fullName, style: Theme.of(context).textTheme.titleLarge),
         camp,
+        OutlinedButton.icon(
+          onPressed: () => context.go('/training?fighter=${fighter.userId}'),
+          icon: const Icon(Icons.fitness_center),
+          label: const Text('Antrenmanlar'),
+        ),
         for (final row in rows.entries)
           ListTile(
             contentPadding: EdgeInsets.zero,

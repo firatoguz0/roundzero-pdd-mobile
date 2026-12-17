@@ -15,6 +15,7 @@ import '../../widgets/auth_form_scaffold.dart';
 import '../../widgets/confirm_dialog.dart';
 import '../../widgets/empty_state.dart';
 import '../../widgets/kg_dialog.dart';
+import '../training/training_week_view.dart';
 import '../weight/weight_view.dart';
 
 /// S17 — Kamp detayı: maç bilgisi, gün sayacı ve role göre sekmeler.
@@ -72,6 +73,12 @@ class CampDetailScreen extends ConsumerWidget {
                           ),
                           role: team.role,
                           camp: camp,
+                        )
+                      else if (s == 'Antrenman')
+                        TrainingWeekView(
+                          teamId: team.teamId,
+                          role: team.role,
+                          fighterId: camp.fighterId,
                         )
                       else
                         Center(child: Text('$s · Yapım aşamasında')),
