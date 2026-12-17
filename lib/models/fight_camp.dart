@@ -31,6 +31,7 @@ double? parseKg(String? text) =>
     double.tryParse((text ?? '').trim().replaceAll(',', '.'));
 
 String? validateKg(String? value) {
+  if ((value ?? '').trim().isEmpty) return 'Kilo girmelisin.';
   final kg = parseKg(value);
   return kg == null || kg < 30 || kg > 200
       ? 'Kilo 30–200 arasında olmalı.'

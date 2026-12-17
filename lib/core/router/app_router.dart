@@ -23,6 +23,7 @@ import '../../screens/team/invites_screen.dart';
 import '../../screens/team/member_detail_screen.dart';
 import '../../screens/team/onboarding_screen.dart';
 import '../../screens/team/team_members_screen.dart';
+import '../../screens/weight/daily_entry_screen.dart';
 import '../constants/team_role.dart';
 import 'app_shell.dart';
 import 'redirect.dart';
@@ -157,7 +158,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: '/onboarding', builder: (_, _) => const OnboardingScreen()),
       GoRoute(path: '/settings', builder: (_, _) => const SettingsScreen()),
       _page('/notifications', 'S09', 'Bildirimler'),
-      _page('/daily', 'S20', 'Günlük giriş'),
+      GoRoute(path: '/daily', builder: (_, _) => const DailyEntryScreen()),
       _page('/pain/new', 'S21', 'Ağrı bildirimi'),
       _page('/fights/:id/analysis', 'S31', 'Raunt analizi'),
       _page('/reports', 'S32', 'Raporlar'),

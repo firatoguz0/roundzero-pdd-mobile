@@ -3,11 +3,13 @@ import 'package:share_plus/share_plus.dart';
 
 import '../repositories/auth_repository.dart';
 import '../repositories/camp_repository.dart';
+import '../repositories/checkin_repository.dart';
 import '../repositories/fighter_repository.dart';
 import '../repositories/invite_repository.dart';
 import '../repositories/opponent_repository.dart';
 import '../repositories/profile_repository.dart';
 import '../repositories/team_repository.dart';
+import '../repositories/weight_repository.dart';
 import '../services/active_team_store.dart';
 import '../services/supabase_service.dart';
 import '../services/theme_store.dart';
@@ -40,6 +42,14 @@ final fighterRepositoryProvider = Provider<FighterRepository>(
 
 final campRepositoryProvider = Provider<CampRepository>(
   (ref) => CampRepository(ref.watch(supabaseServiceProvider)),
+);
+
+final weightRepositoryProvider = Provider<WeightRepository>(
+  (ref) => WeightRepository(ref.watch(supabaseServiceProvider)),
+);
+
+final checkinRepositoryProvider = Provider<CheckinRepository>(
+  (ref) => CheckinRepository(ref.watch(supabaseServiceProvider)),
 );
 
 final activeTeamStoreProvider = Provider<ActiveTeamStore>(

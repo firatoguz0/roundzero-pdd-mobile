@@ -3,6 +3,9 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:roundzero/models/daily_entry.dart';
+import 'package:roundzero/repositories/checkin_repository.dart';
+import 'package:roundzero/repositories/weight_repository.dart';
 import 'package:roundzero/core/constants/team_role.dart';
 import 'package:roundzero/core/errors/app_failure.dart';
 import 'package:roundzero/main.dart';
@@ -431,6 +434,52 @@ class FakeCampRepository implements CampRepository {
   }
 }
 
+class FakeWeightRepository implements WeightRepository {
+  Map<String, double> today = {};
+  AppFailure? actionFailure;
+  final saved = <({String? campId, String period, double kg})>[];
+
+  @override
+  Future<Map<String, double>> fetchDay(
+    String teamId,
+    String fighterId,
+    DateTime date,
+  ) async => today;
+
+  @override
+  Future<void> save({
+    required String teamId,
+    required String fighterId,
+    required String? campId,
+    required DateTime date,
+    required String period,
+    required double kg,
+  }) async {
+    if (actionFailure != null) throw actionFailure!;
+    saved.add((campId: campId, period: period, kg: kg));
+  }
+}
+
+class FakeCheckinRepository implements CheckinRepository {
+  DailyCheckin? today;
+  final saved = <DailyCheckin>[];
+
+  @override
+  Future<DailyCheckin?> fetchDay(
+    String teamId,
+    String fighterId,
+    DateTime date,
+  ) async => today;
+
+  @override
+  Future<void> save({
+    required String teamId,
+    required String fighterId,
+    required DateTime date,
+    required DailyCheckin checkin,
+  }) async => saved.add(checkin);
+}
+
 class FakeActiveTeamStore implements ActiveTeamStore {
   final saved = <String, String>{};
 
@@ -458,7 +507,9 @@ class TestApp {
        theme = FakeThemeStore(),
        opponents = FakeOpponentRepository(),
        fighters = FakeFighterRepository(),
-       camps = FakeCampRepository();
+       camps = FakeCampRepository(),
+       weights = FakeWeightRepository(),
+       checkins = FakeCheckinRepository();
 
   final FakeAuthRepository auth;
   final FakeProfileRepository profiles;
@@ -469,6 +520,8 @@ class TestApp {
   final FakeOpponentRepository opponents;
   final FakeFighterRepository fighters;
   final FakeCampRepository camps;
+  final FakeWeightRepository weights;
+  final FakeCheckinRepository checkins;
   final shared = <String>[];
 
   late final ProviderContainer container = ProviderContainer(
@@ -483,6 +536,8 @@ class TestApp {
       opponentRepositoryProvider.overrideWithValue(opponents),
       fighterRepositoryProvider.overrideWithValue(fighters),
       campRepositoryProvider.overrideWithValue(camps),
+      weightRepositoryProvider.overrideWithValue(weights),
+      checkinRepositoryProvider.overrideWithValue(checkins),
       shareTextProvider.overrideWithValue((text) async => shared.add(text)),
     ],
   );

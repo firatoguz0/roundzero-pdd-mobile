@@ -7,8 +7,8 @@ import '../core/router/route_access.dart';
 import '../providers/active_role_provider.dart';
 import '../widgets/team_switcher.dart';
 
-/// S06 — Ana sayfa. Şimdilik takım seçici ve Baş Antrenörün "Rakipler"
-/// düğmesi var; rol ana sayfaları (dashboard-reporting adımı) sonra eklenecek.
+/// S06 — Ana sayfa. Şimdilik takım seçici, Baş Antrenörün "Rakipler" ve
+/// dövüşçünün "Günlük giriş" düğmesi var; rol ana sayfaları (dashboard-reporting adımı) sonra eklenecek.
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
 
@@ -32,6 +32,12 @@ class HomeScreen extends ConsumerWidget {
               const Expanded(
                 child: Center(child: Text('S06 · Yapım aşamasında')),
               ),
+              if (role == TeamRole.fighter)
+                FilledButton.icon(
+                  onPressed: () => context.push('/daily'),
+                  icon: const Icon(Icons.edit_calendar_outlined),
+                  label: const Text('Günlük giriş'),
+                ),
               if (showOpponents)
                 OutlinedButton.icon(
                   onPressed: () => context.go(AppTab.opponents.path),
