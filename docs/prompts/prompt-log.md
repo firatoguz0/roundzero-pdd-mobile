@@ -78,7 +78,7 @@ Sonuç: `flutter analyze` temiz, 107 test, `rls_test.sql` 64/64. `delete-account
 
 Parçalar: (7-0) son kesme ve resmi tartı, (a) S20 günlük giriş, (b) S19 grafik ve uyarı.
 
-- (7-0) Kullanıcı isteğiyle eklenen kapsam: isteğe bağlı son kesme (bitişten 3 gün önce, kesme kilosunu antrenör girer), kesmede uyarı yok, resmi tartı ve "kilo kaçırıldı". Üretilen: `0012_cut_and_weigh_in.sql`, `cut_fields.dart`, S18/düzenleme/S17 değişiklikleri, SEC-25, SEC-26. Planlamada bulunan hata düzeltildi: hedefin altındaki (ağır sıklet) dövüşçüde hedef önerisi yukarı gidiyordu. Prompttan sapma: resmi tartı "Sonuç gir" penceresine değil ayrı düğmeye kondu. analyze temiz, 157 test; yerel PostgreSQL'de (Supabase ve pgTAP taklidiyle) RLS 99/99. `0012` Supabase'e yüklendi, `rls_test.sql` başarılı; emülatörde denendi.
+- (7-0) Kullanıcı isteğiyle eklenen kapsam: isteğe bağlı son kesme (bitişten 3 gün önce, kesme kilosunu antrenör girer), kesmede uyarı yok, resmi tartı ve "kilo kaçırıldı". Üretilen: `0012_cut_and_weigh_in.sql`, `cut_fields.dart`, S18/düzenleme/S17 değişiklikleri, SEC-25, SEC-26. Planlamada bulunan hata düzeltildi: hedefin altındaki (ağır sıklet) dövüşçüde hedef önerisi yukarı gidiyordu. Prompttan sapma: resmi tartı "Sonuç gir" penceresine değil ayrı düğmeye kondu. analyze temiz, 157 test; yerel PostgreSQL'de (Supabase ve pgTAP taklidiyle) RLS 99/99. `0012` Supabase'e yüklendi, `rls_test.sql` başarılı; emülatörde denendi. Commit `e6c8069`.
 
 ## Doküman değişiklikleri
 | Tarih | Değişiklik |
