@@ -24,11 +24,11 @@ class TrainingFormScreen extends ConsumerWidget {
     final team = ref.watch(activeTeamProvider).value;
     final appBar = AppBar(title: const Text('Yeni antrenman'));
     if (team == null) return Scaffold(appBar: appBar);
-    if (plannableTypes(team.role).isEmpty) {
+    if (plannableTypes(team.role, team.discipline).isEmpty) {
       return Scaffold(
         appBar: appBar,
         body: const EmptyState(
-          message: 'Antrenmanı Baş Antrenör veya Fizyo/Kondisyoner planlar.',
+          message: 'Antrenmanı antrenörler planlar.',
         ),
       );
     }
@@ -39,6 +39,7 @@ class TrainingFormScreen extends ConsumerWidget {
         child: TrainingPlanForm(
           teamId: team.teamId,
           role: team.role,
+          discipline: team.discipline,
           fighterId: fighterId,
         ),
       ),
@@ -52,12 +53,14 @@ class TrainingPlanForm extends ConsumerStatefulWidget {
     super.key,
     required this.teamId,
     required this.role,
+    this.discipline,
     this.fighterId,
     this.session,
   });
 
   final String teamId;
   final TeamRole role;
+  final String? discipline;
   final String? fighterId;
   final TrainingSession? session;
 
@@ -70,7 +73,8 @@ class _TrainingPlanFormState extends ConsumerState<TrainingPlanForm> {
   late final _session = widget.session;
   late final _allowed = [
     for (final type in trainingTypeLabels.keys)
-      if (plannableTypes(widget.role).contains(type)) type,
+      if (plannableTypes(widget.role, widget.discipline).contains(type))
+        type,
   ];
   late final _title = TextEditingController(text: _session?.title ?? '');
   late final _duration = TextEditingController(

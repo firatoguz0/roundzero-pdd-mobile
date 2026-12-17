@@ -392,10 +392,33 @@ insert into tap (line) select is_empty($q$
 $q$, 'SEC-27 fizyo güreş antrenmanını değiştiremez');
 select pg_temp.login('00000000-0000-4000-8000-000000000006');
 insert into tap (line) select is((select count(*) from training_sessions where team_id = 'aaaaaaaa-0000-4000-8000-000000000001'), 2::bigint, 'SEC-27 branş antrenörü antrenmanları okur');
+-- ── SEC-29 Branş antrenörü yalnız kendi branşını planlar (0013) ────────
+reset role;
+update public.team_members set discipline = 'wrestling'
+where user_id = '00000000-0000-4000-8000-000000000006' and team_id = 'aaaaaaaa-0000-4000-8000-000000000001';
+select pg_temp.login('00000000-0000-4000-8000-000000000006');
 insert into tap (line) select throws_ok($q$
   insert into public.training_sessions (team_id, fighter_id, type, title, scheduled_at, duration_min)
   values ('aaaaaaaa-0000-4000-8000-000000000001', '00000000-0000-4000-8000-000000000005', 'striking', 'X', now(), 60)
-$q$, '42501', null, 'SEC-27 branş antrenörü antrenman ekleyemez');
+$q$, '42501', null, 'SEC-29 güreş antrenörü vuruş antrenmanı ekleyemez');
+insert into tap (line) select lives_ok($q$
+  insert into public.training_sessions (team_id, fighter_id, type, title, scheduled_at, duration_min)
+  values ('aaaaaaaa-0000-4000-8000-000000000001', '00000000-0000-4000-8000-000000000005', 'bjj', 'Yer', now(), 60)
+$q$, 'SEC-29 güreş antrenörü BJJ antrenmanı ekler');
+insert into tap (line) select is_empty($q$
+  update public.training_sessions set title = 'x' where type = 'conditioning' returning 1
+$q$, 'SEC-29 güreş antrenörü kondisyon antrenmanını değiştiremez');
+reset role;
+update public.team_members set discipline = 'striking'
+where user_id = '00000000-0000-4000-8000-000000000006' and team_id = 'aaaaaaaa-0000-4000-8000-000000000001';
+select pg_temp.login('00000000-0000-4000-8000-000000000006');
+insert into tap (line) select is_empty($q$
+  update public.training_sessions set title = 'x' where id = '60000000-0000-4000-8000-000000000001' returning 1
+$q$, 'SEC-29 striking antrenörü güreş antrenmanını değiştiremez');
+insert into tap (line) select lives_ok($q$
+  insert into public.training_sessions (team_id, fighter_id, type, title, scheduled_at, duration_min)
+  values ('aaaaaaaa-0000-4000-8000-000000000001', '00000000-0000-4000-8000-000000000005', 'striking', 'Pad', now(), 60)
+$q$, 'SEC-29 striking antrenörü vuruş antrenmanı ekler');
 select pg_temp.login('00000000-0000-4000-8000-000000000005');
 insert into tap (line) select throws_ok($q$
   insert into public.training_sessions (team_id, fighter_id, type, title, scheduled_at, duration_min)

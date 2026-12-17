@@ -99,8 +99,17 @@ void main() {
         'recovery',
       });
       expect(plannableTypes(TeamRole.headCoach), hasLength(7));
-      expect(plannableTypes(TeamRole.assistantCoach), isEmpty);
       expect(plannableTypes(TeamRole.fighter), isEmpty);
+    });
+
+    test('branş antrenörü kendi türlerini planlar', () {
+      const coach = TeamRole.assistantCoach;
+      expect(plannableTypes(coach, 'striking'), {'striking', 'sparring'});
+      expect(plannableTypes(coach, 'bjj'), {'wrestling', 'bjj', 'sparring'});
+      expect(plannableTypes(coach, 'wrestling'), plannableTypes(coach, 'bjj'));
+      // Branş seçilmemişse dört teknik tür.
+      expect(plannableTypes(coach), hasLength(4));
+      expect(plannableTypes(coach), isNot(contains('conditioning')));
     });
 
     test('süre 10–300 dakika', () {
@@ -244,12 +253,12 @@ void main() {
       expect(app.trainings.reports.single.rpe, isNull);
     });
 
-    testWidgets('Branş Antrenörü yalnız okur', (tester) async {
+    testWidgets('Branş Antrenörü kondisyonu yalnız okur', (tester) async {
       await _open(
         tester,
         role: TeamRole.assistantCoach,
         path: '/training/s1',
-        sessions: [_session()],
+        sessions: [_session(type: 'conditioning')],
       );
       expect(find.text('Pad çalışması'), findsOneWidget);
       expect(find.text('Planı değiştir'), findsNothing);
@@ -279,6 +288,26 @@ void main() {
       await tester.tap(find.text('Değişiklikleri kaydet'));
       await tester.pumpAndSettle();
       expect(app.trainings.planUpdates.single.plan.type, 'conditioning');
+    });
+
+    testWidgets('Branş Antrenörü kendi türünü değiştirir, formda yalnız '
+        'teknik türler var', (tester) async {
+      await _open(
+        tester,
+        role: TeamRole.assistantCoach,
+        path: '/training/s1',
+        sessions: [_session()],
+      );
+      expect(find.text('Planı değiştir'), findsOneWidget);
+
+      await tester.pumpWidget(const SizedBox());
+      await _open(tester, role: TeamRole.assistantCoach, path: '/training/new');
+      await tester.tap(
+        find.widgetWithText(DropdownButtonFormField<String>, 'Tür'),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Güreş'), findsWidgets);
+      expect(find.text('Kondisyon'), findsNothing);
     });
 
     testWidgets('fizyonun formunda yalnız kendi türleri var', (tester) async {

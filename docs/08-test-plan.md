@@ -57,6 +57,9 @@ Takım A: baş, branş, fizyo, dövüşçü1, dövüşçü2. Takım B: baş, dö
 | SEC-18 | Sağlık verisi rızası olmadan (veya `false` ile) doğrudan hesap oluşturma | Ret (`23514`) |
 | SEC-25 | Kesme kilosu başlangıçtan büyük, kesme tarihi kamp dışında veya yalnız biri dolu; kesme döneminde hedef üstü sabah tartısı | Ret (`23514`); bildirim yok (kesmeden önce var) |
 | SEC-26 | Dövüşçü resmi tartı ekler/değiştirir/siler; branş antrenörü resmi tartıyı okur | Ret / 0 satır / 0 satır / 0 satır; Baş Antrenör ekler |
+| SEC-27 | Fizyo güreş antrenmanı yazar; dövüşçü antrenmanın saatini değiştirir veya iptal eder | Ret / 0 satır |
+| SEC-28 | Dövüşçü raunt değiştirir ya da sparring siler; fizyo sparring okur; yinelenen raunt no | 0 satır; ret |
+| SEC-29 | Güreş antrenörü vuruş, striking antrenörü güreş antrenmanı yazar | Ret; kendi türünde kayıt açılır |
 
 Örnek (SQL Editor):
 ```sql

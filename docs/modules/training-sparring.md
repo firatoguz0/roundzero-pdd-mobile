@@ -33,7 +33,7 @@ Tüm ekranlarda yükleniyor iskeleti ve hata + Tekrar dene.
 - Antrenman silinmez, "iptal" edilir (planlayan rol). İptal edilen kayıt uygulamada salt okunurdur (dövüşçü için veritabanı da engeller: `guard_training_update`).
 - Plan eklenirken dövüşçünün aktif kampı varsa ve antrenman günü kamp tarihleri içindeyse `camp_id` o kamp olur (karar 17.12.2026).
 - Baş Antrenör takvime S15'teki "Antrenmanlar" düğmesinden veya kamp detayından girer (alt menüsünde Antrenman yok).
-- Branşa göre ayrım (vuruş/grappling antrenörü) şimdilik yok; ileride gerekirse üyeliğe branş bilgisi eklenir (karar 17.12.2026).
+- Branş Antrenörü kendi branşının antrenmanını planlar, düzenler, iptal eder (karar 17.12.2026): Striking → Vuruş, Sparring; Güreş veya BJJ → Güreş, BJJ, Sparring; branş seçilmemişse dördü de. Diğer türleri yalnız okur. Branş, S11'de Baş Antrenör tarafından seçilir (`team_members.discipline`).
 - Sparring formunda aktif bayrak üstte gösterilir: "Sparring Yasak" kaydı engeller, "Hafif Temas" `light` önerir ve uyarır.
 - Sparring eklenirken dövüşçünün aktif kampı varsa ve gün kamp tarihleri içindeyse `camp_id` o kamp olur.
 - Antrenörler S15'teki "Sparring" düğmesinden veya kamp detayından girer (Baş Antrenörün alt menüsünde Sparring yok).
@@ -50,10 +50,10 @@ Tüm ekranlarda yükleniyor iskeleti ve hata + Tekrar dene.
 ## 7. Kimlik ve yetki
 | Kayıt | B | A | F | D |
 |---|---|---|---|---|
-| Antrenman | CRUD | okur | yalnız kendi alanı | durum, RPE, not |
+| Antrenman | CRUD | okur; kendi branşında ekler ve değiştirir | yalnız kendi alanı | durum, RPE, not |
 | Sparring | CRUD | CRUD | – | okur |
 
-Veritabanı: `ts_physio_*` politikaları, `guard_training_update`, `guard_sparring` tetikleyicileri.
+Veritabanı: `ts_physio_*` ve `ts_coach_*` politikaları, `guard_training_update`, `guard_sparring` tetikleyicileri.
 
 ## 8. Validasyon ve hata yönetimi
 | Kural | Kod | Mesaj |
@@ -71,6 +71,7 @@ Veritabanı: `ts_physio_*` politikaları, `guard_training_update`, `guard_sparri
 - Dövüşçü sparring ekleyemez.
 - Dövüşçü antrenman saatini değiştiremez (`42501`).
 - Fizyo güreş antrenmanı oluşturamaz.
+- Güreş antrenörü vuruş antrenmanı oluşturamaz.
 - Yasaklı dövüşçüye sparring kaydı reddedilir.
 - Haftalık yük elle hesapla aynı çıkar.
 

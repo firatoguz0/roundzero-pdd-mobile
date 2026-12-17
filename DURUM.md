@@ -29,10 +29,10 @@ S29, S30 ve Baş Antrenör için ana sayfada "Rakipler" düğmesi: kod yazıldı
 ## Adım 8 — antrenman ve sparring (`docs/prompts/training-sparring.md`; her parça denendikten sonra commit)
 - (a) S22 antrenman takvimi, S23 detay/plan/değerlendirme, S17 "Antrenman" sekmesi, S15 "Antrenmanlar" düğmesi: **kod yazıldı, 191 test geçti, analyze temiz; emülatörde denendi, çalışıyor (17.12.2026). Yeni migration yok; `rls_test.sql`'e SEC-27 eklendi**
 - (b) S24 sparring listesi, S25 rauntlar, sparring yasağı: **kod yazıldı, 204 test geçti, analyze temiz (17.12.2026). Yeni migration yok; `rls_test.sql`'e SEC-28 eklendi. emülatörde denendi, çalışıyor**
-- (c) Branş Antrenörü kendi branşının antrenmanını planlar (`team_members.discipline` zaten var; `0013` yetki + kısıtlayıcı politika; Striking → Vuruş, Sparring; Güreş/BJJ → Güreş, BJJ, Sparring; branşsız → yalnız okur): bekliyor, başlamadan onay alınacak
+- (c) Branş Antrenörü kendi branşının antrenmanını planlar (Striking → Vuruş, Sparring; Güreş/BJJ → Güreş, BJJ, Sparring; branşsız → dördü): **kod yazıldı, 206 test geçti, analyze temiz (17.12.2026). `0013` Supabase'e yüklendi, `rls_test.sql` 124/124**
 
 ## Sıradaki adım
-Adım 8c, sonra adım 9 (sakatlık). Her parçaya başlamadan kullanıcı onayı alınır.
+Adım 9 (sakatlık, `docs/prompts/injury.md`). Adım 8 tamamlandı. Her parçaya başlamadan kullanıcı onayı alınır.
 
 ## Adım 4 parçaları
 `docs/prompts/user-management.md` — takım, davet, profil (S05, S07, S08, S10–S12). **Parçalara bölündü** (karar 15.12.2026). Her parça (a, b, c, d) bitince commit + push (karar 16.12.2026):

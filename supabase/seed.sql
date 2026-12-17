@@ -29,7 +29,7 @@ with matrix(role_code, module, actions) as (values
   ('head_coach','reports','R'),
   ('assistant_coach','team','R'), ('assistant_coach','members','R'), ('assistant_coach','fighters','R'),
   ('assistant_coach','opponents','CRU'), ('assistant_coach','fights','R'), ('assistant_coach','camps','R'),
-  ('assistant_coach','restrictions','R'), ('assistant_coach','training','R'),
+  ('assistant_coach','restrictions','R'), ('assistant_coach','training','CRU'),
   ('assistant_coach','sparring','CRUD'), ('assistant_coach','analyses','CRU'), ('assistant_coach','reports','R'),
   ('physio_sc','team','R'), ('physio_sc','members','R'), ('physio_sc','fighters','R'),
   ('physio_sc','fights','R'), ('physio_sc','camps','R'), ('physio_sc','weight','R'),

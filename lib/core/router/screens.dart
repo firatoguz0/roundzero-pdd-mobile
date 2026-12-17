@@ -105,7 +105,7 @@ const screens = <ScreenInfo>[
     'Yeni antrenman',
     '/training/new',
     '/training/new',
-    roles: {_head, _physio},
+    roles: {_head, _assistant, _physio},
   ),
   ScreenInfo('S23', 'Antrenman detayı', '/training/:id', '/training/ornek'),
   ScreenInfo(

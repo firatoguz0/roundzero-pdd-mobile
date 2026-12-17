@@ -23,15 +23,22 @@ const trainingStatusLabels = {
 /// Fizyo/Kondisyonerin planlayabildiği türler (veritabanında `ts_physio_*`).
 const physioTypes = {'conditioning', 'strength', 'recovery'};
 
-/// Rolün planlayabildiği türler. Boşsa rol plan yapamaz.
+/// Rolün planlayabildiği türler. Boşsa rol plan yapamaz. [discipline] yalnız
+/// Branş Antrenörü içindir (veritabanında `coach_can_plan`).
 ///
-/// Branş Antrenörüne branş bilgisi eklenirse kural buraya yazılır
-/// (DURUM.md, bekleyen işler). Yalnız arayüz içindir; asıl kontrol RLS'tedir.
-Set<String> plannableTypes(TeamRole role) => switch (role) {
-  TeamRole.headCoach => trainingTypeLabels.keys.toSet(),
-  TeamRole.physio => physioTypes,
-  _ => const {},
-};
+/// Yalnız arayüz içindir; asıl kontrol RLS'tedir.
+Set<String> plannableTypes(TeamRole role, [String? discipline]) =>
+    switch (role) {
+      TeamRole.headCoach => trainingTypeLabels.keys.toSet(),
+      TeamRole.physio => physioTypes,
+      TeamRole.assistantCoach => switch (discipline) {
+        'striking' => const {'striking', 'sparring'},
+        'wrestling' || 'bjj' => const {'wrestling', 'bjj', 'sparring'},
+        // Branş seçilmemiş: ayar beklemeden hepsini planlayabilir.
+        _ => const {'striking', 'wrestling', 'bjj', 'sparring'},
+      },
+      TeamRole.fighter => const {},
+    };
 
 /// Süre 10–300 dakika (veritabanı kuralı).
 String? validateDuration(String? value) {

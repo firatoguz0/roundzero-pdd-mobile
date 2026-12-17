@@ -54,8 +54,8 @@ B = Baş Antrenör, A = Branş Antrenörü, F = Fizyo/Kondisyoner, D = Dövüş�
 | S19 | Kilo grafiği | ✎ | – | 👁 | ✎ | P1 |
 | S20 | Günlük giriş (tartı, uyku, yorgunluk) | ✎ | – | – | ✎ | P1 |
 | S21 | Ağrı bildirimi | – | – | – | ✎ | P1 |
-| S22 | Antrenman takvimi | ✎ | 👁 | ✎ | 👁 | P1 |
-| S23 | Antrenman detayı / formu | ✎ | 👁 | ✎ | ✎ | P1 |
+| S22 | Antrenman takvimi | ✎ | ✎ | ✎ | 👁 | P1 |
+| S23 | Antrenman detayı / formu | ✎ | ✎ | ✎ | ✎ | P1 |
 | S24 | Sparring listesi | ✎ | ✎ | – | 👁 | P1 |
 | S25 | Sparring detayı ve rauntlar | ✎ | ✎ | – | 👁 | P1 |
 | S26 | Sakatlık listesi + gelen ağrı bildirimleri | ✎ | – | ✎ | 👁 | P1 |
@@ -74,7 +74,7 @@ B = Baş Antrenör, A = Branş Antrenörü, F = Fizyo/Kondisyoner, D = Dövüş�
 | S03 | `/register` | S20 | `/daily` |
 | S04 | `/forgot` | S21 | `/pain/new` |
 | S05 | `/onboarding` | S22 | `/training` |
-| S06 | `/home` | S23 | `/training/:id`; yeni plan `/training/new` (yalnız B, F) |
+| S06 | `/home` | S23 | `/training/:id`; yeni plan `/training/new` (yalnız B, A, F) |
 | S07 | `/profile` | S24 | `/sparring` |
 | S08 | `/settings` | S25 | `/sparring/:id`; yeni kayıt `/sparring/new` (yalnız B, A) |
 | S09 | `/notifications` | S26 | `/health` |

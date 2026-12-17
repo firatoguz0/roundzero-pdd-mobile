@@ -41,7 +41,10 @@ class TrainingDetailScreen extends ConsumerWidget {
           }
           final canPlan =
               !session.isCancelled &&
-              plannableTypes(team.role).contains(session.type);
+              plannableTypes(
+                team.role,
+                team.discipline,
+              ).contains(session.type);
           final canReport =
               !session.isCancelled && team.role == TeamRole.fighter;
           return ListView(
@@ -67,6 +70,7 @@ class TrainingDetailScreen extends ConsumerWidget {
                   key: ValueKey('${session.id}-${session.version}'),
                   teamId: team.teamId,
                   role: team.role,
+                  discipline: team.discipline,
                   session: session,
                 ),
                 const SizedBox(height: 8),

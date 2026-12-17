@@ -37,7 +37,7 @@ Uygulamadaki takım seçici yalnız görünümdür; veritabanı her satırda üy
 | pain | RU | – | RU | CR |
 | injuries | CRU | – | CRU | R |
 | restrictions (bayrak) | CRU | R | CRU | R |
-| training | CRUD | R | CRU (yalnız kondisyon, kuvvet, toparlanma) | RU (durum, RPE, not) |
+| training | CRUD | CRU (yalnız kendi branşı) | CRU (yalnız kondisyon, kuvvet, toparlanma) | RU (durum, RPE, not) |
 | sparring | CRUD | CRUD | – | R |
 | analyses | CRUD | CRU | – | R (yayınlanmış) |
 | reports | R | R | R | R |
@@ -61,7 +61,7 @@ with matrix(role_code, module, actions) as (values
   ('head_coach','reports','R'),
   ('assistant_coach','team','R'), ('assistant_coach','members','R'), ('assistant_coach','fighters','R'),
   ('assistant_coach','opponents','CRU'), ('assistant_coach','fights','R'), ('assistant_coach','camps','R'),
-  ('assistant_coach','restrictions','R'), ('assistant_coach','training','R'),
+  ('assistant_coach','restrictions','R'), ('assistant_coach','training','CRU'),
   ('assistant_coach','sparring','CRUD'), ('assistant_coach','analyses','CRU'), ('assistant_coach','reports','R'),
   ('physio_sc','team','R'), ('physio_sc','members','R'), ('physio_sc','fighters','R'),
   ('physio_sc','fights','R'), ('physio_sc','camps','R'), ('physio_sc','weight','R'),
@@ -213,6 +213,14 @@ create policy ts_physio_ins on public.training_sessions as restrictive for inser
 create policy ts_physio_upd on public.training_sessions as restrictive for update to authenticated
   using (public.my_role(team_id) <> 'physio_sc' or type in ('conditioning','strength','recovery'))
   with check (public.my_role(team_id) <> 'physio_sc' or type in ('conditioning','strength','recovery'));
+
+-- Branş antrenörü yalnız kendi branşının antrenmanını yazar (0013).
+-- coach_can_plan: supabase/migrations/0013_coach_training.sql
+create policy ts_coach_ins on public.training_sessions as restrictive for insert to authenticated
+  with check (public.my_role(team_id) <> 'assistant_coach' or public.coach_can_plan(team_id, type));
+create policy ts_coach_upd on public.training_sessions as restrictive for update to authenticated
+  using (public.my_role(team_id) <> 'assistant_coach' or public.coach_can_plan(team_id, type))
+  with check (public.my_role(team_id) <> 'assistant_coach' or public.coach_can_plan(team_id, type));
 
 -- Resmi tartıyı yalnız Baş Antrenör yazar, düzeltir, siler (0012, BR-13).
 -- Dövüşçü kendi resmi tartısını okur ama değiştiremez.
