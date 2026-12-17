@@ -74,9 +74,16 @@ Sonuç: `flutter analyze` temiz, 107 test, `rls_test.sql` 64/64. `delete-account
 - (c) Üretilen: `0011_camp_update_cancel.sql`, S17, kamp düzenleme ekranı, `test/camp_detail_test.dart`, SEC-24. analyze temiz, 146 test, yerelde RLS 87/87. `0011` Supabase'e yüklendi, `rls_test.sql` 87/87 (testin kamp eklemeleri yalnız test takımlarıyla sınırlandı; gerçek veri varken çakışıyordu). Emülatörde denendi. Commit `2252ab4`.
 - Düzeltme (emülatörde bulundu): kamp formu açıkken eklenen rakip seçim listesine gelmiyordu; rakip kaydedilince veya silinince form ve kamp verisi de yenilenir. Test eklendi (147).
 
+## Adım 7 — weight-cut (17.12.2026)
+
+Parçalar: (7-0) son kesme ve resmi tartı, (a) S20 günlük giriş, (b) S19 grafik ve uyarı.
+
+- (7-0) Kullanıcı isteğiyle eklenen kapsam: isteğe bağlı son kesme (bitişten 3 gün önce, kesme kilosunu antrenör girer), kesmede uyarı yok, resmi tartı ve "kilo kaçırıldı". Üretilen: `0012_cut_and_weigh_in.sql`, `cut_fields.dart`, S18/düzenleme/S17 değişiklikleri, SEC-25, SEC-26. Planlamada bulunan hata düzeltildi: hedefin altındaki (ağır sıklet) dövüşçüde hedef önerisi yukarı gidiyordu. Prompttan sapma: resmi tartı "Sonuç gir" penceresine değil ayrı düğmeye kondu. analyze temiz, 157 test; yerel PostgreSQL'de (Supabase ve pgTAP taklidiyle) RLS 99/99. `0012` Supabase'e yüklendi, `rls_test.sql` başarılı; emülatörde denendi.
+
 ## Doküman değişiklikleri
 | Tarih | Değişiklik |
 |---|---|
+| 2026-12-17 | Son kesme ve resmi tartı: FR-36, FR-37, BR-12, BR-13 (01, 02, 04, 06, 07, 08, modules/fight-camp, modules/weight-cut, prompts/weight-cut); Baş Antrenörün tartı düzeltmesi S19 listesinden; hızlı düşüş ölçümü tanımlandı |
 | 2026-12-16 | Kamp düzenleme ve iptal veritabanı fonksiyonuyla: `update_camp`, `cancel_camp` (modules/fight-camp, 08 SEC-24, 0011) |
 | 2026-12-16 | S14: dövüşçüler tek seferde okunur, ekranda 20'şer gösterilir (modules/fight-camp) |
 | 2026-12-12 | İlk gereksinimler: Admin, Baş Antrenör, Dövüşçü |

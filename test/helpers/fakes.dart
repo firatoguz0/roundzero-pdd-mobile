@@ -378,6 +378,13 @@ class FakeCampRepository implements CampRepository {
   final updated = <CampChanges>[];
   final completed = <({String fightId, String result, String? method})>[];
   final cancelled = <String>[];
+  final weighIns = <({String campId, double kg})>[];
+
+  @override
+  Future<void> saveWeighIn(String teamId, FightCamp camp, double kg) async {
+    if (actionFailure != null) throw actionFailure!;
+    weighIns.add((campId: camp.id, kg: kg));
+  }
 
   @override
   Future<FightCamp?> fetchById(String teamId, String id) async =>

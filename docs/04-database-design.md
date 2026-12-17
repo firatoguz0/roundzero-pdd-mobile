@@ -192,7 +192,13 @@ create table public.fight_camps (
   target_weight_kg numeric(5,2) not null check (target_weight_kg between 30 and 200),
   status text not null default 'active' check (status in ('planned','active','completed','cancelled')),
   notes text,
+  -- Son kesme (0012, BR-12): ikisi birlikte boş ya da dolu
+  cut_start_date date,
+  cut_start_kg numeric(5,2),
   check (end_date >= start_date),
+  check ((cut_start_date is null) = (cut_start_kg is null)),
+  check (cut_start_date >= start_date and cut_start_date < end_date),
+  check (cut_start_kg between target_weight_kg and start_weight_kg),
   unique (id, team_id, fighter_id),
   foreign key (fight_id, team_id, fighter_id)
     references public.fights (id, team_id, fighter_id) on delete cascade
@@ -213,7 +219,8 @@ create table public.weight_logs (
   fighter_id uuid not null references public.fighter_profiles on delete cascade,
   camp_id uuid,
   log_date date not null default current_date,
-  period text not null check (period in ('morning','evening')),
+  -- weigh_in: resmi tartı, yalnız Baş Antrenör yazar (0012, BR-13)
+  period text not null check (period in ('morning','evening','weigh_in')),
   weight_kg numeric(5,2) not null check (weight_kg between 30 and 200),
   unique (team_id, fighter_id, log_date, period),
   foreign key (camp_id, team_id, fighter_id)

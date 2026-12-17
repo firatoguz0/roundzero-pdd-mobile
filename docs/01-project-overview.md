@@ -35,7 +35,7 @@ Her takımın kendi kapalı alanı vardır. Antrenör veya fizyoterapist tek hes
 **Kapsam dışı (v1):** Push bildirim, ödeme, video, çevrimdışı mod, giyilebilir cihaz, dövüşçünün aynı anda birden fazla takımda olması.
 
 ## Sağlık ve gizlilik
-- Uygulama kilo ve sağlık verisini **kaydeder ve izler**; su kesme, teşhis veya tedavi önermez.
+- Uygulama kilo ve sağlık verisini **kaydeder ve izler**; su kesme, teşhis veya tedavi önermez. Son kesme dönemi yalnız planda bir tarih aralığı olarak tutulur, yöntemi uygulamanın dışındadır.
 - Sağlık verisi hassas kişisel veridir: kayıtta açık rıza alınır, rol bazlı erişim uygulanır, hesap silinebilir.
 
 ## Başarı kriterleri

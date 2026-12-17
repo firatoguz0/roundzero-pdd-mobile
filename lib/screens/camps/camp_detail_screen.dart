@@ -25,11 +25,7 @@ class CampDetailScreen extends ConsumerWidget {
   static const _sections = <String, Set<TeamRole>>{
     'Kilo': {TeamRole.headCoach, TeamRole.physio, TeamRole.fighter},
     'Antrenman': {...TeamRole.values},
-    'Sparring': {
-      TeamRole.headCoach,
-      TeamRole.assistantCoach,
-      TeamRole.fighter,
-    },
+    'Sparring': {TeamRole.headCoach, TeamRole.assistantCoach, TeamRole.fighter},
     'Sağlık': {TeamRole.headCoach, TeamRole.physio, TeamRole.fighter},
     'Analiz': {TeamRole.headCoach, TeamRole.assistantCoach, TeamRole.fighter},
   };
@@ -140,6 +136,20 @@ class _OverviewState extends ConsumerState<_Overview> {
     );
   }
 
+  Future<void> _enterWeighIn() async {
+    final kg = await showDialog<double>(
+      context: context,
+      builder: (_) => _WeighInDialog(initial: widget.camp.weighInKg),
+    );
+    if (kg == null || !mounted) return;
+    await _run(
+      () => ref
+          .read(campActionsProvider)
+          .saveWeighIn(widget.teamId, widget.camp, kg),
+      'Resmi tartı kaydedildi',
+    );
+  }
+
   /// Aktif kampta maça kalan gün.
   static String _countdown(DateTime fightDate) {
     final now = DateTime.now();
@@ -176,15 +186,23 @@ class _OverviewState extends ConsumerState<_Overview> {
       ?resultLabels[camp.result],
       ?methodLabels[camp.method],
     ].join(' · ');
+    // Branş antrenörü tartı görmez.
+    final seesWeight = widget.role != TeamRole.assistantCoach;
+    final over = camp.weighInOver;
+    final weighInDue = !DateUtils.dateOnly(DateTime.now())
+        .isBefore(camp.endDate);
     final rows = {
       'Dövüşçü': ?fighterName,
       'Maç tarihi': formatDate(camp.fightDate),
       'Sıklet': ?weightClass?.name,
       'Raunt': '${camp.rounds}',
-      'Kamp':
-          '${formatDate(camp.startDate)} – ${formatDate(camp.endDate)}',
+      'Kamp': '${formatDate(camp.startDate)} – ${formatDate(camp.endDate)}',
       'Başlangıç kilosu': '${formatKg(camp.startKg)} kg',
       'Hedef kilo': '${formatKg(camp.targetKg)} kg',
+      'Son kesme': ?(!seesWeight || camp.cutStart == null
+          ? null
+          : '${formatDate(camp.cutStart!)} tarihinden itibaren, '
+                '${formatKg(camp.cutKg!)} kg ile'),
       'Sonuç': ?(result.isEmpty ? null : result),
       'Not': ?camp.notes,
     };
@@ -204,14 +222,29 @@ class _OverviewState extends ConsumerState<_Overview> {
           contentPadding: EdgeInsets.zero,
           title: const Text('Rakip'),
           subtitle: Text(camp.opponentName ?? 'Belirtilmedi'),
-          trailing:
-              opponentPath != null && canAccess(widget.role, opponentPath)
+          trailing: opponentPath != null && canAccess(widget.role, opponentPath)
               ? const Icon(Icons.chevron_right)
               : null,
           onTap: opponentPath != null && canAccess(widget.role, opponentPath)
               ? () => context.go(opponentPath)
               : null,
         ),
+        if (seesWeight && over != null)
+          ListTile(
+            contentPadding: EdgeInsets.zero,
+            leading: Icon(
+              over > 0 ? Icons.cancel : Icons.check_circle,
+              color: over > 0
+                  ? Theme.of(context).colorScheme.error
+                  : Colors.green,
+            ),
+            title: Text(
+              over > 0
+                  ? 'Kilo kaçırıldı: +${formatKg(over)} kg'
+                  : 'Tartıdan geçti',
+            ),
+            subtitle: Text('Resmi tartı: ${formatKg(camp.weighInKg!)} kg'),
+          ),
         for (final row in rows.entries)
           ListTile(
             contentPadding: EdgeInsets.zero,
@@ -229,6 +262,18 @@ class _OverviewState extends ConsumerState<_Overview> {
           ),
         const SizedBox(height: 16),
         FormError(_error),
+        if (canUpdate && weighInDue) ...[
+          OutlinedButton.icon(
+            onPressed: _busy ? null : _enterWeighIn,
+            icon: const Icon(Icons.monitor_weight_outlined),
+            label: Text(
+              camp.weighInKg == null
+                  ? 'Resmi tartı gir'
+                  : 'Resmi tartıyı düzelt',
+            ),
+          ),
+          const SizedBox(height: 12),
+        ],
         if (canUpdate && camp.isOpen) ...[
           SubmitButton(
             label: 'Sonuç gir',
@@ -250,6 +295,60 @@ class _OverviewState extends ConsumerState<_Overview> {
             label: const Text('Kampı iptal et'),
           ),
         ],
+      ],
+    );
+  }
+}
+
+/// Resmi tartı kilosu. Onaylanırsa kg döner.
+class _WeighInDialog extends StatefulWidget {
+  const _WeighInDialog({this.initial});
+
+  final double? initial;
+
+  @override
+  State<_WeighInDialog> createState() => _WeighInDialogState();
+}
+
+class _WeighInDialogState extends State<_WeighInDialog> {
+  final _formKey = GlobalKey<FormState>();
+  late final _kg = TextEditingController(
+    text: widget.initial == null ? '' : formatKg(widget.initial!),
+  );
+
+  @override
+  void dispose() {
+    _kg.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: const Text('Resmi tartı'),
+      content: Form(
+        key: _formKey,
+        child: TextFormField(
+          controller: _kg,
+          autofocus: true,
+          keyboardType: const TextInputType.numberWithOptions(decimal: true),
+          validator: validateKg,
+          decoration: const InputDecoration(labelText: 'Kilo (kg)'),
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: const Text('Vazgeç'),
+        ),
+        FilledButton(
+          onPressed: () {
+            if (_formKey.currentState!.validate()) {
+              Navigator.of(context).pop(parseKg(_kg.text));
+            }
+          },
+          child: const Text('Kaydet'),
+        ),
       ],
     );
   }

@@ -65,6 +65,9 @@ class FightCamp {
     this.targetKg = 0,
     this.notes,
     this.targets = const [],
+    this.cutStart,
+    this.cutKg,
+    this.weighInKg,
   });
 
   final String id;
@@ -91,6 +94,18 @@ class FightCamp {
   /// Tarihe göre sıralı. Yalnız detay sorgusunda dolar.
   final List<WeightTarget> targets;
 
+  /// Son kesme başlangıcı ve kesmeye başlama kilosu; kesme yoksa `null`.
+  final DateTime? cutStart;
+  final double? cutKg;
+
+  /// Resmi tartı; girilmediyse (veya görme yetkisi yoksa) `null`.
+  /// Yalnız detay sorgusunda dolar.
+  final double? weighInKg;
+
+  /// Resmi tartı hedefin kaç kg üstünde (BR-13: tolerans yok).
+  double? get weighInOver =>
+      weighInKg == null ? null : ((weighInKg! - targetKg) * 100).round() / 100;
+
   /// Sonuç girilebilir, düzenlenebilir veya iptal edilebilir mi?
   bool get isOpen => status == 'active' || status == 'planned';
 
@@ -98,6 +113,12 @@ class FightCamp {
   factory FightCamp.fromJson(Map<String, dynamic> json) {
     final fight = json['fights'] as Map<String, dynamic>;
     final opponent = fight['opponents'] as Map<String, dynamic>?;
+    final cutStart = json['cut_start_date'] as String?;
+    // Bitiş tarihi sonradan değiştiyse birden çok kayıt olabilir: sonuncusu.
+    final weighIns = [
+      for (final row in (json['weight_logs'] as List<dynamic>? ?? []))
+        if ((row as Map)['period'] == 'weigh_in') row,
+    ]..sort((a, b) => '${a['log_date']}'.compareTo('${b['log_date']}'));
     return FightCamp(
       id: json['id'] as String,
       fighterId: json['fighter_id'] as String,
@@ -117,6 +138,11 @@ class FightCamp {
       startKg: (json['start_weight_kg'] as num).toDouble(),
       targetKg: (json['target_weight_kg'] as num).toDouble(),
       notes: json['notes'] as String?,
+      cutStart: cutStart == null ? null : DateTime.parse(cutStart),
+      cutKg: (json['cut_start_kg'] as num?)?.toDouble(),
+      weighInKg: weighIns.isEmpty
+          ? null
+          : (weighIns.last['weight_kg'] as num).toDouble(),
       targets: [
         for (final row in (json['weight_targets'] as List<dynamic>? ?? []))
           WeightTarget(
@@ -146,6 +172,8 @@ class CampChanges {
     required this.targetKg,
     required this.targets,
     this.notes,
+    this.cutStart,
+    this.cutKg,
   });
 
   final String campId;
@@ -155,6 +183,8 @@ class CampChanges {
   final double targetKg;
   final List<WeightTarget> targets;
   final String? notes;
+  final DateTime? cutStart;
+  final double? cutKg;
 
   Map<String, dynamic> toParams() => {
     'p_camp': campId,
@@ -163,6 +193,8 @@ class CampChanges {
     'p_end': isoDate(endDate),
     'p_target_kg': targetKg,
     'p_notes': notes,
+    'p_cut_start': cutStart == null ? null : isoDate(cutStart!),
+    'p_cut_kg': cutKg,
     'p_targets': [
       for (final t in targets)
         {'target_date': isoDate(t.date), 'target_kg': t.kg},
@@ -185,6 +217,8 @@ class NewCamp {
     required this.startKg,
     required this.targetKg,
     required this.targets,
+    this.cutStart,
+    this.cutKg,
   });
 
   final String teamId;
@@ -199,6 +233,8 @@ class NewCamp {
   final double startKg;
   final double targetKg;
   final List<WeightTarget> targets;
+  final DateTime? cutStart;
+  final double? cutKg;
 
   /// `create_camp` parametreleri.
   Map<String, dynamic> toParams() => {
@@ -213,6 +249,8 @@ class NewCamp {
     'p_end': isoDate(endDate),
     'p_start_kg': startKg,
     'p_target_kg': targetKg,
+    'p_cut_start': cutStart == null ? null : isoDate(cutStart!),
+    'p_cut_kg': cutKg,
     'p_targets': [
       for (final t in targets)
         {'target_date': isoDate(t.date), 'target_kg': t.kg},
@@ -220,25 +258,77 @@ class NewCamp {
   };
 }
 
-/// Haftalık hedef önerisi: başlangıçtan 7'şer gün sonrası ve bitiş günü.
-/// Kilo, başlangıçtan hedefe eşit adımlarla iner (bir ondalık).
+/// Haftalık hedef önerisi: başlangıçtan 7'şer gün sonrası ve bitiş (tartı)
+/// günü. Kilo eşit adımlarla iner (bir ondalık); öneri yukarı doğru gitmez.
+/// Kesme verilirse adımlar kesme kilosuna iner, kesme başlangıcından tartı
+/// gününe kadar ara hedef konmaz.
 List<WeightTarget> suggestTargets({
   required DateTime start,
   required DateTime end,
   required double startKg,
   required double targetKg,
+  DateTime? cutStart,
+  double? cutKg,
 }) {
   // UTC: yaz saati geçişleri gün sayısını bozmasın.
-  final first = DateTime.utc(start.year, start.month, start.day);
-  final last = DateTime.utc(end.year, end.month, end.day);
+  DateTime utc(DateTime d) => DateTime.utc(d.year, d.month, d.day);
+  final first = utc(start);
+  final last = utc(end);
   final total = last.difference(first).inDays;
   if (total < 0) return const [];
+  final hasCut = cutStart != null && cutKg != null;
+  // Kademeli kısmın bittiği gün ve o gün olunması gereken kilo.
+  final until = hasCut ? utc(cutStart).difference(first).inDays : total;
+  final goal = hasCut ? cutKg : targetKg;
   return [
-    for (var day = 7; day < total; day += 7)
-      WeightTarget(
-        first.add(Duration(days: day)),
-        ((startKg + (targetKg - startKg) * day / total) * 10).round() / 10,
-      ),
+    if (hasCut || startKg > targetKg)
+      for (var day = 7; day < until; day += 7)
+        WeightTarget(
+          first.add(Duration(days: day)),
+          ((startKg + (goal - startKg) * day / until) * 10).round() / 10,
+        ),
+    if (hasCut && until >= 0 && until < total)
+      WeightTarget(first.add(Duration(days: until)), cutKg),
     WeightTarget(last, targetKg),
   ];
+}
+
+/// Elle düzenlenmiş listeyi kesme planına uydurur: kesme başlangıcında kesme
+/// kilosu hedeftir, tartı gününe kadar başka ara hedef kalmaz.
+List<WeightTarget> applyCut(
+  List<WeightTarget> targets, {
+  required DateTime end,
+  DateTime? cutStart,
+  double? cutKg,
+}) {
+  if (cutStart == null || cutKg == null) return targets;
+  String day(DateTime d) => isoDate(d);
+  return [
+    for (final t in targets)
+      if (day(t.date).compareTo(day(cutStart)) < 0 ||
+          day(t.date).compareTo(day(end)) >= 0)
+        t,
+    WeightTarget(cutStart, cutKg),
+  ]..sort((a, b) => day(a.date).compareTo(day(b.date)));
+}
+
+/// Varsayılan kesme başlangıcı: tartı gününden 3 gün önce.
+DateTime defaultCutStart(DateTime end) =>
+    DateTime(end.year, end.month, end.day - 3);
+
+/// Kesme tarihi kampın içinde ve tartı gününden önce olmalı.
+String? cutDateError(DateTime start, DateTime end, DateTime cutStart) =>
+    cutStart.isBefore(DateTime(start.year, start.month, start.day)) ||
+        !cutStart.isBefore(DateTime(end.year, end.month, end.day))
+    ? 'Kesme başlangıcı kamp içinde ve tartı gününden önce olmalı.'
+    : null;
+
+/// Kesme kilosu hedef ile başlangıç kilosu arasında olmalı.
+String? validateCutKg(String? value, double? startKg, double? targetKg) {
+  final kg = parseKg(value);
+  if (kg == null) return validateKg(value);
+  if (startKg == null || targetKg == null) return validateKg(value);
+  return kg < targetKg || kg > startKg
+      ? 'Kesme kilosu hedef ile başlangıç kilosu arasında olmalı.'
+      : null;
 }

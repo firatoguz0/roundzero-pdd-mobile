@@ -213,6 +213,16 @@ create policy ts_physio_ins on public.training_sessions as restrictive for inser
 create policy ts_physio_upd on public.training_sessions as restrictive for update to authenticated
   using (public.my_role(team_id) <> 'physio_sc' or type in ('conditioning','strength','recovery'))
   with check (public.my_role(team_id) <> 'physio_sc' or type in ('conditioning','strength','recovery'));
+
+-- Resmi tartıyı yalnız Baş Antrenör yazar, düzeltir, siler (0012, BR-13).
+-- Dövüşçü kendi resmi tartısını okur ama değiştiremez.
+create policy wl_weighin_ins on public.weight_logs as restrictive for insert to authenticated
+  with check (period <> 'weigh_in' or public.my_role(team_id) = 'head_coach');
+create policy wl_weighin_upd on public.weight_logs as restrictive for update to authenticated
+  using (period <> 'weigh_in' or public.my_role(team_id) = 'head_coach')
+  with check (period <> 'weigh_in' or public.my_role(team_id) = 'head_coach');
+create policy wl_weighin_del on public.weight_logs as restrictive for delete to authenticated
+  using (period <> 'weigh_in' or public.my_role(team_id) = 'head_coach');
 ```
 
 ### Rakip, alt tablolar, bildirim

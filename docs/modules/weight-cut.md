@@ -7,7 +7,7 @@ Kiloyu hedef eğriyle karşılaştırmak, uyku ve yorgunluğu izlemek. (FR-16…
 ## 2. Veri modelleri
 | Model | Alanlar |
 |---|---|
-| `WeightLog` | id, teamId, fighterId, campId?, logDate, period (`morning`/`evening`), weightKg |
+| `WeightLog` | id, teamId, fighterId, campId?, logDate, period (`morning`/`evening`/`weigh_in`), weightKg |
 | `DailyCheckin` | id, teamId, fighterId, checkinDate, sleepH?, fatigue, waterL?, note? |
 | `WeightTarget` | [fight-camp](fight-camp.md) modülünde |
 
@@ -17,7 +17,7 @@ Kiloyu hedef eğriyle karşılaştırmak, uyku ve yorgunluğu izlemek. (FR-16…
 ## 4. Ekranlar
 | Ekran | Davranış | Boş durum |
 |---|---|---|
-| S19 Kilo grafiği | `fl_chart`: sabah çizgisi + hedef çizgisi (akşam tartıları soluk), güncel kilo, fark, kalan gün, liste | "Henüz tartı yok" + (dövüşçüde) Ekle |
+| S19 Kilo grafiği | `fl_chart`: sabah çizgisi + hedef çizgisi (akşam tartıları soluk), kesme dönemi ayrı renkte bölge, resmi tartı ayrı nokta; güncel kilo, fark, kalan gün, liste. Baş Antrenör listedeki tartıya dokunup yalnız kilosunu düzeltir | "Henüz tartı yok" + (dövüşçüde) Ekle |
 | S20 Günlük giriş | Sabah/akşam (saate göre ön seçili), kilo; uyku, yorgunluk 1–5, su, not. Sayısal klavye, tek "Kaydet" | – |
 
 Yükleniyor iskeleti; hata + Tekrar dene; kaydetme hatasında form korunur (NFR-08).
@@ -26,7 +26,11 @@ Yükleniyor iskeleti; hata + Tekrar dene; kaydetme hatasında form korunur (NFR-
 - BR-05, 06, 07. Aynı gün aynı dönem ikinci giriş günceller.
 - Gelecek tarihli giriş yapılamaz. Virgül ve nokta kabul edilir.
 - Aktif kamp varsa `camp_id` atanır. Tarih cihazın yerel günüdür.
-- "Günün hedefi": aktif kampta tartı gününe eşit veya sonraki ilk `weight_targets` satırı; hepsi geçmişse sonuncusu. Hedef yoksa uyarı yoktur. Bildirim tetikleyicisi bu tanımı kullanır, uygulamadaki uyarı hesabı da aynısını kullanır.
+- "Günün hedefi": aktif kampta tartı gününe eşit veya sonraki ilk `weight_targets` satırı; hepsi geçmişse sonuncusu. Hedef yoksa uyarı yoktur. Bildirim tetikleyicisi bu tanımı kullanır, uygulamadaki uyarı hesabı da aynısını kullanır. Kesme açıksa son haftalık hedeften kesme başlangıcına kadar olan günlerin hedefi kesme kilosudur.
+- Hızlı düşüş: son sabah tartısı, kendisi dahil son 7 günün en yüksek sabah tartısından %1,5'ten fazla düşükse.
+- Son kesme dönemi (kesme başlangıcı ≤ tarih ≤ kamp bitişi) tartılarında iki uyarı da hesaplanmaz, bildirim gitmez (BR-12).
+- Resmi tartı (`weigh_in`) uyarıya girmez; yalnız Baş Antrenör girer (BR-13), S17'den.
+- Baş Antrenör yalnız var olan sabah/akşam tartısının kilosunu düzeltir; yeni tartı girmez, tarih ve dönem değişmez. Günlük durum (uyku, yorgunluk) dövüşçünün öz bildirimi olduğu için Baş Antrenöre düzeltme ekranı yoktur (yetkisi veritabanında kalır).
 - Uyarı metni: "Kilon planın dışında. Antrenörün ve sağlık uzmanınla görüş."
 - Giriş 30 saniyeden kısa sürmeli (NFR-07).
 
@@ -57,6 +61,8 @@ Dövüşçü yazar; Baş Antrenör okur/düzeltir; Fizyo salt okur; Branş Antre
 - Fizyo güncelleme yapamaz.
 - Branş antrenörü 0 satır görür.
 - Uyarı yalnız sabah tartılarından hesaplanır.
+- Kesme dönemindeki hedef üstü sabah tartısı uyarı ve bildirim üretmez; kesmeden önceki gün üretir.
+- Dövüşçü resmi tartı giremez.
 - "74,6" ve "74.6" aynı değer olarak kaydedilir.
 
 ## 11. Kodlama ve mimari

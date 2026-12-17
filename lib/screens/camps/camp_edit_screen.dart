@@ -9,6 +9,7 @@ import '../../providers/team_provider.dart';
 import '../../widgets/async_view.dart';
 import '../../widgets/auth_form_scaffold.dart';
 import '../../widgets/empty_state.dart';
+import 'cut_fields.dart';
 
 /// S18 (düzenleme): kamp tarihleri, hedef kilo, not ve haftalık hedefler.
 class CampEditScreen extends ConsumerWidget {
@@ -65,6 +66,14 @@ class _EditFormState extends ConsumerState<_EditForm> {
   );
   late final _notes = TextEditingController(text: widget.camp.notes ?? '');
 
+  late bool _cut = widget.camp.cutStart != null;
+  late DateTime? _cutDate = widget.camp.cutStart;
+  late final _cutKg = TextEditingController(
+    text: widget.camp.cutKg == null ? '' : formatKg(widget.camp.cutKg!),
+  );
+
+  DateTime? get _cutStart => _cut ? _cutDate ?? defaultCutStart(_end) : null;
+
   /// Tarih → formda yazan kilo.
   late Map<DateTime, String> _targets = {
     for (final t in widget.camp.targets) t.date: formatKg(t.kg),
@@ -79,6 +88,7 @@ class _EditFormState extends ConsumerState<_EditForm> {
   void dispose() {
     _targetKg.dispose();
     _notes.dispose();
+    _cutKg.dispose();
     super.dispose();
   }
 
@@ -95,6 +105,22 @@ class _EditFormState extends ConsumerState<_EditForm> {
     if (picked != null && mounted) setState(() => onPicked(picked));
   }
 
+  /// Kesme ayarı değişince hedefler yeniden önerilir (değerler geçerliyse).
+  void _onCutChanged() {
+    final valid =
+        validateCutKg(
+          _cutKg.text,
+          widget.camp.startKg,
+          parseKg(_targetKg.text),
+        ) ==
+        null;
+    if (!_cut || valid) {
+      _suggest();
+    } else {
+      setState(() {});
+    }
+  }
+
   void _suggest() {
     final targetKg = parseKg(_targetKg.text);
     if (targetKg == null) return;
@@ -105,6 +131,8 @@ class _EditFormState extends ConsumerState<_EditForm> {
           end: _end,
           startKg: widget.camp.startKg,
           targetKg: targetKg,
+          cutStart: _cutStart,
+          cutKg: _cut ? parseKg(_cutKg.text) : null,
         ))
           t.date: formatKg(t.kg),
       };
@@ -117,6 +145,8 @@ class _EditFormState extends ConsumerState<_EditForm> {
     final valid = _formKey.currentState!.validate();
     final dateError = _end.isBefore(_start)
         ? 'Bitiş tarihi başlangıçtan önce olamaz.'
+        : _cut
+        ? cutDateError(_start, _end, _cutStart!)
         : null;
     setState(() => _error = dateError);
     if (!valid || dateError != null) return;
@@ -129,10 +159,17 @@ class _EditFormState extends ConsumerState<_EditForm> {
       endDate: _end,
       targetKg: parseKg(_targetKg.text)!,
       notes: notes.isEmpty ? null : notes,
-      targets: [
-        for (final e in _targets.entries)
-          WeightTarget(e.key, parseKg(e.value)!),
-      ],
+      cutStart: _cutStart,
+      cutKg: _cut ? parseKg(_cutKg.text) : null,
+      targets: applyCut(
+        [
+          for (final e in _targets.entries)
+            WeightTarget(e.key, parseKg(e.value)!),
+        ],
+        end: _end,
+        cutStart: _cutStart,
+        cutKg: _cut ? parseKg(_cutKg.text) : null,
+      ),
     );
     setState(() => _busy = true);
     final messenger = ScaffoldMessenger.of(context);
@@ -160,7 +197,7 @@ class _EditFormState extends ConsumerState<_EditForm> {
           children: [
             _dateButton('Başlangıç', _start, (d) => _start = d),
             gap,
-            _dateButton('Bitiş', _end, (d) => _end = d),
+            _dateButton('Bitiş (tartı günü)', _end, (d) => _end = d),
             gap,
             TextFormField(
               controller: _targetKg,
@@ -180,6 +217,30 @@ class _EditFormState extends ConsumerState<_EditForm> {
               textCapitalization: TextCapitalization.sentences,
               decoration: const InputDecoration(labelText: 'Not'),
             ),
+            gap,
+            CutFields(
+              enabled: _cut,
+              onEnabled: (v) {
+                _cut = v;
+                _onCutChanged();
+              },
+              kg: _cutKg,
+              validator: (v) => validateCutKg(
+                v,
+                widget.camp.startKg,
+                parseKg(_targetKg.text),
+              ),
+              onKgChanged: _onCutChanged,
+              date: _cutStart,
+              onPickDate: () async {
+                final before = _cutStart;
+                await _pickDate(before!, (d) => _cutDate = d);
+                if (mounted && _cutStart != before) _onCutChanged();
+              },
+              busy: _busy,
+            ),
+            if (_cut)
+              const Text('Kesme ayarı değişince hedefler yeniden önerilir.'),
             const SizedBox(height: 24),
             Text(
               'Haftalık hedefler',
@@ -196,7 +257,11 @@ class _EditFormState extends ConsumerState<_EditForm> {
                 child: TextFormField(
                   key: ValueKey('$_generation-${isoDate(date)}'),
                   initialValue: _targets[date],
-                  enabled: !_busy,
+                  // Kesme başlangıcının hedefi kesme kilosudur.
+                  enabled:
+                      !_busy &&
+                      (_cutStart == null ||
+                          isoDate(date) != isoDate(_cutStart!)),
                   keyboardType: const TextInputType.numberWithOptions(
                     decimal: true,
                   ),

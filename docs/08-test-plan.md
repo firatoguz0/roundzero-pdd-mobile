@@ -29,6 +29,9 @@ Takım A: baş, branş, fizyo, dövüşçü1, dövüşçü2. Takım B: baş, dö
 | T-21 | Tema, çıkış | Çalışır |
 | T-22 | Takım değiştir | Veri ve alt menü değişir, karışma yok |
 | T-23 | Dövüşçü takımdan ayrılır | Kendi geçmişini okur |
+| T-24 | Kesmeli kamp aç (kesme kilosu, varsayılan bitişten 3 gün önce) | Hedefler kesme kilosuna iner, kesme günlerinde ara hedef yok |
+| T-25 | Kesme dönemindeki hedef üstü sabah kilosu | Uyarı ve bildirim yok |
+| T-26 | Resmi tartı gir (hedef altı / üstü) | "Tartıdan geçti" / "Kilo kaçırıldı: +x kg" |
 
 ## Güvenlik testleri (zorunlu, arayüzsüz)
 | ID | Deneme | Beklenen |
@@ -52,6 +55,8 @@ Takım A: baş, branş, fizyo, dövüşçü1, dövüşçü2. Takım B: baş, dö
 | SEC-16 | Eski `version` ile güncelleme | PT409 |
 | SEC-17 | İki takımlı antrenör kaydın `team_id` değerini değiştirir | Ret |
 | SEC-18 | Sağlık verisi rızası olmadan (veya `false` ile) doğrudan hesap oluşturma | Ret (`23514`) |
+| SEC-25 | Kesme kilosu başlangıçtan büyük, kesme tarihi kamp dışında veya yalnız biri dolu; kesme döneminde hedef üstü sabah tartısı | Ret (`23514`); bildirim yok (kesmeden önce var) |
+| SEC-26 | Dövüşçü resmi tartı ekler/değiştirir/siler; branş antrenörü resmi tartıyı okur | Ret / 0 satır / 0 satır / 0 satır; Baş Antrenör ekler |
 
 Örnek (SQL Editor):
 ```sql

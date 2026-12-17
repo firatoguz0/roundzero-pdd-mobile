@@ -57,11 +57,31 @@ class CampRepository {
     try {
       final row = await _service.client
           .from('fight_camps')
-          .select('$_columns, weight_targets(*)')
+          .select(
+            '$_columns, weight_targets(*), '
+            'weight_logs(weight_kg, period, log_date)',
+          )
           .eq('team_id', teamId)
           .eq('id', id)
+          .eq('weight_logs.period', 'weigh_in')
           .maybeSingle();
       return row == null ? null : FightCamp.fromJson(row);
+    } catch (error) {
+      throw failure(error);
+    }
+  }
+
+  /// Resmi tartı: kampın bitiş (tartı) gününe yazılır (yalnız Baş Antrenör).
+  Future<void> saveWeighIn(String teamId, FightCamp camp, double kg) async {
+    try {
+      await _service.client.from('weight_logs').upsert({
+        'team_id': teamId,
+        'fighter_id': camp.fighterId,
+        'camp_id': camp.id,
+        'log_date': isoDate(camp.endDate),
+        'period': 'weigh_in',
+        'weight_kg': kg,
+      }, onConflict: 'team_id,fighter_id,log_date,period');
     } catch (error) {
       throw failure(error);
     }

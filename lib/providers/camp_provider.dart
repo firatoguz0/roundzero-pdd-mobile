@@ -133,6 +133,11 @@ class CampActions {
     _ref.invalidate(teamFightersProvider);
   }
 
+  Future<void> saveWeighIn(String teamId, FightCamp camp, double kg) async {
+    await _repository.saveWeighIn(teamId, camp, kg);
+    _invalidate();
+  }
+
   Future<void> cancel(String campId) async {
     await _repository.cancel(campId);
     _invalidate();

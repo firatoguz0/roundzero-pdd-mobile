@@ -14,6 +14,7 @@ import '../../providers/team_provider.dart';
 import '../../widgets/async_view.dart';
 import '../../widgets/auth_form_scaffold.dart';
 import '../../widgets/empty_state.dart';
+import 'cut_fields.dart';
 
 /// S18 — Kamp formu (yalnız Baş Antrenör): dövüşçü, rakip, maç, kamp ve
 /// haftalık kilo hedefleri. [fighterId] verilirse dövüşçü seçili gelir.
@@ -36,16 +37,26 @@ class CampFormScreen extends ConsumerWidget {
 
     // Üç listeden biri hata verirse o gösterilir; hepsi gelince form kurulur.
     final combined = switch (values) {
-      (AsyncData(value: final f), AsyncData(value: final o), AsyncData(value: final w)) =>
+      (
+        AsyncData(value: final f),
+        AsyncData(value: final o),
+        AsyncData(value: final w),
+      ) =>
         AsyncData((f, o, w)),
       (AsyncError(:final error, :final stackTrace), _, _) ||
       (_, AsyncError(:final error, :final stackTrace), _) ||
-      (_, _, AsyncError(:final error, :final stackTrace)) =>
-        AsyncError<(List<Fighter>, List<Opponent>, List<WeightClass>)>(
-          error,
-          stackTrace,
-        ),
-      _ => const AsyncLoading<(List<Fighter>, List<Opponent>, List<WeightClass>)>(),
+      (
+        _,
+        _,
+        AsyncError(:final error, :final stackTrace),
+      ) => AsyncError<(List<Fighter>, List<Opponent>, List<WeightClass>)>(
+        error,
+        stackTrace,
+      ),
+      _ =>
+        const AsyncLoading<
+          (List<Fighter>, List<Opponent>, List<WeightClass>)
+        >(),
     };
 
     return Scaffold(
@@ -108,6 +119,12 @@ class _CampFormState extends ConsumerState<_CampForm> {
   final _event = TextEditingController();
   final _startKg = TextEditingController();
   final _targetKg = TextEditingController();
+  final _cutKg = TextEditingController();
+
+  bool _cut = false;
+
+  /// Elle seçilmediyse kesme, bitişten 3 gün önce başlar.
+  DateTime? _cutDate;
 
   String? _fighterId;
   String? _opponentId;
@@ -136,7 +153,7 @@ class _CampFormState extends ConsumerState<_CampForm> {
 
   @override
   void dispose() {
-    for (final c in [_event, _startKg, _targetKg]) {
+    for (final c in [_event, _startKg, _targetKg, _cutKg]) {
       c.dispose();
     }
     super.dispose();
@@ -162,6 +179,12 @@ class _CampFormState extends ConsumerState<_CampForm> {
     if (limit != null && !_targetEdited) _targetKg.text = formatKg(limit);
   }
 
+  DateTime? get _cutStart =>
+      !_cut || _end == null ? null : _cutDate ?? defaultCutStart(_end!);
+
+  bool _isCutDay(DateTime date) =>
+      _cutStart != null && isoDate(date) == isoDate(_cutStart!);
+
   List<WeightTarget> get _suggested {
     final startKg = parseKg(_startKg.text);
     final targetKg = parseKg(_targetKg.text);
@@ -172,6 +195,8 @@ class _CampFormState extends ConsumerState<_CampForm> {
       end: end,
       startKg: startKg,
       targetKg: targetKg,
+      cutStart: _cutStart,
+      cutKg: _cut ? parseKg(_cutKg.text) : null,
     );
   }
 
@@ -197,6 +222,8 @@ class _CampFormState extends ConsumerState<_CampForm> {
         ? 'Maç ve bitiş tarihini seç.'
         : end.isBefore(_start)
         ? 'Bitiş tarihi başlangıçtan önce olamaz.'
+        : _cut
+        ? cutDateError(_start, end, _cutStart!)
         : null;
     setState(() => _error = dateError);
     if (!valid || dateError != null) return;
@@ -213,10 +240,17 @@ class _CampFormState extends ConsumerState<_CampForm> {
       endDate: end!,
       startKg: parseKg(_startKg.text)!,
       targetKg: parseKg(_targetKg.text)!,
-      targets: [
-        for (final t in _suggested)
-          WeightTarget(t.date, parseKg(_overrides[t.date]) ?? t.kg),
-      ],
+      cutStart: _cutStart,
+      cutKg: _cut ? parseKg(_cutKg.text) : null,
+      targets: applyCut(
+        [
+          for (final t in _suggested)
+            WeightTarget(t.date, parseKg(_overrides[t.date]) ?? t.kg),
+        ],
+        end: end,
+        cutStart: _cutStart,
+        cutKg: _cut ? parseKg(_cutKg.text) : null,
+      ),
     );
     setState(() => _busy = true);
     final messenger = ScaffoldMessenger.of(context);
@@ -329,7 +363,7 @@ class _CampFormState extends ConsumerState<_CampForm> {
             gap,
             _dateButton('Başlangıç', _start, (date) => _start = date),
             gap,
-            _dateButton('Bitiş', _end, (date) => _end = date),
+            _dateButton('Bitiş (tartı günü)', _end, (date) => _end = date),
             gap,
             _kgField(_startKg, 'Başlangıç kilosu (kg)'),
             gap,
@@ -337,6 +371,21 @@ class _CampFormState extends ConsumerState<_CampForm> {
               _targetKg,
               'Hedef kilo (kg)',
               onChanged: () => _targetEdited = true,
+            ),
+            gap,
+            CutFields(
+              enabled: _cut,
+              onEnabled: (v) => setState(() => _cut = v),
+              kg: _cutKg,
+              validator: (v) => validateCutKg(
+                v,
+                parseKg(_startKg.text),
+                parseKg(_targetKg.text),
+              ),
+              onKgChanged: () => setState(() {}),
+              date: _cutStart,
+              onPickDate: () => _pickDate(_cutStart, (d) => _cutDate = d),
+              busy: _busy,
             ),
             const SizedBox(height: 24),
             Text('Haftalık hedefler', style: titles),
@@ -349,8 +398,11 @@ class _CampFormState extends ConsumerState<_CampForm> {
                 child: TextFormField(
                   // Öneri değişince alan yeni öneriyle kurulur.
                   key: ValueKey('${isoDate(t.date)}-${t.kg}'),
-                  initialValue: _overrides[t.date] ?? formatKg(t.kg),
-                  enabled: !_busy,
+                  initialValue: _isCutDay(t.date)
+                      ? formatKg(t.kg)
+                      : _overrides[t.date] ?? formatKg(t.kg),
+                  // Kesme başlangıcının hedefi kesme kilosudur.
+                  enabled: !_busy && !_isCutDay(t.date),
                   keyboardType: const TextInputType.numberWithOptions(
                     decimal: true,
                   ),

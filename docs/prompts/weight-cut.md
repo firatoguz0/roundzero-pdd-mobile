@@ -8,9 +8,12 @@ Görev: S19 ve S20'yi geliştir.
 - Sabah/akşam ayrımı.
 - BR-07 saf Dart fonksiyonu ve sınır değer testleri.
 - Kilo verme yöntemi önerme.
+- Ek (17.12.2026), önce yapılır: isteğe bağlı son kesme ve resmi tartı (FR-36, FR-37, BR-12, BR-13; migration 0012). Kesme döneminde uyarı yok.
 ```
 
 ## Kabul kriterleri
 - [ ] Sabah girişi 30 saniyeden kısa
 - [ ] Aynı periyot ikinci girişte güncelleniyor
 - [ ] Fizyo salt okunur, Branş Antrenörü erişemiyor
+- [ ] Kesme isteğe bağlı; kesme döneminde uyarı ve bildirim yok
+- [ ] Resmi tartıyı yalnız Baş Antrenör giriyor; hedef üstü "kilo kaçırıldı"

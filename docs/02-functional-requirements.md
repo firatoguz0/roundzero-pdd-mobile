@@ -33,6 +33,8 @@
 | FR-18 | Günlük uyku, yorgunluk, su | P1 |
 | FR-19 | Gerçek/hedef grafiği, kalan kilo ve gün | P1 |
 | FR-20 | Sapma ve hızlı düşüş uyarısı | P2 |
+| FR-36 | İsteğe bağlı son kesme dönemi: kesmeye başlama kilosu ve tarihi (varsayılan tartıdan 3 gün önce) | P2 |
+| FR-37 | Resmi tartı kaydı; "tartıdan geçti / kilo kaçırıldı" gösterimi | P2 |
 
 ## Sağlık
 | ID | Gereksinim | Öncelik |
@@ -68,11 +70,13 @@
 | BR-04 | Dövüşçü başına tek aktif dövüş kampı; bitiş ≥ başlangıç |
 | BR-05 | Günde en çok bir sabah, bir akşam tartısı; ikinci giriş günceller |
 | BR-06 | Kilo 30–200, RPE 1–10, yorgunluk 1–5, ağrı 1–10, şiddet 1–5 |
-| BR-07 | Kilo uyarısı: sabah tartısı günün hedefinin %2 üstünde **veya** sabah tartıları arasında 7 günde %1,5'ten fazla düşüş. Uygulama sabitidir, tıbbi ölçüt değildir |
+| BR-07 | Kilo uyarısı: sabah tartısı günün hedefinin %2 üstünde **veya** sabah tartıları arasında 7 günde %1,5'ten fazla düşüş. Uygulama sabitidir, tıbbi ölçüt değildir. Son kesme dönemindeki tartılarda uyarı ve bildirim yoktur (BR-12) |
 | BR-08 | Aktif "Sparring Yasak" bayrağında sparring kaydı açılamaz |
 | BR-09 | Takımdan çıkan üye takım verisine erişemez; dövüşçü yalnız kendi geçmiş kayıtlarını okur |
 | BR-10 | Raunt numarası sparring içinde benzersiz |
 | BR-11 | Eski sürüme dayanan güncelleme reddedilir; kullanıcıya "kayıt değişti, yenile" gösterilir |
+| BR-12 | Kampın bitiş tarihi resmi tartı günüdür. Son kesme isteğe bağlıdır; kesme başlangıcı kamp başlangıcıyla bitiş arasında (bitiş hariç), kesmeye başlama kilosu hedef kilo ile başlangıç kilosu arasındadır. Kesme başlangıcından tartı gününe kadar BR-07 uygulanmaz. Uygulama kesme yöntemi önermez |
+| BR-13 | Resmi tartıyı yalnız Baş Antrenör girer ve düzeltir. Kampın hedef kilosunun üstündeki her değer "kilo kaçırıldı" sayılır (tolerans yok) |
 
 ## Fonksiyonel olmayan
 | ID | Gereksinim |

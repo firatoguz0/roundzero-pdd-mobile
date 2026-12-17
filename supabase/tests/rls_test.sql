@@ -327,6 +327,44 @@ insert into tap (line) select is((select f.status || '/' || c.status from public
 insert into tap (line) select throws_ok($q$select public.cancel_camp('30000000-0000-4000-8000-000000000005')$q$, '23514', null, 'SEC-24 iptal edilen kamp yeniden iptal edilemez');
 insert into tap (line) select throws_ok($q$select public.update_camp('30000000-0000-4000-8000-000000000005', 1, current_date - 7, current_date + 30, 71, 'not', '[{"target_date":"2030-01-01","target_kg":72}]'::jsonb)$q$, '23514', null, 'SEC-24 iptal edilen kamp değiştirilemez');
 
+-- ── SEC-25 Son kesme (0012) ────────────────────────────────────────────
+-- B kampı: başlangıç 80 kg, hedef 70 kg, bitiş (tartı günü) bugün + 30
+select pg_temp.login('00000000-0000-4000-8000-000000000006');
+insert into tap (line) select throws_ok($q$select public.update_camp('30000000-0000-4000-8000-000000000007', 1, current_date - 7, current_date + 30, 70, null, '[]'::jsonb, current_date + 27, 85)$q$, '23514', null, 'SEC-25 kesme kilosu başlangıç kilosundan büyük olamaz');
+insert into tap (line) select throws_ok($q$select public.update_camp('30000000-0000-4000-8000-000000000007', 1, current_date - 7, current_date + 30, 70, null, '[]'::jsonb, current_date + 30, 72)$q$, '23514', null, 'SEC-25 kesme tartı gününde başlayamaz');
+insert into tap (line) select throws_ok($q$select public.update_camp('30000000-0000-4000-8000-000000000007', 1, current_date - 7, current_date + 30, 70, null, '[]'::jsonb, current_date + 27, null)$q$, '23514', null, 'SEC-25 kesme tarihi kilosuz girilemez');
+insert into tap (line) select lives_ok($q$select public.update_camp('30000000-0000-4000-8000-000000000007', 1, current_date - 7, current_date + 30, 70, null,
+  jsonb_build_array(jsonb_build_object('target_date', current_date + 27, 'target_kg', 72),
+                    jsonb_build_object('target_date', current_date + 30, 'target_kg', 70)),
+  current_date + 27, 72)$q$, 'SEC-25 Baş Antrenör kesmeli plan kaydeder');
+select pg_temp.login('00000000-0000-4000-8000-000000000007');
+-- İkisi de günün hedefinin (72) %2'sinden fazla üstünde; ikincisi kesme döneminde
+insert into weight_logs (id, team_id, fighter_id, log_date, period, weight_kg) values
+  ('50000000-0000-4000-8000-000000000001', 'bbbbbbbb-0000-4000-8000-000000000001', '00000000-0000-4000-8000-000000000007', current_date, 'morning', 80),
+  ('50000000-0000-4000-8000-000000000002', 'bbbbbbbb-0000-4000-8000-000000000001', '00000000-0000-4000-8000-000000000007', current_date + 28, 'morning', 80);
+reset role;
+insert into tap (line) select is((select count(*) from public.notifications where type = 'weight' and related_id = '50000000-0000-4000-8000-000000000001'), 1::bigint, 'SEC-25 kesmeden önce hedef üstü tartı bildirim üretir');
+insert into tap (line) select is((select count(*) from public.notifications where type = 'weight' and related_id = '50000000-0000-4000-8000-000000000002'), 0::bigint, 'SEC-25 kesme döneminde bildirim yok');
+
+-- ── SEC-26 Resmi tartı (0012) ──────────────────────────────────────────
+select pg_temp.login('00000000-0000-4000-8000-000000000007');
+insert into tap (line) select throws_ok($q$
+  insert into public.weight_logs (team_id, fighter_id, log_date, period, weight_kg)
+  values ('bbbbbbbb-0000-4000-8000-000000000001', '00000000-0000-4000-8000-000000000007', current_date + 30, 'weigh_in', 70)
+$q$, '42501', null, 'SEC-26 dövüşçü resmi tartı giremez');
+select pg_temp.login('00000000-0000-4000-8000-000000000006');
+insert into tap (line) select lives_ok($q$
+  insert into public.weight_logs (team_id, fighter_id, camp_id, log_date, period, weight_kg)
+  values ('bbbbbbbb-0000-4000-8000-000000000001', '00000000-0000-4000-8000-000000000007',
+          '30000000-0000-4000-8000-000000000007', current_date + 30, 'weigh_in', 70.5)
+$q$, 'SEC-26 Baş Antrenör resmi tartı girer');
+select pg_temp.login('00000000-0000-4000-8000-000000000007');
+insert into tap (line) select is((select count(*) from weight_logs where period = 'weigh_in'), 1::bigint, 'SEC-26 dövüşçü kendi resmi tartısını görür');
+insert into tap (line) select is_empty($q$update public.weight_logs set weight_kg = 69 where period = 'weigh_in' returning 1$q$, 'SEC-26 dövüşçü resmi tartıyı değiştiremez');
+insert into tap (line) select is_empty($q$delete from public.weight_logs where period = 'weigh_in' returning 1$q$, 'SEC-26 dövüşçü resmi tartıyı silemez');
+select pg_temp.login('00000000-0000-4000-8000-000000000003');
+insert into tap (line) select is((select count(*) from weight_logs where period = 'weigh_in'), 0::bigint, 'SEC-26 branş antrenörü resmi tartıyı görmez');
+
 -- ── Rapor ──────────────────────────────────────────────────────────────
 reset role;
 do $$

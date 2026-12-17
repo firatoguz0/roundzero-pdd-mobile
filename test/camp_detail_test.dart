@@ -7,14 +7,20 @@ import 'package:roundzero/models/fight_camp.dart';
 
 import 'helpers/fakes.dart';
 
-FightCamp _camp({String status = 'active', String? result}) => FightCamp(
+FightCamp _camp({
+  String status = 'active',
+  String? result,
+  DateTime? endDate,
+  double? weighInKg,
+}) => FightCamp(
   id: 'c1',
   fighterId: 'u3',
   fightId: 'f1',
   version: 4,
   status: status,
   startDate: DateTime(2026, 12, 1),
-  endDate: DateTime(2030, 1, 20),
+  endDate: endDate ?? DateTime(2030, 1, 20),
+  weighInKg: weighInKg,
   eventName: 'Kafes 12',
   fightDate: DateTime(2030, 1, 20),
   opponentId: 'o1',
@@ -107,6 +113,55 @@ void main() {
       await tester.tap(find.widgetWithText(FilledButton, 'İptal et'));
       await tester.pumpAndSettle();
       expect(app.camps.cancelled, ['c1']);
+    });
+  });
+
+  group('resmi tartı', () {
+    final past = DateTime(2026, 12, 2);
+
+    testWidgets('tartı gününden önce girilemez', (tester) async {
+      await _open(tester, '/camps/c1');
+      expect(find.text('Resmi tartı gir'), findsNothing);
+    });
+
+    testWidgets('Baş Antrenör virgüllü kiloyu kaydeder', (tester) async {
+      final app = await _open(tester, '/camps/c1', camp: _camp(endDate: past));
+      await tester.tap(find.text('Resmi tartı gir'));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextFormField), '70,8');
+      await tester.tap(find.widgetWithText(FilledButton, 'Kaydet'));
+      await tester.pumpAndSettle();
+      expect(app.camps.weighIns.single, (campId: 'c1', kg: 70.8));
+    });
+
+    testWidgets('hedef üstü "kaçırıldı", hedef "geçti"', (tester) async {
+      await _open(
+        tester,
+        '/camps/c1',
+        camp: _camp(endDate: past, weighInKg: 70.8),
+      );
+      expect(find.text('Kilo kaçırıldı: +0.8 kg'), findsOneWidget);
+    });
+
+    testWidgets('hedefe eşit tartı geçer; fizyo düzeltemez', (tester) async {
+      await _open(
+        tester,
+        '/camps/c1',
+        role: TeamRole.physio,
+        camp: _camp(endDate: past, weighInKg: 70),
+      );
+      expect(find.text('Tartıdan geçti'), findsOneWidget);
+      expect(find.text('Resmi tartıyı düzelt'), findsNothing);
+    });
+
+    testWidgets('branş antrenörü tartı sonucunu görmez', (tester) async {
+      await _open(
+        tester,
+        '/camps/c1',
+        role: TeamRole.assistantCoach,
+        camp: _camp(endDate: past, weighInKg: 70.8),
+      );
+      expect(find.textContaining('Kilo kaçırıldı'), findsNothing);
     });
   });
 
