@@ -45,7 +45,7 @@ Kamp detayındaki Antrenman ve Sparring sekmeleri dövüşçünün tüm kayıtla
 - [ ] Adım 12'de: raporlar (`0004` view'ları `camp_id` ile topluyor) kampın tarih aralığına göre hesaplanmalı; `camp_id` kamp açılmadan önceki kayıtlarda boş
 
 ## Sıradaki adım
-(9-0), (a)+(b) ve kamp düzeltmesi commit edildi (`cf60f59`, `f23b938`, `3202855`; kayıtlar `1b52b52`). (c) ve (d) yazıldı, emülatörde denenecek; sonra commit. Ardından adım 10 (rakip analizi, 9B). Her parçaya başlamadan kullanıcı onayı alınır.
+(9-0), (a)+(b) ve kamp düzeltmesi commit edildi (`cf60f59`, `f23b938`, `3202855`; kayıtlar `1b52b52`). Adım 9 tamamlandı; (c)–(e) commit edildi (`5c0b12a`, `4a01b7c`). Ardından adım 10 (rakip analizi, 9B). Her parçaya başlamadan kullanıcı onayı alınır.
 
 ## Adım 4 parçaları
 `docs/prompts/user-management.md` — takım, davet, profil (S05, S07, S08, S10–S12). **Parçalara bölündü** (karar 15.12.2026). Her parça (a, b, c, d) bitince commit + push (karar 16.12.2026):

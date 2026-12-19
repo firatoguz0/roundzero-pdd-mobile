@@ -13,7 +13,7 @@ Her çalıştırmadan sonra bir satır ekle. Prompt metni değişirse sürümün
 | 2026-12-17 | 06 weight-cut | v2 | Claude Code / Sonnet 5.5, Opus 5.5 | 170 test, emülatörde denendi | `0012` SQL Editor'den yüklendi | 01, 02, 04, 06, 07, 08, modules/fight-camp, modules/weight-cut | e6c8069, aceac25, 53745e9 |
 | 2026-12-17 | 07 training-sparring | v2 | Claude Code / Sonnet 5.5, Opus 5.5 | 206 test, `rls_test.sql` 124/124, emülatörde denendi | `0013` SQL Editor'den yüklendi | 05, 06, 08, modules/training-sparring | f4ba010, 38bfe9e, 255fb2f |
 | 2026-12-18 | 08 injury (9-0, a, b) ve kamp çakışması | v2 → v3 | Claude Code / Sonnet 5.5, Opus 5.5 | 229 test, `rls_test.sql` 135/135; bayraklar (c) kaldı | `0014`, `0015` SQL Editor'den yüklendi | 01, 02, 04, 05, 06, 07, 08, modules/injury, modules/fight-camp, modules/training-sparring | `cf60f59`, `f23b938`, `3202855`, `1b52b52` |
-| 2026-12-19 | 08 injury (c) bayraklar, S17 Sağlık sekmesi, bayrak çakışması | v4 | Claude Code / Sonnet 5.5 | 246 test, analyze temiz; `rls_test.sql` 141/141 | `0016` SQL Editor'den yüklendi | 04, 05, 06, 07, 08, modules/injury, modules/fight-camp | henüz commit yok |
+| 2026-12-19 | 08 injury (c) bayraklar, S17 Sağlık sekmesi, bayrak çakışması | v4 | Claude Code / Sonnet 5.5 | 246 test, analyze temiz; `rls_test.sql` 141/141 | `0016` SQL Editor'den yüklendi | 04, 05, 06, 07, 08, modules/injury, modules/fight-camp | `5c0b12a`, `4a01b7c` |
 
 ## Çalıştırma notları
 Her prompt'un etkisi, sonradan istenenler ve düzeltmeler.
