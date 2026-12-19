@@ -8,6 +8,7 @@ import 'package:roundzero/core/router/screens.dart';
 const _forbidden = <TeamRole, Set<String>>{
   TeamRole.headCoach: {'/pain/new', '/health/injuries/new'},
   TeamRole.assistantCoach: {
+    '/health/restrictions/new',
     '/team/members/ornek',
     '/team/invites',
     '/camps/edit',
@@ -34,6 +35,7 @@ const _forbidden = <TeamRole, Set<String>>{
     '/fights/ornek/analysis',
   },
   TeamRole.fighter: {
+    '/health/restrictions/new',
     '/team/members/ornek',
     '/team/invites',
     '/fighters',

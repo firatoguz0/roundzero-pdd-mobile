@@ -111,17 +111,26 @@ class _HealthList extends StatelessWidget {
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 88),
       children: [
+        Card(
+          child: ListTile(
+            leading: const Icon(Icons.flag_circle_outlined),
+            title: const Text('Kısıtlama bayrakları'),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => context.push('/health/restrictions'),
+          ),
+        ),
+        const SizedBox(height: 16),
         Text('Sakatlıklar', style: titles),
         const SizedBox(height: 8),
         if (active.isEmpty) const Text('Aktif sakatlık yok'),
         for (final injury in active)
-          _InjuryCard(injury: injury, name: names[injury.fighterId]),
+          InjuryCard(injury: injury, name: names[injury.fighterId]),
         if (healed.isNotEmpty) ...[
           const SizedBox(height: 16),
           Text('İyileşenler', style: titles),
           const SizedBox(height: 8),
           for (final injury in healed)
-            _InjuryCard(injury: injury, name: names[injury.fighterId]),
+            InjuryCard(injury: injury, name: names[injury.fighterId]),
         ],
         const SizedBox(height: 24),
         Text(isFighter ? 'Ağrı bildirimlerim' : 'Ağrı bildirimleri', style: titles),
@@ -129,7 +138,7 @@ class _HealthList extends StatelessWidget {
         if (data.reports.isEmpty)
           Text(isFighter ? 'Henüz ağrı bildirmedin.' : 'Ağrı bildirimi yok.'),
         for (final report in data.reports)
-          _PainCard(
+          PainCard(
             report: report,
             fighterName: canReview ? names[report.fighterId] : null,
             canReview: canReview,
@@ -139,8 +148,8 @@ class _HealthList extends StatelessWidget {
   }
 }
 
-class _InjuryCard extends StatelessWidget {
-  const _InjuryCard({required this.injury, required this.name});
+class InjuryCard extends StatelessWidget {
+  const InjuryCard({super.key, required this.injury, required this.name});
 
   final Injury injury;
   final String? name;
@@ -163,8 +172,9 @@ class _InjuryCard extends StatelessWidget {
   }
 }
 
-class _PainCard extends ConsumerStatefulWidget {
-  const _PainCard({
+class PainCard extends ConsumerStatefulWidget {
+  const PainCard({
+    super.key,
     required this.report,
     required this.fighterName,
     required this.canReview,
@@ -175,10 +185,10 @@ class _PainCard extends ConsumerStatefulWidget {
   final bool canReview;
 
   @override
-  ConsumerState<_PainCard> createState() => _PainCardState();
+  ConsumerState<PainCard> createState() => _PainCardState();
 }
 
-class _PainCardState extends ConsumerState<_PainCard> {
+class _PainCardState extends ConsumerState<PainCard> {
   bool _busy = false;
 
   Future<void> _review() async {

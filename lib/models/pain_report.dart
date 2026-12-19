@@ -63,6 +63,11 @@ const maxPain = 10;
 /// Yalnız arayüz içindir; asıl kontrol RLS'tedir (`0014`).
 bool canWriteInjury(TeamRole role) => role == TeamRole.physio;
 
+/// Kısıtlama bayrağını Fizyo ve Baş Antrenör koyar ve kapatır; herkes görür.
+/// Yalnız arayüz içindir; asıl kontrol RLS'tedir.
+bool canWriteRestriction(TeamRole role) =>
+    role == TeamRole.headCoach || role == TeamRole.physio;
+
 /// Sakatlık durumları (`injuries.status`, `injury_updates.status`).
 const injuryActive = 'active';
 const injuryRecovering = 'recovering';

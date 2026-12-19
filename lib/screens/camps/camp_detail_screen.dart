@@ -15,6 +15,7 @@ import '../../widgets/auth_form_scaffold.dart';
 import '../../widgets/confirm_dialog.dart';
 import '../../widgets/empty_state.dart';
 import '../../widgets/kg_dialog.dart';
+import '../health/camp_health_view.dart';
 import '../sparring/sparring_list_view.dart';
 import '../training/training_week_view.dart';
 import '../weight/weight_view.dart';
@@ -96,6 +97,12 @@ class CampDetailScreen extends ConsumerWidget {
                           fighterId: camp.fighterId,
                           within: _range(camp),
                           readOnly: !camp.isOpen,
+                        )
+                      else if (s == 'Sağlık')
+                        CampHealthView(
+                          key: ValueKey('health-${camp.id}'),
+                          teamId: team.teamId,
+                          camp: camp,
                         )
                       else
                         Center(child: Text('$s · Yapım aşamasında')),

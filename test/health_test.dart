@@ -1,11 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:supabase_flutter/supabase_flutter.dart' show PostgrestException;
 import 'package:roundzero/core/constants/team_role.dart';
 import 'package:roundzero/core/errors/app_failure.dart';
 import 'package:roundzero/core/router/app_router.dart';
 import 'package:roundzero/models/fighter.dart';
 import 'package:roundzero/models/fighter_profile.dart';
 import 'package:roundzero/models/pain_report.dart';
+import 'package:roundzero/models/sparring.dart';
+import 'package:roundzero/repositories/health_repository.dart';
 
 import 'helpers/fakes.dart';
 
@@ -37,6 +40,7 @@ Future<TestApp> _open(
   List<PainReport> reports = const [],
   List<Injury> injuries = const [],
   List<InjuryUpdate> updates = const [],
+  List<Restriction> restrictions = const [],
   AppFailure? failure,
   String userId = 'u2',
 }) async {
@@ -47,6 +51,7 @@ Future<TestApp> _open(
   app.health.reports = reports;
   app.health.injuries = [...injuries];
   app.health.updates = [...updates];
+  app.health.restrictions = [...restrictions];
   app.health.actionFailure = failure;
   app.fighters.fighters = [
     const Fighter(
@@ -339,6 +344,212 @@ void main() {
     testWidgets('olmayan sakatlık için boş durum', (tester) async {
       await _open(tester, TeamRole.physio, '/health/injuries/yok', userId: 'u3');
       expect(find.text('Sakatlık bulunamadı.'), findsOneWidget);
+    });
+  });
+
+  group('S28 kısıtlama bayrakları', () {
+    final today = DateUtils.dateOnly(DateTime.now());
+    Restriction flag(
+      String id, {
+      String level = noSparring,
+      DateTime? startsOn,
+      DateTime? endsOn,
+      String? note = 'Kontak yok',
+    }) => Restriction(
+      id: id,
+      fighterId: 'u2',
+      level: level,
+      startsOn: startsOn ?? today.subtract(const Duration(days: 3)),
+      endsOn: endsOn,
+      publicNote: note,
+    );
+
+    test('yalnız Fizyo ve Baş Antrenör bayrak koyar', () {
+      expect(canWriteRestriction(TeamRole.headCoach), isTrue);
+      expect(canWriteRestriction(TeamRole.physio), isTrue);
+      expect(canWriteRestriction(TeamRole.assistantCoach), isFalse);
+      expect(canWriteRestriction(TeamRole.fighter), isFalse);
+    });
+
+    test('çakışan bayrak hatası anlaşılır mesaja çevrilir', () {
+      expect(
+        HealthRepository.failure(
+          const PostgrestException(message: 'x', code: '23P01'),
+        ).message,
+        'Bu tarihlerde bu bayrak zaten var.',
+      );
+    });
+
+    test('bitiş günü bayrağa dahildir', () {
+      expect(flag('r', endsOn: today).endedBy(today), isFalse);
+      expect(
+        flag('r', endsOn: today.subtract(const Duration(days: 1))).endedBy(today),
+        isTrue,
+      );
+      expect(flag('r').endedBy(today), isFalse);
+    });
+
+    testWidgets('boşken "Aktif bayrak yok", Fizyo ekleyebilir', (tester) async {
+      await _open(tester, TeamRole.physio, '/health/restrictions', userId: 'u3');
+      expect(find.text('Aktif bayrak yok'), findsOneWidget);
+      expect(find.text('Bayrak ekle'), findsOneWidget);
+    });
+
+    testWidgets('Fizyo dövüşçü ve seviye seçip kaydeder', (tester) async {
+      final app = await _open(
+        tester,
+        TeamRole.physio,
+        '/health/restrictions/new',
+        userId: 'u3',
+      );
+      await _tap(tester, 'Kaydet');
+      expect(find.text('Dövüşçü seç.'), findsOneWidget);
+      await tester.tap(find.byType(DropdownButtonFormField<String>));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Ali Yılmaz').last);
+      await tester.pumpAndSettle();
+      await _tap(tester, 'Kaydet');
+      expect(find.text('Seviyeyi seç.'), findsOneWidget);
+      await _tap(tester, 'Sparring Yasak');
+      expect(find.text('Tıbbi detay yazma: bu notu tüm ekip görür.'), findsOneWidget);
+      await tester.enterText(find.byType(TextField).last, 'Kontak yok');
+      await _tap(tester, 'Kaydet');
+      final saved = app.health.createdRestrictions.single;
+      expect(
+        (saved.fighterId, saved.level, saved.startsOn, saved.endsOn, saved.note),
+        ('u2', noSparring, today, null, 'Kontak yok'),
+      );
+      // Kayıttan sonra listeye dönülür ve yeni bayrak görünür.
+      expect(find.text('Ali Yılmaz · Sparring Yasak'), findsOneWidget);
+    });
+
+    testWidgets('Baş Antrenör bayrağı bitirir; bugün son gün olur', (
+      tester,
+    ) async {
+      final app = await _open(
+        tester,
+        TeamRole.headCoach,
+        '/health/restrictions',
+        restrictions: [flag('r1')],
+        userId: 'u1',
+      );
+      await _tap(tester, 'Bitir');
+      await tester.tap(find.text('OK'));
+      await tester.pumpAndSettle();
+      final ended = app.health.endedRestrictions.single;
+      expect((ended.id, ended.endsOn), ('r1', today));
+      expect(find.text('Bitişi değiştir'), findsOneWidget);
+    });
+
+    testWidgets('biten bayrak ayrı listelenir', (tester) async {
+      await _open(
+        tester,
+        TeamRole.physio,
+        '/health/restrictions',
+        restrictions: [
+          flag('r1', endsOn: today.subtract(const Duration(days: 1))),
+        ],
+        userId: 'u3',
+      );
+      expect(find.text('Aktif bayrak yok'), findsOneWidget);
+      expect(find.text('Biten bayraklar'), findsOneWidget);
+      expect(find.text('Bitir'), findsNothing);
+      expect(find.text('Bitişi değiştir'), findsNothing);
+    });
+
+    for (final role in [TeamRole.assistantCoach, TeamRole.fighter]) {
+      testWidgets('${role.label} yalnız görür', (tester) async {
+        await _open(
+          tester,
+          role,
+          '/health/restrictions',
+          restrictions: [flag('r1')],
+        );
+        expect(find.textContaining('Sparring Yasak'), findsOneWidget);
+        expect(find.text('Bayrak ekle'), findsNothing);
+        expect(find.text('Bitir'), findsNothing);
+      });
+    }
+
+    testWidgets('Branş Antrenörü ana sayfadan açar, teşhis görmez', (
+      tester,
+    ) async {
+      await _open(
+        tester,
+        TeamRole.assistantCoach,
+        '/home',
+        restrictions: [flag('r1')],
+        injuries: [_injury('i1')],
+      );
+      await _tap(tester, 'Kısıtlama bayrakları');
+      expect(find.textContaining('Kontak yok'), findsOneWidget);
+      expect(find.textContaining('Bağ zorlanması'), findsNothing);
+      // Geri dönüş Sağlık ekranına değil ana sayfaya olur.
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+      expect(find.text('S06 · Yapım aşamasında'), findsOneWidget);
+    });
+
+    testWidgets('dövüşçü ana sayfasında aktif bayrağı görür', (tester) async {
+      await _open(
+        tester,
+        TeamRole.fighter,
+        '/home',
+        restrictions: [flag('r1', level: lightContact), flag('r2')],
+      );
+      // En ağır bayrak gösterilir.
+      expect(find.text('Sparring yapman yasak'), findsOneWidget);
+      await _tap(tester, 'Sparring yapman yasak');
+      // Listede kendi iki bayrağını da görür, adsız.
+      expect(find.text('Sparring Yasak'), findsOneWidget);
+      expect(find.text('Hafif Temas'), findsOneWidget);
+      expect(find.text('Bayrak ekle'), findsNothing);
+    });
+
+    testWidgets('bitmiş veya başlamamış bayrak ana sayfada görünmez', (
+      tester,
+    ) async {
+      await _open(
+        tester,
+        TeamRole.fighter,
+        '/home',
+        restrictions: [
+          flag('r1', endsOn: today.subtract(const Duration(days: 1))),
+          flag('r2', startsOn: today.add(const Duration(days: 2))),
+        ],
+      );
+      expect(find.text('Sparring yapman yasak'), findsNothing);
+    });
+
+    testWidgets('sakatlık detayından "Bayrak koy" dövüşçüyü seçili getirir', (
+      tester,
+    ) async {
+      final app = await _open(
+        tester,
+        TeamRole.headCoach,
+        '/health/injuries/i1',
+        injuries: [_injury('i1')],
+        userId: 'u1',
+      );
+      await _tap(tester, 'Bayrak koy');
+      await _tap(tester, 'Hafif Temas');
+      await _tap(tester, 'Kaydet');
+      expect(app.health.createdRestrictions.single.fighterId, 'u2');
+      expect(find.text('Sakatlık detayı'), findsOneWidget);
+    });
+
+    testWidgets('kayıt hatasında form korunur', (tester) async {
+      final app = await _open(
+        tester,
+        TeamRole.physio,
+        '/health/restrictions/new?fighter=u2',
+        failure: const AppFailure('Bağlantı yok.'),
+        userId: 'u3',
+      );
+      await _tap(tester, 'Hafif Temas');
+      await _tap(tester, 'Kaydet');
+      expect(find.text('Bağlantı yok.'), findsOneWidget);
+      expect(app.health.createdRestrictions, isEmpty);
     });
   });
 }

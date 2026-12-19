@@ -8,6 +8,7 @@ import '../../models/sparring.dart';
 import '../../providers/fighter_provider.dart';
 import '../../providers/sparring_provider.dart';
 import '../../providers/team_provider.dart';
+import '../../widgets/restriction_banner.dart';
 import '../../widgets/auth_form_scaffold.dart';
 import '../../widgets/empty_state.dart';
 
@@ -173,7 +174,12 @@ class _SparringPlanFormState extends ConsumerState<SparringPlanForm> {
             gap,
           ],
           if (restriction != null) ...[
-            _RestrictionBanner(restriction),
+            RestrictionBanner(
+              restriction,
+              title: banned
+                  ? 'Dövüşçüde sparring yasağı var'
+                  : 'Hafif temas: yalnız hafif sparring',
+            ),
             gap,
           ],
           TextFormField(
@@ -229,39 +235,6 @@ class _SparringPlanFormState extends ConsumerState<SparringPlanForm> {
             ),
           ),
         ],
-      ),
-    );
-  }
-}
-
-class _RestrictionBanner extends StatelessWidget {
-  const _RestrictionBanner(this.restriction);
-
-  final Restriction restriction;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-    final banned = restriction.level == noSparring;
-    return Card(
-      color: colors.errorContainer,
-      child: ListTile(
-        leading: Icon(
-          banned ? Icons.block : Icons.warning_amber,
-          color: colors.onErrorContainer,
-        ),
-        title: Text(
-          banned
-              ? 'Dövüşçüde sparring yasağı var'
-              : 'Hafif temas: yalnız hafif sparring',
-          style: TextStyle(color: colors.onErrorContainer),
-        ),
-        subtitle: restriction.publicNote == null
-            ? null
-            : Text(
-                restriction.publicNote!,
-                style: TextStyle(color: colors.onErrorContainer),
-              ),
       ),
     );
   }

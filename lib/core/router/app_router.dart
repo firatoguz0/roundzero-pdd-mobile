@@ -17,6 +17,8 @@ import '../../screens/health/health_screen.dart';
 import '../../screens/health/injury_detail_screen.dart';
 import '../../screens/health/injury_form_screen.dart';
 import '../../screens/health/pain_form_screen.dart';
+import '../../screens/health/restriction_form_screen.dart';
+import '../../screens/health/restrictions_screen.dart';
 import '../../screens/home_screen.dart';
 import '../../screens/opponents/opponent_detail_screen.dart';
 import '../../screens/opponents/opponent_list_screen.dart';
@@ -163,7 +165,6 @@ List<RouteBase> _branchRoutes(AppTab tab) => switch (tab) {
           builder: (_, state) =>
               InjuryDetailScreen(injuryId: state.pathParameters['id']!),
         ),
-        _page('restrictions', 'S28', 'Kısıtlama bayrakları'),
       ],
     ),
   ],
@@ -224,6 +225,20 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: '/onboarding', builder: (_, _) => const OnboardingScreen()),
       GoRoute(path: '/settings', builder: (_, _) => const SettingsScreen()),
       _page('/notifications', 'S09', 'Bildirimler'),
+      // Sağlık sekmesi olmayan Branş Antrenörü de açabildiği için sekme
+      // dışında; geri tuşu gelinen ekrana döner.
+      GoRoute(
+        path: '/health/restrictions',
+        builder: (_, _) => const RestrictionsScreen(),
+        routes: [
+          GoRoute(
+            path: 'new',
+            builder: (_, state) => RestrictionFormScreen(
+              fighterId: state.uri.queryParameters['fighter'],
+            ),
+          ),
+        ],
+      ),
       GoRoute(path: '/daily', builder: (_, _) => const DailyEntryScreen()),
       GoRoute(path: '/pain/new', builder: (_, _) => const PainFormScreen()),
       _page('/fights/:id/analysis', 'S31', 'Raunt analizi'),

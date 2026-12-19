@@ -663,6 +663,72 @@ class FakeHealthRepository implements HealthRepository {
   final reviewed = <String>[];
   List<Injury> injuries = [];
   List<InjuryUpdate> updates = [];
+  List<Restriction> restrictions = [];
+  final createdRestrictions =
+      <
+        ({
+          String fighterId,
+          String level,
+          DateTime startsOn,
+          DateTime? endsOn,
+          String? note,
+        })
+      >[];
+  final endedRestrictions = <({String id, DateTime endsOn})>[];
+
+  @override
+  Future<List<Restriction>> fetchRestrictions(String teamId) async =>
+      restrictions;
+
+  @override
+  Future<void> createRestriction({
+    required String teamId,
+    required String fighterId,
+    required String level,
+    required DateTime startsOn,
+    DateTime? endsOn,
+    String? publicNote,
+  }) async {
+    if (actionFailure != null) throw actionFailure!;
+    createdRestrictions.add((
+      fighterId: fighterId,
+      level: level,
+      startsOn: startsOn,
+      endsOn: endsOn,
+      note: publicNote,
+    ));
+    restrictions = [
+      Restriction(
+        id: 'r${restrictions.length}',
+        fighterId: fighterId,
+        level: level,
+        startsOn: startsOn,
+        endsOn: endsOn,
+        publicNote: publicNote,
+      ),
+      ...restrictions,
+    ];
+  }
+
+  @override
+  Future<void> endRestriction(String id, DateTime endsOn) async {
+    if (actionFailure != null) throw actionFailure!;
+    endedRestrictions.add((id: id, endsOn: endsOn));
+    restrictions = [
+      for (final r in restrictions)
+        if (r.id == id)
+          Restriction(
+            id: r.id,
+            fighterId: r.fighterId,
+            level: r.level,
+            startsOn: r.startsOn,
+            endsOn: endsOn,
+            publicNote: r.publicNote,
+          )
+        else
+          r,
+    ];
+  }
   final createdInjuries = <
     ({String fighterId, int categoryId, int severity, String? note})
   >[];
@@ -747,7 +813,19 @@ class FakeHealthRepository implements HealthRepository {
   Future<List<InjuryCategory>> fetchCategories() async => categories;
 
   @override
-  Future<List<PainReport>> fetchPainReports(String teamId) async => reports;
+  Future<List<PainReport>> fetchPainReports(
+    String teamId, {
+    String? fighterId,
+    DateTime? from,
+    DateTime? to,
+  }) async => [
+    for (final r in reports)
+      if ((fighterId == null || r.fighterId == fighterId) &&
+          (from == null || !r.createdAt.isBefore(from)) &&
+          (to == null ||
+              r.createdAt.isBefore(DateTime(to.year, to.month, to.day + 1))))
+        r,
+  ];
 
   @override
   Future<void> reportPain({

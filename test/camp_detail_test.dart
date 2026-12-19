@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:roundzero/core/constants/team_role.dart';
+import 'package:roundzero/models/pain_report.dart';
 import 'package:roundzero/core/errors/app_failure.dart';
 import 'package:roundzero/core/router/app_router.dart';
 import 'package:roundzero/models/fight_camp.dart';
@@ -61,6 +62,9 @@ Future<TestApp> _open(
   FightCamp? camp,
   List<TrainingSession> trainings = const [],
   List<SparringSession> sparrings = const [],
+  List<Restriction> restrictions = const [],
+  List<Injury> injuries = const [],
+  List<PainReport> reports = const [],
 }) async {
   tester.view.physicalSize = const Size(400, 2000);
   tester.view.devicePixelRatio = 1;
@@ -69,6 +73,9 @@ Future<TestApp> _open(
   app.camps.camps = [camp ?? _camp()];
   app.trainings.sessions = trainings;
   app.sparrings.sessions = sparrings;
+  app.health.restrictions = [...restrictions];
+  app.health.injuries = [...injuries];
+  app.health.reports = [...reports];
   await app.pump(tester);
   app.container.read(routerProvider).go(path);
   await tester.pumpAndSettle();
@@ -259,6 +266,127 @@ void main() {
     expect(camp.targets.map((t) => t.kg), [74.5, 73]);
     expect(camp.rounds, 5);
     expect(camp.targetKg, 70.3);
+  });
+
+  group('Sağlık sekmesi', () {
+    final today = DateUtils.dateOnly(DateTime.now());
+    DateTime ago(int days) => today.subtract(Duration(days: days));
+
+    Restriction flag(
+      String note,
+      DateTime start, {
+      DateTime? end,
+      String fighter = 'u3',
+    }) => Restriction(
+      id: note,
+      fighterId: fighter,
+      level: noSparring,
+      startsOn: start,
+      endsOn: end,
+      publicNote: note,
+    );
+
+    Injury injury(String region, DateTime day, {String? status}) => Injury(
+      id: region,
+      fighterId: 'u3',
+      categoryName: region,
+      severity: 2,
+      status: status ?? injuryActive,
+      occurredOn: day,
+    );
+
+    PainReport pain(String note, DateTime at, {String fighter = 'u3'}) =>
+        PainReport(
+          id: note,
+          fighterId: fighter,
+          categoryName: 'Diz',
+          painLevel: 5,
+          note: note,
+          isNew: true,
+          createdAt: at,
+        );
+
+    final flags = [
+      flag('Kamp bayrağı', ago(10), end: ago(8)),
+      flag('Eski bayrak', ago(60), end: ago(40)),
+      flag('Sonraki bayrak', today),
+      flag('Başkasının bayrağı', ago(10), fighter: 'u9'),
+    ];
+    final injuries = [
+      injury('Omuz', ago(10)),
+      injury('Bilek', ago(40)),
+      injury('Dirsek', ago(50), status: injuryHealed),
+    ];
+    final reports = [
+      pain('Kamp ağrısı', ago(5).add(const Duration(hours: 9))),
+      pain('Kamp öncesi ağrı', ago(30)),
+      pain('Başkasının ağrısı', ago(5), fighter: 'u9'),
+    ];
+
+    Future<void> open(WidgetTester tester, FightCamp camp) async {
+      await _open(
+        tester,
+        '/camps/c1',
+        camp: camp,
+        restrictions: flags,
+        injuries: injuries,
+        reports: reports,
+      );
+      await tester.ensureVisible(find.widgetWithText(Tab, 'Sağlık'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(Tab, 'Sağlık'));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('biten kamp yalnız kendi tarihlerini gösterir', (tester) async {
+      await open(
+        tester,
+        _camp(
+          status: 'completed',
+          result: 'win',
+          startDate: ago(20),
+          endDate: ago(3),
+        ),
+      );
+      expect(find.textContaining('Kamp bayrağı'), findsOneWidget);
+      expect(find.textContaining('Eski bayrak'), findsNothing);
+      expect(find.textContaining('Sonraki bayrak'), findsNothing);
+      expect(find.textContaining('Başkasının'), findsNothing);
+      expect(find.text('Omuz'), findsOneWidget);
+      expect(find.text('Bilek'), findsNothing);
+      expect(find.textContaining('Kamp ağrısı'), findsOneWidget);
+      expect(find.textContaining('Kamp öncesi ağrı'), findsNothing);
+      // Yalnız görüntüleme.
+      expect(find.text('İncelendi'), findsNothing);
+      expect(find.text('Bitir'), findsNothing);
+      expect(find.text('Bitişi değiştir'), findsNothing);
+    });
+
+    testWidgets('açık kampta önceden kalan iyileşmemiş sakatlık da görünür', (
+      tester,
+    ) async {
+      await open(
+        tester,
+        _camp(startDate: ago(20), endDate: today.add(const Duration(days: 20))),
+      );
+      expect(find.text('Omuz'), findsOneWidget);
+      expect(find.text('Bilek'), findsOneWidget);
+      expect(find.text('Dirsek'), findsNothing);
+      await tester.tap(find.text('Omuz'));
+      await tester.pumpAndSettle();
+      expect(find.widgetWithText(AppBar, 'Sakatlık detayı'), findsOneWidget);
+    });
+
+    testWidgets('kayıt yokken boş metinler', (tester) async {
+      await _open(tester, '/camps/c1');
+      await tester.ensureVisible(find.widgetWithText(Tab, 'Sağlık'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(Tab, 'Sağlık'));
+      await tester.pumpAndSettle();
+      expect(find.text('Bu kampta bayrak yok'), findsOneWidget);
+      expect(find.text('Bu kampta sakatlık yok'), findsOneWidget);
+      expect(find.text('Bu kampta ağrı bildirimi yok'), findsOneWidget);
+    });
   });
 
   group('kamp içeriği tarih aralığından gelir (BR-04)', () {

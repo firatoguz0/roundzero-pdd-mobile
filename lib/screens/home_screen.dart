@@ -4,11 +4,16 @@ import 'package:go_router/go_router.dart';
 
 import '../core/constants/team_role.dart';
 import '../core/router/route_access.dart';
+import '../models/sparring.dart';
 import '../providers/active_role_provider.dart';
+import '../providers/health_provider.dart';
+import '../providers/team_provider.dart';
+import '../widgets/restriction_banner.dart';
 import '../widgets/team_switcher.dart';
 
-/// S06 — Ana sayfa. Şimdilik takım seçici, Baş Antrenörün "Rakipler" ve
-/// dövüşçünün "Günlük giriş" düğmesi var; rol ana sayfaları (dashboard-reporting adımı) sonra eklenecek.
+/// S06 — Ana sayfa. Şimdilik takım seçici, rolün alt menüde olmayan ekranlarına
+/// düğmeler ve dövüşçünün aktif kısıtlama uyarısı var; rol ana sayfaları
+/// (dashboard-reporting adımı) sonra eklenecek.
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
 
@@ -27,6 +32,9 @@ class HomeScreen extends ConsumerWidget {
         canAccess(role, AppTab.health.path) &&
         !role.tabs.contains(AppTab.health);
 
+    // Branş Antrenörü Sağlık'a giremez; bayrakları buradan açar.
+    final showFlags = role != null && !canAccess(role, AppTab.health.path);
+
     return Scaffold(
       body: SafeArea(
         child: Padding(
@@ -35,6 +43,7 @@ class HomeScreen extends ConsumerWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               const TeamSwitcher(),
+              if (role == TeamRole.fighter) const _FighterFlag(),
               const Expanded(
                 child: Center(child: Text('S06 · Yapım aşamasında')),
               ),
@@ -58,6 +67,12 @@ class HomeScreen extends ConsumerWidget {
                     role == TeamRole.fighter ? 'Sağlığım' : AppTab.health.label,
                   ),
                 ),
+              if (showFlags)
+                OutlinedButton.icon(
+                  onPressed: () => context.push('/health/restrictions'),
+                  icon: const Icon(Icons.flag_circle_outlined),
+                  label: const Text('Kısıtlama bayrakları'),
+                ),
               if (showOpponents)
                 OutlinedButton.icon(
                   onPressed: () => context.go(AppTab.opponents.path),
@@ -69,5 +84,39 @@ class HomeScreen extends ConsumerWidget {
         ),
       ),
     );
+  }
+}
+
+/// Dövüşçünün bugün geçerli en ağır bayrağı; yoksa hiçbir şey göstermez.
+class _FighterFlag extends ConsumerWidget {
+  const _FighterFlag();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final team = ref.watch(activeTeamProvider).value;
+    if (team == null) return const SizedBox.shrink();
+    final restrictions = restrictionsProvider(team.teamId);
+
+    return ref
+        .watch(restrictions)
+        .when(
+          loading: () => const SizedBox.shrink(),
+          // Uyarı sessizce kaybolmasın: yüklenemediği söylenir.
+          error: (_, _) => TextButton(
+            onPressed: () => ref.invalidate(restrictions),
+            child: const Text('Kısıtlamalar yüklenemedi · Tekrar dene'),
+          ),
+          data: (list) {
+            final active = restrictionOn(list, DateTime.now());
+            if (active == null) return const SizedBox.shrink();
+            return RestrictionBanner(
+              active,
+              title: active.level == noSparring
+                  ? 'Sparring yapman yasak'
+                  : 'Hafif temas: yalnız hafif sparring',
+              onTap: () => context.push('/health/restrictions'),
+            );
+          },
+        );
   }
 }

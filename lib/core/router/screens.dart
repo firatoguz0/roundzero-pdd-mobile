@@ -159,6 +159,13 @@ const screens = <ScreenInfo>[
     '/health/restrictions',
   ),
   ScreenInfo(
+    'S28',
+    'Yeni bayrak',
+    '/health/restrictions/new',
+    '/health/restrictions/new',
+    roles: {_head, _physio},
+  ),
+  ScreenInfo(
     'S29',
     'Rakipler',
     '/opponents',

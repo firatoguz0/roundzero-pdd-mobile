@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../core/errors/app_failure.dart';
 import '../../models/fight_camp.dart' show formatDate;
@@ -43,6 +44,7 @@ class InjuryDetailScreen extends ConsumerWidget {
               .firstOrNull
               ?.fullName,
           canWrite: canWrite,
+          canFlag: canWriteRestriction(team.role),
         ),
       ),
     );
@@ -54,11 +56,15 @@ class _Detail extends ConsumerWidget {
     required this.injury,
     required this.name,
     required this.canWrite,
+    required this.canFlag,
   });
 
   final Injury injury;
   final String? name;
   final bool canWrite;
+
+  /// Bayrak koyabilir (Fizyo ve Baş Antrenör).
+  final bool canFlag;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -82,6 +88,16 @@ class _Detail extends ConsumerWidget {
             ),
           ),
         ),
+        if (canFlag) ...[
+          const SizedBox(height: 8),
+          OutlinedButton.icon(
+            onPressed: () => context.push(
+              '/health/restrictions/new?fighter=${injury.fighterId}',
+            ),
+            icon: const Icon(Icons.flag_circle_outlined),
+            label: const Text('Bayrak koy'),
+          ),
+        ],
         const SizedBox(height: 16),
         Text('Güncellemeler', style: titles),
         const SizedBox(height: 8),

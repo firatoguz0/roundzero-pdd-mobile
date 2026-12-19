@@ -525,6 +525,44 @@ insert into tap (line) select throws_ok($q$
     1, current_date + 25, current_date + 60, 70, null, '[]'::jsonb)
 $q$, '23P01', null, 'SEC-31 kamp tarihi çakışacak şekilde değiştirilemez');
 
+-- ── SEC-32 Aynı seviyede çakışan bayrak açılamaz (0016) ────────────────
+-- 05'in SEC-28'de biten "no_sparring" bayrağı: (bugün-10) – dün.
+select pg_temp.login('00000000-0000-4000-8000-000000000001');
+insert into tap (line) select lives_ok($q$
+  insert into public.training_restrictions (team_id, fighter_id, level)
+  values ('aaaaaaaa-0000-4000-8000-000000000001', '00000000-0000-4000-8000-000000000005', 'no_sparring')
+$q$, 'SEC-32 biten bayraktan sonra yenisi açılır');
+select pg_temp.login('00000000-0000-4000-8000-000000000003');
+insert into tap (line) select throws_ok($q$
+  insert into public.training_restrictions (team_id, fighter_id, level, starts_on)
+  values ('aaaaaaaa-0000-4000-8000-000000000001', '00000000-0000-4000-8000-000000000005',
+          'no_sparring', current_date + 5)
+$q$, '23P01', null, 'SEC-32 fizyo aynı bayrağı ikinci kez koyamaz');
+insert into tap (line) select lives_ok($q$
+  insert into public.training_restrictions (team_id, fighter_id, level)
+  values ('aaaaaaaa-0000-4000-8000-000000000001', '00000000-0000-4000-8000-000000000005', 'light_contact')
+$q$, 'SEC-32 farklı seviye birlikte olabilir');
+insert into tap (line) select throws_ok($q$
+  update public.training_restrictions set ends_on = current_date + 1
+  where fighter_id = '00000000-0000-4000-8000-000000000005' and ends_on = current_date - 1
+$q$, '23P01', null, 'SEC-32 eski bayrak yenisinin üstüne uzatılamaz');
+select pg_temp.login('00000000-0000-4000-8000-000000000002');
+insert into tap (line) select throws_ok($q$
+  insert into public.training_restrictions (team_id, fighter_id, level)
+  values ('aaaaaaaa-0000-4000-8000-000000000001', '00000000-0000-4000-8000-000000000005', 'no_sparring')
+$q$, '42501', null, 'SEC-32 yetkisiz kullanıcı bayrağın varlığını öğrenemez');
+-- Kuraldan önce oluşmuş çift bayrak kapatılabilmeli.
+reset role;
+alter table public.training_restrictions disable trigger restriction_no_overlap;
+insert into public.training_restrictions (team_id, fighter_id, level)
+values ('aaaaaaaa-0000-4000-8000-000000000001', '00000000-0000-4000-8000-000000000005', 'no_sparring');
+alter table public.training_restrictions enable trigger restriction_no_overlap;
+select pg_temp.login('00000000-0000-4000-8000-000000000003');
+insert into tap (line) select lives_ok($q$
+  update public.training_restrictions set ends_on = current_date
+  where fighter_id = '00000000-0000-4000-8000-000000000005' and level = 'no_sparring' and ends_on is null
+$q$, 'SEC-32 eski çift bayraklar bitirilebilir');
+
 -- ── Rapor ──────────────────────────────────────────────────────────────
 reset role;
 do $$

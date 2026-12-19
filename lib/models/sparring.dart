@@ -142,16 +142,28 @@ class SparringPlan {
   };
 }
 
-/// Sakatlık bayrağı (`training_restrictions`). Kaydı adım 9 ekranları açar;
-/// burada yalnız okunur.
+const restrictionLabels = {
+  noSparring: 'Sparring Yasak',
+  lightContact: 'Hafif Temas',
+};
+
+/// Kısıtlama açıklamasının en çok uzunluğu (veritabanı kuralı).
+const restrictionNoteLimit = 140;
+
+/// Sakatlık bayrağı (`training_restrictions`): tıbbi detay içermez. S28'de
+/// açılır ve kapatılır; sparring formu ve dövüşçü ana sayfası okur.
 class Restriction {
   const Restriction({
+    this.id = '',
+    this.fighterId = '',
     required this.level,
     required this.startsOn,
     this.endsOn,
     this.publicNote,
   });
 
+  final String id;
+  final String fighterId;
   final String level;
   final DateTime startsOn;
   final DateTime? endsOn;
@@ -160,12 +172,22 @@ class Restriction {
   factory Restriction.fromJson(Map<String, dynamic> json) {
     final ends = json['ends_on'] as String?;
     return Restriction(
+      id: json['id'] as String? ?? '',
+      fighterId: json['fighter_id'] as String? ?? '',
       level: json['level'] as String,
       startsOn: DateTime.parse(json['starts_on'] as String),
       endsOn: ends == null ? null : DateTime.parse(ends),
       publicNote: json['public_note'] as String?,
     );
   }
+
+  /// Bitiş günü [day] gününden önce mi? (Başlamamış bayrak bitmiş sayılmaz.)
+  bool endedBy(DateTime day) =>
+      endsOn != null && isoDate(endsOn!).compareTo(isoDate(day)) < 0;
+
+  /// Bayrağın süresi [from]–[to] günleriyle kesişiyor mu (uçlar dahil)?
+  bool overlaps(DateTime from, DateTime to) =>
+      isoDate(startsOn).compareTo(isoDate(to)) <= 0 && !endedBy(from);
 
   /// Bayrak o gün geçerli mi? Başlangıç ve bitiş günleri dahil
   /// (veritabanındaki `guard_sparring` ile aynı).
