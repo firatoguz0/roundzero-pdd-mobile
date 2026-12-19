@@ -5,6 +5,7 @@ import '../repositories/auth_repository.dart';
 import '../repositories/camp_repository.dart';
 import '../repositories/checkin_repository.dart';
 import '../repositories/fighter_repository.dart';
+import '../repositories/health_repository.dart';
 import '../repositories/invite_repository.dart';
 import '../repositories/opponent_repository.dart';
 import '../repositories/profile_repository.dart';
@@ -60,6 +61,10 @@ final trainingRepositoryProvider = Provider<TrainingRepository>(
 
 final sparringRepositoryProvider = Provider<SparringRepository>(
   (ref) => SparringRepository(ref.watch(supabaseServiceProvider)),
+);
+
+final healthRepositoryProvider = Provider<HealthRepository>(
+  (ref) => HealthRepository(ref.watch(supabaseServiceProvider)),
 );
 
 final activeTeamStoreProvider = Provider<ActiveTeamStore>(

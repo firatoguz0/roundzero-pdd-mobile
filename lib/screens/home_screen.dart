@@ -21,6 +21,12 @@ class HomeScreen extends ConsumerWidget {
         canAccess(role, AppTab.opponents.path) &&
         !role.tabs.contains(AppTab.opponents);
 
+    // Sağlığa girebilen ama alt menüsünde sekmesi olmayan roller (Baş Antrenör, dövüşçü).
+    final showHealth =
+        role != null &&
+        canAccess(role, AppTab.health.path) &&
+        !role.tabs.contains(AppTab.health);
+
     return Scaffold(
       body: SafeArea(
         child: Padding(
@@ -37,6 +43,20 @@ class HomeScreen extends ConsumerWidget {
                   onPressed: () => context.push('/daily'),
                   icon: const Icon(Icons.edit_calendar_outlined),
                   label: const Text('Günlük giriş'),
+                ),
+              if (role == TeamRole.fighter)
+                OutlinedButton.icon(
+                  onPressed: () => context.push('/pain/new'),
+                  icon: const Icon(Icons.personal_injury_outlined),
+                  label: const Text('Ağrı bildir'),
+                ),
+              if (showHealth)
+                OutlinedButton.icon(
+                  onPressed: () => context.go(AppTab.health.path),
+                  icon: Icon(AppTab.health.icon),
+                  label: Text(
+                    role == TeamRole.fighter ? 'Sağlığım' : AppTab.health.label,
+                  ),
                 ),
               if (showOpponents)
                 OutlinedButton.icon(

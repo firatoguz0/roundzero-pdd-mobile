@@ -137,6 +137,14 @@ const screens = <ScreenInfo>[
     '/health',
     roles: {_head, _physio, _fighter},
   ),
+  // 'new', ':id' kalıbından önce gelmelidir.
+  ScreenInfo(
+    'S27',
+    'Yeni sakatlık',
+    '/health/injuries/new',
+    '/health/injuries/new',
+    roles: {_physio},
+  ),
   ScreenInfo(
     'S27',
     'Sakatlık detayı',

@@ -23,6 +23,8 @@ import 'package:roundzero/providers/repository_providers.dart';
 import 'package:roundzero/repositories/auth_repository.dart';
 import 'package:roundzero/repositories/camp_repository.dart';
 import 'package:roundzero/repositories/fighter_repository.dart';
+import 'package:roundzero/models/pain_report.dart';
+import 'package:roundzero/repositories/health_repository.dart';
 import 'package:roundzero/repositories/invite_repository.dart';
 import 'package:roundzero/repositories/opponent_repository.dart';
 import 'package:roundzero/repositories/profile_repository.dart';
@@ -130,7 +132,11 @@ class FakeProfileRepository implements ProfileRepository {
   @override
   Future<Profile> fetch(String userId) async {
     if (failure != null) throw failure!;
-    return Profile(id: userId, fullName: name, createdAt: DateTime(2026, 12, 13));
+    return Profile(
+      id: userId,
+      fullName: name,
+      createdAt: DateTime(2026, 12, 13),
+    );
   }
 
   final updates = <({String fullName, String? phone})>[];
@@ -142,6 +148,7 @@ class FakeProfileRepository implements ProfileRepository {
     if (deleteFailure != null) throw deleteFailure!;
     deleteCount++;
   }
+
   final fighterUpdates = <FighterProfile>[];
 
   @override
@@ -203,7 +210,10 @@ class FakeTeamRepository implements TeamRepository {
     if (actionFailure != null) throw actionFailure!;
     createdNames.add(name.trim());
     final id = 'new-${createdNames.length}';
-    memberships = [...memberships, membership(TeamRole.headCoach, team: id, name: name.trim())];
+    memberships = [
+      ...memberships,
+      membership(TeamRole.headCoach, team: id, name: name.trim()),
+    ];
     return id;
   }
 
@@ -334,9 +344,8 @@ class FakeOpponentRepository implements OpponentRepository {
       .toList();
 
   @override
-  Future<Opponent?> fetchById(String teamId, String id) async => opponents
-      .where((o) => o.teamId == teamId && o.id == id)
-      .firstOrNull;
+  Future<Opponent?> fetchById(String teamId, String id) async =>
+      opponents.where((o) => o.teamId == teamId && o.id == id).firstOrNull;
 
   @override
   Future<void> create(Opponent opponent) async {
@@ -453,6 +462,7 @@ class FakeWeightRepository implements WeightRepository {
     if (actionFailure != null) throw actionFailure!;
     corrected.add((id: id, kg: kg));
   }
+
   AppFailure? actionFailure;
   final saved = <({String? campId, String period, double kg})>[];
 
@@ -576,6 +586,8 @@ class FakeSparringRepository implements SparringRepository {
           (s) =>
               (filter.fighterId == null || s.fighterId == filter.fighterId) &&
               (filter.intensity == null || s.intensity == filter.intensity) &&
+              (filter.from == null || !s.date.isBefore(filter.from!)) &&
+              (filter.to == null || !s.date.isAfter(filter.to!)) &&
               s.partnerName.toLowerCase().contains(filter.query.toLowerCase()),
         )
         .skip(offset)
@@ -631,6 +643,152 @@ class FakeSparringRepository implements SparringRepository {
   }
 }
 
+class FakeHealthRepository implements HealthRepository {
+  List<InjuryCategory> categories = const [
+    InjuryCategory(id: 1, name: 'Diz'),
+    InjuryCategory(id: 2, name: 'Omuz'),
+  ];
+  List<PainReport> reports = [];
+  AppFailure? actionFailure;
+  final reported =
+      <
+        ({
+          String teamId,
+          String fighterId,
+          int categoryId,
+          int level,
+          String? note,
+        })
+      >[];
+  final reviewed = <String>[];
+  List<Injury> injuries = [];
+  List<InjuryUpdate> updates = [];
+  final createdInjuries = <
+    ({String fighterId, int categoryId, int severity, String? note})
+  >[];
+  final addedUpdates = <({String injuryId, String status, String note})>[];
+
+  @override
+  Future<List<Injury>> fetchInjuries(String teamId) async => injuries;
+
+  @override
+  Future<Injury?> fetchInjury(String teamId, String id) async =>
+      injuries.where((i) => i.id == id).firstOrNull;
+
+  @override
+  Future<List<InjuryUpdate>> fetchUpdates(String injuryId) async => updates;
+
+  @override
+  Future<String> createInjury({
+    required String teamId,
+    required String fighterId,
+    required int categoryId,
+    required int severity,
+    required DateTime occurredOn,
+    String? diagnosisNote,
+  }) async {
+    if (actionFailure != null) throw actionFailure!;
+    createdInjuries.add((
+      fighterId: fighterId,
+      categoryId: categoryId,
+      severity: severity,
+      note: diagnosisNote,
+    ));
+    injuries = [
+      Injury(
+        id: 'new-injury',
+        fighterId: fighterId,
+        categoryName: 'Diz',
+        severity: severity,
+        status: injuryActive,
+        occurredOn: occurredOn,
+        diagnosisNote: diagnosisNote,
+      ),
+      ...injuries,
+    ];
+    return 'new-injury';
+  }
+
+  @override
+  Future<void> addUpdate({
+    required String injuryId,
+    required String status,
+    required String note,
+  }) async {
+    if (actionFailure != null) throw actionFailure!;
+    addedUpdates.add((injuryId: injuryId, status: status, note: note));
+    updates = [
+      ...updates,
+      InjuryUpdate(
+        id: 'u${updates.length}',
+        status: status,
+        note: note,
+        createdAt: DateTime(2026, 12, 18, 10),
+      ),
+    ];
+    injuries = [
+      for (final i in injuries)
+        if (i.id == injuryId)
+          Injury(
+            id: i.id,
+            fighterId: i.fighterId,
+            categoryName: i.categoryName,
+            severity: i.severity,
+            status: status,
+            occurredOn: i.occurredOn,
+            diagnosisNote: i.diagnosisNote,
+          )
+        else
+          i,
+    ];
+  }
+
+  @override
+  Future<List<InjuryCategory>> fetchCategories() async => categories;
+
+  @override
+  Future<List<PainReport>> fetchPainReports(String teamId) async => reports;
+
+  @override
+  Future<void> reportPain({
+    required String teamId,
+    required String fighterId,
+    required int categoryId,
+    required int painLevel,
+    String? note,
+  }) async {
+    if (actionFailure != null) throw actionFailure!;
+    reported.add((
+      teamId: teamId,
+      fighterId: fighterId,
+      categoryId: categoryId,
+      level: painLevel,
+      note: note,
+    ));
+  }
+
+  @override
+  Future<void> markReviewed(String id) async {
+    if (actionFailure != null) throw actionFailure!;
+    reviewed.add(id);
+    reports = [
+      for (final r in reports)
+        if (r.id == id)
+          PainReport(
+            id: r.id,
+            fighterId: r.fighterId,
+            categoryName: r.categoryName,
+            painLevel: r.painLevel,
+            note: r.note,
+            isNew: false,
+            createdAt: r.createdAt,
+          )
+        else
+          r,
+    ];
+  }
+}
+
 class FakeActiveTeamStore implements ActiveTeamStore {
   final saved = <String, String>{};
 
@@ -643,26 +801,30 @@ class FakeActiveTeamStore implements ActiveTeamStore {
 }
 
 Membership membership(TeamRole role, {String team = 't1', String? name}) =>
-    Membership(id: 'm-$team', teamId: team, teamName: name ?? 'Takım $team', role: role);
+    Membership(
+      id: 'm-$team',
+      teamId: team,
+      teamName: name ?? 'Takım $team',
+      role: role,
+    );
 
 /// Uygulamayı sahte servislerle açar. Dönen `container` ile provider'lara bakılabilir.
 class TestApp {
-  TestApp({
-    String? userId,
-    List<Membership> memberships = const [],
-  }) : auth = FakeAuthRepository(userId: userId),
-       profiles = FakeProfileRepository(),
-       teams = FakeTeamRepository(memberships: memberships),
-       store = FakeActiveTeamStore(),
-       invites = FakeInviteRepository(),
-       theme = FakeThemeStore(),
-       opponents = FakeOpponentRepository(),
-       fighters = FakeFighterRepository(),
-       camps = FakeCampRepository(),
-       weights = FakeWeightRepository(),
-       checkins = FakeCheckinRepository(),
-       trainings = FakeTrainingRepository(),
-       sparrings = FakeSparringRepository();
+  TestApp({String? userId, List<Membership> memberships = const []})
+    : auth = FakeAuthRepository(userId: userId),
+      profiles = FakeProfileRepository(),
+      teams = FakeTeamRepository(memberships: memberships),
+      store = FakeActiveTeamStore(),
+      invites = FakeInviteRepository(),
+      theme = FakeThemeStore(),
+      opponents = FakeOpponentRepository(),
+      fighters = FakeFighterRepository(),
+      camps = FakeCampRepository(),
+      weights = FakeWeightRepository(),
+      checkins = FakeCheckinRepository(),
+      trainings = FakeTrainingRepository(),
+      sparrings = FakeSparringRepository(),
+      health = FakeHealthRepository();
 
   final FakeAuthRepository auth;
   final FakeProfileRepository profiles;
@@ -677,6 +839,7 @@ class TestApp {
   final FakeCheckinRepository checkins;
   final FakeTrainingRepository trainings;
   final FakeSparringRepository sparrings;
+  final FakeHealthRepository health;
   final shared = <String>[];
 
   late final ProviderContainer container = ProviderContainer(
@@ -695,6 +858,7 @@ class TestApp {
       checkinRepositoryProvider.overrideWithValue(checkins),
       trainingRepositoryProvider.overrideWithValue(trainings),
       sparringRepositoryProvider.overrideWithValue(sparrings),
+      healthRepositoryProvider.overrideWithValue(health),
       shareTextProvider.overrideWithValue((text) async => shared.add(text)),
     ],
   );

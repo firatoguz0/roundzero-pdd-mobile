@@ -13,6 +13,10 @@ import '../../screens/camps/camp_form_screen.dart';
 import '../../screens/camps/camp_list_screen.dart';
 import '../../screens/fighters/fighter_detail_screen.dart';
 import '../../screens/fighters/fighter_list_screen.dart';
+import '../../screens/health/health_screen.dart';
+import '../../screens/health/injury_detail_screen.dart';
+import '../../screens/health/injury_form_screen.dart';
+import '../../screens/health/pain_form_screen.dart';
 import '../../screens/home_screen.dart';
 import '../../screens/opponents/opponent_detail_screen.dart';
 import '../../screens/opponents/opponent_list_screen.dart';
@@ -51,7 +55,9 @@ GoRoute _page(
 
 /// Her sekmenin kendi gezinme geçmişi vardır.
 List<RouteBase> _branchRoutes(AppTab tab) => switch (tab) {
-  AppTab.home => [GoRoute(path: '/home', builder: (_, _) => const HomeScreen())],
+  AppTab.home => [
+    GoRoute(path: '/home', builder: (_, _) => const HomeScreen()),
+  ],
   AppTab.fighters => [
     GoRoute(
       path: '/fighters',
@@ -143,10 +149,23 @@ List<RouteBase> _branchRoutes(AppTab tab) => switch (tab) {
     ),
   ],
   AppTab.health => [
-    _page('/health', 'S26', 'Sağlık', [
-      _page('injuries/:id', 'S27', 'Sakatlık detayı'),
-      _page('restrictions', 'S28', 'Kısıtlama bayrakları'),
-    ]),
+    GoRoute(
+      path: '/health',
+      builder: (_, _) => const HealthScreen(),
+      routes: [
+        // 'new', ':id' rotasından önce tanımlanmalı.
+        GoRoute(
+          path: 'injuries/new',
+          builder: (_, _) => const InjuryFormScreen(),
+        ),
+        GoRoute(
+          path: 'injuries/:id',
+          builder: (_, state) =>
+              InjuryDetailScreen(injuryId: state.pathParameters['id']!),
+        ),
+        _page('restrictions', 'S28', 'Kısıtlama bayrakları'),
+      ],
+    ),
   ],
   AppTab.opponents => [
     GoRoute(
@@ -206,7 +225,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: '/settings', builder: (_, _) => const SettingsScreen()),
       _page('/notifications', 'S09', 'Bildirimler'),
       GoRoute(path: '/daily', builder: (_, _) => const DailyEntryScreen()),
-      _page('/pain/new', 'S21', 'Ağrı bildirimi'),
+      GoRoute(path: '/pain/new', builder: (_, _) => const PainFormScreen()),
       _page('/fights/:id/analysis', 'S31', 'Raunt analizi'),
       _page('/reports', 'S32', 'Raporlar'),
       StatefulShellRoute.indexedStack(

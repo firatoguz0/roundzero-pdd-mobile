@@ -6,7 +6,7 @@ import 'package:roundzero/core/router/screens.dart';
 /// docs/05 ekran tablosundaki "–" (erişemez) hücreleri. Bu liste tablodan elle
 /// çıkarıldı; `screens.dart` ile çelişirse test kırılır.
 const _forbidden = <TeamRole, Set<String>>{
-  TeamRole.headCoach: {'/pain/new'},
+  TeamRole.headCoach: {'/pain/new', '/health/injuries/new'},
   TeamRole.assistantCoach: {
     '/team/members/ornek',
     '/team/invites',
@@ -17,6 +17,7 @@ const _forbidden = <TeamRole, Set<String>>{
     '/pain/new',
     '/health',
     '/health/injuries/ornek',
+    '/health/injuries/new',
   },
   TeamRole.physio: {
     '/team/members/ornek',
@@ -42,6 +43,7 @@ const _forbidden = <TeamRole, Set<String>>{
     '/opponents/new',
     '/training/new',
     '/sparring/new',
+    '/health/injuries/new',
   },
 };
 
