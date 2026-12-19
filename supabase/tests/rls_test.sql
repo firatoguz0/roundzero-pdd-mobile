@@ -205,6 +205,30 @@ insert into tap (line) select is((select count(*) from weight_logs), 1::bigint, 
 insert into tap (line) select is_empty($q$update public.weight_logs set weight_kg = 90 returning 1$q$, 'SEC-15 ayrılan dövüşçü eski kaydı değiştiremez');
 insert into tap (line) select is((select count(*) from opponent_analyses), 0::bigint, 'SEC-15 ayrılan dövüşçü taslak analizi görmez');
 
+-- ── SEC-30 Baş Antrenör sakatlığı okur, yazamaz; bayrak koyabilir (0014) ──
+select pg_temp.login('00000000-0000-4000-8000-000000000001');
+insert into tap (line) select is((select count(*) from injuries), 1::bigint, 'SEC-30 baş antrenör sakatlığı okur');
+insert into tap (line) select throws_ok($q$
+  insert into public.injuries (team_id, fighter_id, category_id, severity)
+  values ('aaaaaaaa-0000-4000-8000-000000000001', '00000000-0000-4000-8000-000000000004', 1, 1)
+$q$, '42501', null, 'SEC-30 baş antrenör sakatlık açamaz');
+insert into tap (line) select is_empty($q$
+  update public.injuries set severity = 5 returning 1
+$q$, 'SEC-30 baş antrenör sakatlık güncelleyemez');
+insert into tap (line) select throws_ok($q$
+  insert into public.injury_updates (injury_id, author_id, status, note)
+  values ('40000000-0000-4000-8000-000000000001', auth.uid(), 'healed', 'x')
+$q$, '42501', null, 'SEC-30 baş antrenör rehabilitasyon notu yazamaz');
+insert into tap (line) select lives_ok($q$
+  insert into public.training_restrictions (team_id, fighter_id, level)
+  values ('aaaaaaaa-0000-4000-8000-000000000001', '00000000-0000-4000-8000-000000000004', 'light_contact')
+$q$, 'SEC-30 baş antrenör bayrak koyabilir');
+select pg_temp.login('00000000-0000-4000-8000-000000000003');
+insert into tap (line) select lives_ok($q$
+  insert into public.injury_updates (injury_id, author_id, status, note)
+  values ('40000000-0000-4000-8000-000000000001', auth.uid(), 'recovering', 'x')
+$q$, 'SEC-30 fizyo rehabilitasyon notu yazabilir');
+
 -- ── SEC-16 Sürüm kontrolü ──────────────────────────────────────────────
 select pg_temp.login('00000000-0000-4000-8000-000000000001');
 insert into tap (line) select throws_ok($q$

@@ -24,7 +24,7 @@ with matrix(role_code, module, actions) as (values
   ('head_coach','team','RU'), ('head_coach','members','RUD'), ('head_coach','invites','CRUD'),
   ('head_coach','fighters','RU'), ('head_coach','opponents','CRUD'), ('head_coach','fights','CRUD'),
   ('head_coach','camps','CRUD'), ('head_coach','weight','CRUD'), ('head_coach','checkins','CRUD'),
-  ('head_coach','pain','RU'), ('head_coach','injuries','CRU'), ('head_coach','restrictions','CRU'),
+  ('head_coach','pain','RU'), ('head_coach','injuries','R'), ('head_coach','restrictions','CRU'),
   ('head_coach','training','CRUD'), ('head_coach','sparring','CRUD'), ('head_coach','analyses','CRUD'),
   ('head_coach','reports','R'),
   ('assistant_coach','team','R'), ('assistant_coach','members','R'), ('assistant_coach','fighters','R'),
