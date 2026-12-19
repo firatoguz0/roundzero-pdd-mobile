@@ -38,14 +38,29 @@ const _dayNames = [
   'Pazar',
 ];
 
+/// [day] günü [range] içine çeker (ilk veya son güne).
+DateTime clampDay(DateTime day, DateTimeRange range) => day.isBefore(range.start)
+    ? range.start
+    : day.isAfter(range.end)
+    ? range.end
+    : day;
+
+/// Gün [range] içinde mi (uçlar dahil, saat yok sayılır)?
+bool dayWithin(DateTime time, DateTimeRange range) {
+  final day = DateUtils.dateOnly(time);
+  return !day.isBefore(range.start) && !day.isAfter(range.end);
+}
+
 /// S22'nin gövdesi: haftalık antrenmanlar. Kamp detayının "Antrenman"
-/// sekmesinde de (o dövüşçü için) kullanılır.
+/// sekmesinde de (o dövüşçü, o kampın tarihleri için) kullanılır.
 class TrainingWeekView extends ConsumerStatefulWidget {
   const TrainingWeekView({
     super.key,
     required this.teamId,
     required this.role,
     this.fighterId,
+    this.within,
+    this.readOnly = false,
   });
 
   final String teamId;
@@ -54,12 +69,24 @@ class TrainingWeekView extends ConsumerStatefulWidget {
   /// Verilirse yalnız bu dövüşçünün antrenmanları.
   final String? fighterId;
 
+  /// Verilirse yalnız bu tarihlerdeki antrenmanlar; hafta gezinme bu
+  /// aralığın dışına çıkmaz (kamp detayı).
+  final DateTimeRange? within;
+
+  /// Biten veya iptal edilen kampta "Plan ekle" gösterilmez.
+  final bool readOnly;
+
   @override
   ConsumerState<TrainingWeekView> createState() => _TrainingWeekViewState();
 }
 
 class _TrainingWeekViewState extends ConsumerState<TrainingWeekView> {
-  DateTime _start = weekStart(DateTime.now());
+  // Kamp görünümünde bugün kamp dışındaysa kampın ilk veya son haftası.
+  late DateTime _start = weekStart(
+    widget.within == null
+        ? DateTime.now()
+        : clampDay(DateUtils.dateOnly(DateTime.now()), widget.within!),
+  );
 
   void _move(int weeks) => setState(() => _start = addWeeks(_start, weeks));
 
@@ -80,8 +107,11 @@ class _TrainingWeekViewState extends ConsumerState<TrainingWeekView> {
                     const [])
               f.userId: f.fullName,
           };
-    final canPlan = plannableTypes(widget.role).isNotEmpty;
+    final canPlan = !widget.readOnly && plannableTypes(widget.role).isNotEmpty;
     final fighter = widget.fighterId;
+    final within = widget.within;
+    final canPrev = within == null || _start.isAfter(within.start);
+    final canNext = within == null || !addWeeks(_start, 1).isAfter(within.end);
 
     return Scaffold(
       floatingActionButton: canPlan
@@ -97,12 +127,26 @@ class _TrainingWeekViewState extends ConsumerState<TrainingWeekView> {
           : null,
       body: Column(
         children: [
-          _WeekHeader(start: _start, onMove: _move),
+          _WeekHeader(
+            start: _start,
+            onPrev: canPrev ? () => _move(-1) : null,
+            onNext: canNext ? () => _move(1) : null,
+          ),
           if (fighter != null && names[fighter] != null)
             Text('Dövüşçü: ${names[fighter]}'),
           Expanded(
             child: AsyncView<List<TrainingSession>>(
-              value: ref.watch(trainingWeekProvider(key)),
+              // Hafta kampın sınırını aşabilir; kamp dışındaki günler gizlenir.
+              value: ref
+                  .watch(trainingWeekProvider(key))
+                  .whenData(
+                    (list) => within == null
+                        ? list
+                        : [
+                            for (final s in list)
+                              if (dayWithin(s.scheduledAt, within)) s,
+                          ],
+                  ),
               onRetry: () => ref.invalidate(trainingWeekProvider(key)),
               isEmpty: (list) => list.isEmpty,
               emptyMessage: 'Bu hafta antrenman yok',
@@ -146,10 +190,13 @@ class _TrainingWeekViewState extends ConsumerState<TrainingWeekView> {
 }
 
 class _WeekHeader extends StatelessWidget {
-  const _WeekHeader({required this.start, required this.onMove});
+  const _WeekHeader({required this.start, this.onPrev, this.onNext});
 
   final DateTime start;
-  final void Function(int weeks) onMove;
+
+  /// `null` ise düğme kapalıdır (kamp sınırı).
+  final VoidCallback? onPrev;
+  final VoidCallback? onNext;
 
   @override
   Widget build(BuildContext context) {
@@ -158,7 +205,7 @@ class _WeekHeader extends StatelessWidget {
       children: [
         IconButton(
           tooltip: 'Önceki hafta',
-          onPressed: () => onMove(-1),
+          onPressed: onPrev,
           icon: const Icon(Icons.chevron_left),
         ),
         Expanded(
@@ -169,7 +216,7 @@ class _WeekHeader extends StatelessWidget {
         ),
         IconButton(
           tooltip: 'Sonraki hafta',
-          onPressed: () => onMove(1),
+          onPressed: onNext,
           icon: const Icon(Icons.chevron_right),
         ),
       ],

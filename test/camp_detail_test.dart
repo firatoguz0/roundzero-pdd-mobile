@@ -4,12 +4,15 @@ import 'package:roundzero/core/constants/team_role.dart';
 import 'package:roundzero/core/errors/app_failure.dart';
 import 'package:roundzero/core/router/app_router.dart';
 import 'package:roundzero/models/fight_camp.dart';
+import 'package:roundzero/models/sparring.dart';
+import 'package:roundzero/models/training_session.dart';
 
 import 'helpers/fakes.dart';
 
 FightCamp _camp({
   String status = 'active',
   String? result,
+  DateTime? startDate,
   DateTime? endDate,
   double? weighInKg,
 }) => FightCamp(
@@ -18,7 +21,7 @@ FightCamp _camp({
   fightId: 'f1',
   version: 4,
   status: status,
-  startDate: DateTime(2026, 12, 1),
+  startDate: startDate ?? DateTime(2026, 12, 1),
   endDate: endDate ?? DateTime(2030, 1, 20),
   weighInKg: weighInKg,
   eventName: 'Kafes 12',
@@ -31,17 +34,41 @@ FightCamp _camp({
   targets: [WeightTarget(DateTime(2026, 12, 8), 74.5)],
 );
 
+TrainingSession _training(String title, DateTime at) => TrainingSession(
+  id: title,
+  version: 1,
+  fighterId: 'u3',
+  type: 'striking',
+  title: title,
+  scheduledAt: at,
+  durationMin: 60,
+  status: 'planned',
+);
+
+SparringSession _sparring(String partner, DateTime date) => SparringSession(
+  id: partner,
+  version: 1,
+  fighterId: 'u3',
+  date: date,
+  partnerName: partner,
+  intensity: 'light',
+);
+
 Future<TestApp> _open(
   WidgetTester tester,
   String path, {
   TeamRole role = TeamRole.headCoach,
   FightCamp? camp,
+  List<TrainingSession> trainings = const [],
+  List<SparringSession> sparrings = const [],
 }) async {
   tester.view.physicalSize = const Size(400, 2000);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   final app = TestApp(userId: 'u1', memberships: [membership(role)]);
   app.camps.camps = [camp ?? _camp()];
+  app.trainings.sessions = trainings;
+  app.sparrings.sessions = sparrings;
   await app.pump(tester);
   app.container.read(routerProvider).go(path);
   await tester.pumpAndSettle();
@@ -232,5 +259,89 @@ void main() {
     expect(camp.targets.map((t) => t.kg), [74.5, 73]);
     expect(camp.rounds, 5);
     expect(camp.targetKg, 70.3);
+  });
+
+  group('kamp içeriği tarih aralığından gelir (BR-04)', () {
+    final today = DateUtils.dateOnly(DateTime.now());
+    // Biten kamp: 20 gün önce başladı, 3 gün önce bitti.
+    final pastCamp = _camp(
+      status: 'completed',
+      result: 'win',
+      startDate: today.subtract(const Duration(days: 20)),
+      endDate: today.subtract(const Duration(days: 3)),
+    );
+
+    Future<void> tab(WidgetTester tester, String name) async {
+      // Sekme çubuğu kaydırılabilir; dar ekranda sekme görünür yapılır.
+      await tester.ensureVisible(find.widgetWithText(Tab, name));
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(Tab, name));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('Antrenman sekmesi kamp dışındaki günü göstermez', (
+      tester,
+    ) async {
+      await _open(
+        tester,
+        '/camps/c1',
+        camp: _camp(startDate: today, endDate: today.add(const Duration(days: 30))),
+        trainings: [
+          _training('Kamp içi', today.add(const Duration(hours: 10))),
+          _training('Kamp öncesi', today.subtract(const Duration(days: 1))),
+        ],
+      );
+      await tab(tester, 'Antrenman');
+      expect(find.text('Kamp içi'), findsOneWidget);
+      expect(find.text('Kamp öncesi'), findsNothing);
+      expect(find.text('Plan ekle'), findsOneWidget);
+      // Kamp bu hafta başladı: önceki haftaya geçilemez.
+      final prev = tester.widget<IconButton>(
+        find.widgetWithIcon(IconButton, Icons.chevron_left),
+      );
+      expect(prev.onPressed, isNull);
+    });
+
+    testWidgets('biten kamp son haftasından açılır, ekleme yok', (
+      tester,
+    ) async {
+      await _open(
+        tester,
+        '/camps/c1',
+        camp: pastCamp,
+        trainings: [
+          _training('Kampın son günleri', today.subtract(const Duration(days: 4))),
+          _training('Kamptan sonra', today),
+        ],
+      );
+      await tab(tester, 'Antrenman');
+      expect(find.text('Plan ekle'), findsNothing);
+      expect(find.text('Kamptan sonra'), findsNothing);
+      final next = tester.widget<IconButton>(
+        find.widgetWithIcon(IconButton, Icons.chevron_right),
+      );
+      expect(next.onPressed, isNull);
+    });
+
+    testWidgets('Sparring sekmesi kampın tarihleriyle süzülür', (
+      tester,
+    ) async {
+      final app = await _open(
+        tester,
+        '/camps/c1',
+        camp: pastCamp,
+        sparrings: [
+          _sparring('Kamp içi partner', today.subtract(const Duration(days: 10))),
+          _sparring('Yeni kamp partneri', today),
+        ],
+      );
+      await tab(tester, 'Sparring');
+      expect(find.text('Kamp içi partner'), findsOneWidget);
+      expect(find.text('Yeni kamp partneri'), findsNothing);
+      expect(find.text('Sparring ekle'), findsNothing);
+      final filter = app.sparrings.filters.last;
+      expect(filter.from, pastCamp.startDate);
+      expect(filter.to, pastCamp.endDate);
+    });
   });
 }

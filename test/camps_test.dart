@@ -296,6 +296,7 @@ void main() {
     ).message;
 
     expect(message('23505'), 'Bu dövüşçünün aktif kampı var.');
+    expect(message('23P01'), 'Bu tarihlerde dövüşçünün başka kampı var.');
     expect(message('42501'), 'Bu işlem için yetkin yok.');
   });
 }

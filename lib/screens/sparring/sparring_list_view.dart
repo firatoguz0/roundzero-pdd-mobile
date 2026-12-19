@@ -13,18 +13,28 @@ import '../../widgets/async_view.dart';
 import '../../widgets/empty_state.dart';
 
 /// S24'ün gövdesi: partner araması, yoğunluk ve tarih süzgeci, 20'şer yükleme.
-/// Kamp detayının "Sparring" sekmesinde de (o dövüşçü için) kullanılır.
+/// Kamp detayının "Sparring" sekmesinde de (o dövüşçü, o kampın tarihleri
+/// için) kullanılır.
 class SparringListView extends ConsumerStatefulWidget {
   const SparringListView({
     super.key,
     required this.teamId,
     required this.role,
     this.fighterId,
+    this.within,
+    this.readOnly = false,
   });
 
   final String teamId;
   final TeamRole role;
   final String? fighterId;
+
+  /// Verilirse yalnız bu tarihlerdeki kayıtlar; tarih süzgeci bu aralıkla
+  /// sınırlıdır (kamp detayı).
+  final DateTimeRange? within;
+
+  /// Biten veya iptal edilen kampta "Sparring ekle" gösterilmez.
+  final bool readOnly;
 
   @override
   ConsumerState<SparringListView> createState() => _SparringListViewState();
@@ -54,11 +64,12 @@ class _SparringListViewState extends ConsumerState<SparringListView> {
 
   Future<void> _pickRange() async {
     final today = DateUtils.dateOnly(DateTime.now());
+    final within = widget.within;
     final picked = await showDateRangePicker(
       context: context,
       initialDateRange: _range,
-      firstDate: DateTime(today.year - 3),
-      lastDate: DateTime(today.year + 1),
+      firstDate: within?.start ?? DateTime(today.year - 3),
+      lastDate: within?.end ?? DateTime(today.year + 1),
     );
     if (picked != null && mounted) setState(() => _range = picked);
   }
@@ -66,13 +77,15 @@ class _SparringListViewState extends ConsumerState<SparringListView> {
   @override
   Widget build(BuildContext context) {
     final fighter = widget.fighterId;
+    // Kamp görünümünde süzgeç seçilmemişse kampın tüm tarihleri.
+    final dates = _range ?? widget.within;
     final list = sparringListProvider((
       teamId: widget.teamId,
       fighterId: fighter,
       query: _query,
       intensity: _intensity,
-      from: _range?.start,
-      to: _range?.end,
+      from: dates?.start,
+      to: dates?.end,
     ));
     final filtered =
         _query.isNotEmpty || _intensity != null || _range != null;
@@ -85,7 +98,7 @@ class _SparringListViewState extends ConsumerState<SparringListView> {
                     const [])
               f.userId: f.fullName,
           };
-    final canEdit = canEditSparring(widget.role);
+    final canEdit = !widget.readOnly && canEditSparring(widget.role);
     final range = _range;
 
     return Scaffold(

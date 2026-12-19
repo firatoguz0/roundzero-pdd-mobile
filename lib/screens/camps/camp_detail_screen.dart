@@ -34,6 +34,9 @@ class CampDetailScreen extends ConsumerWidget {
     'Analiz': {TeamRole.headCoach, TeamRole.assistantCoach, TeamRole.fighter},
   };
 
+  static DateTimeRange _range(FightCamp camp) =>
+      DateTimeRange(start: camp.startDate, end: camp.endDate);
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final team = ref.watch(activeTeamProvider).value;
@@ -75,17 +78,24 @@ class CampDetailScreen extends ConsumerWidget {
                           role: team.role,
                           camp: camp,
                         )
+                      // Kampın içeriği tarih aralığından gelir (BR-04, 0015).
                       else if (s == 'Antrenman')
                         TrainingWeekView(
+                          key: ValueKey('training-${camp.id}'),
                           teamId: team.teamId,
                           role: team.role,
                           fighterId: camp.fighterId,
+                          within: _range(camp),
+                          readOnly: !camp.isOpen,
                         )
                       else if (s == 'Sparring')
                         SparringListView(
+                          key: ValueKey('sparring-${camp.id}'),
                           teamId: team.teamId,
                           role: team.role,
                           fighterId: camp.fighterId,
+                          within: _range(camp),
+                          readOnly: !camp.isOpen,
                         )
                       else
                         Center(child: Text('$s · Yapım aşamasında')),

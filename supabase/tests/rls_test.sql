@@ -497,6 +497,34 @@ select pg_temp.login('00000000-0000-4000-8000-000000000003');
 insert into tap (line) select is((select count(*) from sparring_sessions where team_id = 'aaaaaaaa-0000-4000-8000-000000000001'), 0::bigint,
   'SEC-28 fizyo sparring görmez');
 
+-- ── SEC-31 Kamplar zamanda çakışmaz (0015) ─────────────────────────────
+-- dövüşçü1 SEC-22'de silindi; dövüşçü2 (05) kullanılır. Onun kampı SEC-24'te iptal edildi.
+select pg_temp.login('00000000-0000-4000-8000-000000000001');
+insert into tap (line) select lives_ok($q$
+  select public.create_camp('aaaaaaaa-0000-4000-8000-000000000001', '00000000-0000-4000-8000-000000000005',
+    '10000000-0000-4000-8000-000000000001', (select min(id) from public.weight_classes), 'Gala 2',
+    current_date + 30, 3, current_date - 7, current_date + 30, 80, 70)
+$q$, 'SEC-31 iptal edilen kampla aynı tarihlerde kamp açılır');
+insert into tap (line) select lives_ok($q$
+  select public.complete_fight((select fight_id from public.fight_camps
+      where fighter_id = '00000000-0000-4000-8000-000000000005' and status = 'active'), 'win', 'decision')
+$q$, 'SEC-31 kamp sonuçlandırılabilir');
+insert into tap (line) select throws_ok($q$
+  select public.create_camp('aaaaaaaa-0000-4000-8000-000000000001', '00000000-0000-4000-8000-000000000005',
+    '10000000-0000-4000-8000-000000000001', (select min(id) from public.weight_classes), 'Gala 3',
+    current_date + 60, 3, current_date + 20, current_date + 60, 80, 70)
+$q$, '23P01', null, 'SEC-31 biten kampla çakışan kamp açılamaz');
+insert into tap (line) select lives_ok($q$
+  select public.create_camp('aaaaaaaa-0000-4000-8000-000000000001', '00000000-0000-4000-8000-000000000005',
+    '10000000-0000-4000-8000-000000000001', (select min(id) from public.weight_classes), 'Gala 3',
+    current_date + 60, 3, current_date + 31, current_date + 60, 80, 70)
+$q$, 'SEC-31 biten kamptan sonraki günde kamp açılır');
+insert into tap (line) select throws_ok($q$
+  select public.update_camp((select id from public.fight_camps
+      where fighter_id = '00000000-0000-4000-8000-000000000005' and status = 'active'),
+    1, current_date + 25, current_date + 60, 70, null, '[]'::jsonb)
+$q$, '23P01', null, 'SEC-31 kamp tarihi çakışacak şekilde değiştirilemez');
+
 -- ── Rapor ──────────────────────────────────────────────────────────────
 reset role;
 do $$

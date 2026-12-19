@@ -132,6 +132,9 @@ class CampRepository {
       switch (error.code) {
         case '23505':
           return const AppFailure('Bu dövüşçünün aktif kampı var.');
+        case '23P01':
+          // Kamplar zamanda çakışmaz (0015).
+          return const AppFailure('Bu tarihlerde dövüşçünün başka kampı var.');
         case 'PT409':
           return const AppFailure('Kayıt değişti, yenile.');
         case '23514':
