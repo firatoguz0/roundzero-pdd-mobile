@@ -20,13 +20,14 @@ Hazırlık sürecinin omurgası. (FR-12, 14, 15)
 | S14 Dövüşçüler | Aktif dövüşçüler; arama, sıklet filtresi, bayrak rozeti | "Takımda dövüşçü yok" |
 | S15 Dövüşçü detayı | Sportif bilgiler, aktif kamp, bayraklar | "Aktif kamp yok" + (yetkiliyse) Kamp aç |
 | S16 Kamplar | Durum filtresi (planlı, aktif, bitti, iptal) | "Kamp yok" |
-| S17 Kamp detayı | Maç bilgisi, gün sayacı; kilo görebilenlere kesme dönemi ve resmi tartı ("Tartıdan geçti" / "Kilo kaçırıldı: +x kg"). Baş Antrenör, tartı gününden itibaren "Resmi tartı gir" ile kaydeder veya düzeltir (kamp kapansa da). Role göre sekmeler (Kilo, Antrenman, Sparring, Sağlık, Analiz) | Sekme bazında |
+| S17 Kamp detayı | Maç bilgisi, gün sayacı; kilo görebilenlere kesme dönemi ve resmi tartı ("Tartıdan geçti" / "Kilo kaçırıldı: +x kg"). Baş Antrenör, tartı gününden itibaren "Resmi tartı gir" ile kaydeder veya düzeltir (kamp kapansa da). Role göre sekmeler (Kilo, Antrenman, Sparring, Sağlık, Analiz). Kilo, Antrenman ve Sparring yalnız kampın başlangıç–bitiş tarihleri arasındaki kayıtları gösterir; biten veya iptal edilen kampta sekmeler salt okunurdur (yeni kayıt düğmesi yok) | Sekme bazında |
 | S18 Kamp formu | Yalnız Baş Antrenör. Dövüşçü → rakip → maç → kamp → "Son kesme yapılacak" anahtarı (kapalı başlar; açılınca kesmeye başlama kilosu ve kesme başlangıcı, varsayılan bitişten 3 gün önce) → haftalık hedefler | – |
 
 Tüm ekranlarda yükleniyor iskeleti ve hata + Tekrar dene vardır; listeler 20'şer yüklenir. İstisna S14: takım kadrosu küçük olduğu için dövüşçüler tek seferde okunur, ekranda 20'şer gösterilir; arama (ad, lakap) ve sıklet süzgeci uygulamada yapılır.
 
 ## 5. Kullanıcı işlemleri ve iş kuralları
 - BR-04. Hedef kilo varsayılanı sıklet limiti.
+- Kamplar zamanda çakışmaz (karar 19.12.2026): kamp açılırken veya tarihleri değiştirilirken dövüşçünün iptal edilmemiş başka kampıyla çakışma reddedilir (`0015`, tetikleyici; eski veriye dokunmaz). Bir gün en fazla bir kampa ait olduğundan kampın içeriği tarih aralığıyla belirlenir; `camp_id` yalnız yardımcı bağdır.
 - BR-12, BR-13. Kampın bitiş tarihi resmi tartı günüdür.
 - Hedef önerisi yalnız aşağı iner: başlangıç kilosu hedefin altında veya eşitse tek hedef (bitişte hedef kilo) önerilir.
 - Kesme açıksa öneri başlangıçtan kesme başlangıcına kadar kesme kilosuna kademeli iner; kesme başlangıcında kesme kilosu, bitişte hedef kilo hedeftir; aradaki günlerde hedef yoktur. Kesme kilosu başlangıç kilosuna eşitse ("yalnız kesme") kesmeye kadar hedef sabittir.
@@ -57,6 +58,7 @@ Baş Antrenör CRUD; Branş Antrenörü ve Fizyo okur; Dövüşçü yalnız kend
 | Kilo 30–200 dışı | 23514 | "Kilo 30–200 arasında olmalı" |
 | Kesme kilosu hedef–başlangıç dışında, kesme tarihi kamp dışında | 23514 | Formda: "Kesme kilosu hedef ile başlangıç kilosu arasında olmalı", "Kesme başlangıcı kamp içinde ve tartı gününden önce olmalı" |
 | İkinci aktif kamp | 23505 | "Bu dövüşçünün aktif kampı var" |
+| Tarihleri çakışan kamp | 23P01 | "Bu tarihlerde dövüşçünün başka kampı var" |
 | Eski sürüm | PT409 | "Kayıt değişti, yenile" (form metni korunur) |
 | Yetkisiz | 42501 | "Bu işlem için yetkin yok" |
 
@@ -66,6 +68,8 @@ Baş Antrenör CRUD; Branş Antrenörü ve Fizyo okur; Dövüşçü yalnız kend
 ## 10. Test senaryoları
 - Branş antrenörü ve fizyo kamp açamaz/değiştiremez.
 - İkinci aktif kamp reddedilir.
+- Tarihleri dövüşçünün biten veya planlı kampıyla çakışan kamp açılamaz, tarihler çakışacak şekilde değiştirilemez; iptal edilen kampla çakışmaya izin verilir.
+- Kamp detayındaki Antrenman ve Sparring yalnız kampın tarihleri arasındaki kayıtları gösterir.
 - Yarıda hata olursa maç kaydı da kalmaz.
 - Başka takımın dövüşçüsüne kamp açılamaz.
 - İki kişi aynı kampı düzenlerse ikincisi "Kayıt değişti" alır.

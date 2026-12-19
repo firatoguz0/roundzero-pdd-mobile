@@ -9,9 +9,9 @@ Her takımın kendi kapalı alanı vardır. Antrenör veya fizyoterapist tek hes
 ## Roller
 | Rol | Kod | Ne yapar | Ne yapamaz |
 |---|---|---|---|
-| Baş Antrenör | `head_coach` | Takımı kurar, davet eder, kamp açar; tüm modüllerde okur/yazar | Başka takımı göremez |
+| Baş Antrenör | `head_coach` | Takımı kurar, davet eder, kamp açar; çoğu modülde okur/yazar; sakatlığı okur, bayrak koyar | Başka takımı göremez; sakatlık kaydı açıp güncelleyemez (yalnız Fizyo) |
 | Branş Antrenörü | `assistant_coach` | Sparring ve rakip analizi girer; uyarı bayraklarını görür | Tıbbi detayı göremez, kamp ayarlarını değiştiremez |
-| Fizyoterapist/Kondisyoner | `physio_sc` | Sakatlık, rehabilitasyon, bayrak, yük takibi | Kiloyu değiştiremez (salt okunur) |
+| Fizyoterapist/Kondisyoner | `physio_sc` | Sakatlık kaydı ve rehabilitasyonu (tek yazar), bayrak, yük takibi | Kiloyu değiştiremez (salt okunur) |
 | Dövüşçü | `fighter` | Sabah/akşam kilo, uyku, yorgunluk, ağrı girer; hedef, sparring ve analizi okur | Başka dövüşçüyü göremez |
 
 ## Örnek senaryo

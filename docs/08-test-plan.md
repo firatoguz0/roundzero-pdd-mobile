@@ -32,6 +32,7 @@ Takım A: baş, branş, fizyo, dövüşçü1, dövüşçü2. Takım B: baş, dö
 | T-24 | Kesmeli kamp aç (kesme kilosu, varsayılan bitişten 3 gün önce) | Hedefler kesme kilosuna iner, kesme günlerinde ara hedef yok |
 | T-25 | Kesme dönemindeki hedef üstü sabah kilosu | Uyarı ve bildirim yok |
 | T-26 | Resmi tartı gir (hedef altı / üstü) | "Tartıdan geçti" / "Kilo kaçırıldı: +x kg" |
+| T-27 | Aynı dövüşçünün biten ve aktif kampının detayına gir | Her kampta yalnız kendi tarihlerindeki antrenman ve sparring; biten kampta ekleme düğmesi yok |
 
 ## Güvenlik testleri (zorunlu, arayüzsüz)
 | ID | Deneme | Beklenen |
@@ -59,6 +60,8 @@ Takım A: baş, branş, fizyo, dövüşçü1, dövüşçü2. Takım B: baş, dö
 | SEC-26 | Dövüşçü resmi tartı ekler/değiştirir/siler; branş antrenörü resmi tartıyı okur | Ret / 0 satır / 0 satır / 0 satır; Baş Antrenör ekler |
 | SEC-27 | Fizyo güreş antrenmanı yazar; dövüşçü antrenmanın saatini değiştirir veya iptal eder | Ret / 0 satır |
 | SEC-28 | Dövüşçü raunt değiştirir ya da sparring siler; fizyo sparring okur; yinelenen raunt no | 0 satır; ret |
+| SEC-31 | Dövüşçünün biten kampıyla çakışan kamp açılır veya kamp tarihi çakışacak şekilde değiştirilir; iptal edilen kampla çakışan kamp açılır | Ret (`23P01`); başarılı |
+| SEC-30 | Baş Antrenör sakatlık kaydı açar, günceller veya güncelleme notu yazar; sakatlığı okur; bayrak koyar | Ret / 0 satır / ret; 1 satır; başarılı |
 | SEC-29 | Güreş antrenörü vuruş, striking antrenörü güreş antrenmanı yazar | Ret; kendi türünde kayıt açılır |
 
 Örnek (SQL Editor):

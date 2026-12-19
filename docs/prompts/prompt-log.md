@@ -7,9 +7,17 @@ Her çalıştırmadan sonra bir satır ekle. Prompt metni değişirse sürümün
 | 2026-12-13 | 01 project-setup | v1 | Claude Code / Sonnet 5.5 | analyze temiz, 6 test geçti, emülatörde açıldı | Gradle RAM sınırı 8→2 GB; NDK elle kuruldu | 03 (paket sürümleri) | dfe9864 |
 | 2026-12-13 | 02 database-implementation | v3 | Claude Code / Sonnet 5.5 | SQL ve testler yazıldı; yerel PostgreSQL 18'de 41 kontrol geçti; Supabase'e yüklendi, 41/41 geçti | - | 06, notification, weight-cut, reporting | dfe9864 |
 | 2026-12-15 | 03 authentication | v3 | Claude Code / Sonnet 5.5, Opus 5.5 (inceleme alt ajanı: Opus) | analyze temiz, 70 test geçti, debug APK derlendi; Opus incelemesi 12 bulgu verdi, 6'sı düzeltildi | - (Supabase panelinde e-posta onayı kapatıldı, en az şifre 8 yapıldı, `roundzero://reset` eklendi) | 03, 06, 07, 08, modules/user-management | a78871e |
+| 2026-12-16 | 04 user-management | v3 | Claude Code / Sonnet 5.5, Opus 5.5 | 107 test, `rls_test.sql` 64/64, emülatörde denendi; sonrasında 108 test, 74/74 | `delete-account` Supabase panelinden yüklendi | 01, 02, 04, 06, modules/role-management, modules/user-management | 809b834, 6d98db1, fb669b9, 99b9be1; sonrası a7bfbf8, 38a7424 |
+| 2026-12-16 | 09A opponent-analysis | v2 | Claude Code / Sonnet 5.5 | 122 test, emülatörde denendi | - | 05, 09, modules/opponent-analysis | 63a399a |
+| 2026-12-16 | 05 fight-camp | v2 | Claude Code / Sonnet 5.5 | 147 test, `rls_test.sql` 87/87, emülatörde denendi | `0011` SQL Editor'den yüklendi | 08, modules/fight-camp | b717d40, b6dee2f, 2252ab4, 121172b |
+| 2026-12-17 | 06 weight-cut | v2 | Claude Code / Sonnet 5.5, Opus 5.5 | 170 test, emülatörde denendi | `0012` SQL Editor'den yüklendi | 01, 02, 04, 06, 07, 08, modules/fight-camp, modules/weight-cut | e6c8069, aceac25, 53745e9 |
+| 2026-12-17 | 07 training-sparring | v2 | Claude Code / Sonnet 5.5, Opus 5.5 | 206 test, `rls_test.sql` 124/124, emülatörde denendi | `0013` SQL Editor'den yüklendi | 05, 06, 08, modules/training-sparring | f4ba010, 38bfe9e, 255fb2f |
+| 2026-12-18 | 08 injury (9-0, a, b) ve kamp çakışması | v2 → v3 | Claude Code / Sonnet 5.5, Opus 5.5 | 229 test, `rls_test.sql` 135/135; bayraklar (c) kaldı | `0014`, `0015` SQL Editor'den yüklendi | 01, 02, 04, 05, 06, 07, 08, modules/injury, modules/fight-camp, modules/training-sparring | henüz commit yok |
 
 ## Çalıştırma notları
 Her prompt'un etkisi, sonradan istenenler ve düzeltmeler.
+
+Her adımda ilgili prompt dosyası ve "Ekle:" satırındaki dokümanlar yapay zekâya okutularak uygulanır.
 
 ### 01 project-setup
 - Üretilen: Flutter iskeleti (`lib/`, `test/`), tema, rotalar, ortak ve yer tutucu ekranlar.
@@ -47,7 +55,7 @@ Her prompt'un etkisi, sonradan istenenler ve düzeltmeler.
 
 ## Adım 4 — user-management (16.12.2026)
 
-Dört parça, her biri ayrı commit: 4a `809b834`, 4b `6d98db1`, 4c `fb669b9`, 4d "Adım 4d".
+Dört parça, her biri ayrı commit: 4a `809b834`, 4b `6d98db1`, 4c `fb669b9`, 4d `99b9be1`.
 
 Prompta ek olarak kullanıcıyla alınan kararlar:
 
@@ -91,9 +99,27 @@ Parçalar: (a) antrenman S22/S23, (b) sparring S24/S25.
 - (b) Üretilen: `sparring` modeli ve saf hesaplar (vuruş farkı, sıradaki raunt, bayrak geçerliliği), `SparringRepository`, `sparring_provider`, S24 (partner araması, yoğunluk ve tarih süzgeci, 20'şer yükleme), S25 (raunt kartları, +/- sayaçlar, puan, not, silme), `/sparring/new`, S17 "Sparring" sekmesi, S15 "Sparring" düğmesi (B, A), `test/sparring_test.dart`, `rls_test.sql` SEC-28 (8 kontrol). Bayrak okuma adım 9'a kadar `SparringRepository` içinde. Yeni migration veya paket yok. analyze temiz, 204 test. Emülatörde denendi. Commit `38bfe9e`.
 - (c) Kullanıcı isteği: Branş Antrenörü kendi branşının antrenmanını planlar. Branş alanı (`team_members.discipline`) ve S11 seçimi zaten vardı; eklenen `0013_coach_training.sql` (izin + `coach_can_plan` + `ts_coach_*` politikaları), `plannableTypes(role, discipline)`, `/training/new` erişimi, SEC-29 (5 kontrol), seed. Sadelik için branşı seçilmemiş antrenör dört teknik türü planlayabilir. analyze temiz, 206 test. `0013` Supabase'e yüklendi, `rls_test.sql` 124/124. Commit `255fb2f`.
 
+## Adım 9 — injury (18.12.2026)
+- (9-0) Kullanıcı sorusu üzerine sakatlık kaydı yalnız Fizyoya verildi; Baş Antrenör okur ve bayrak koyar (fizyosuz takımda sparring yasağı konabilsin diye). `0014_injury_physio_only.sql`, SEC-30 (6 kontrol), seed ve dokümanlar. Kullanıcı `0014`'ü yükleyip `rls_test.sql`'i çalıştırdı.
+- (a) Üretilen: `PainReport`/`InjuryCategory` modeli, `HealthRepository` (`PainRepository` yerine; modül dokümanı 11'e göre), `health_provider`, S21 (bölge + şiddet + not, 3 dokunuşta gönderim), S26 (ağrı listesi, "İncelendi", dövüşçüde "Sağlığım"), ana sayfada Baş Antrenör ve dövüşçü için "Sağlık"/"Sağlığım", dövüşçü için "Ağrı bildir" düğmesi, `test/health_test.dart` (11 test). Prompta ek: ağrı notu en çok 500 karakter (belgede sınır yok, arayüz sınırı); S26 en yeni 50 bildirimi gösterir. Sakatlık ve bayrak bölümleri 9b ve 9c'de. Yeni migration veya paket yok. analyze temiz, 217 test.
+- (b) Üretilen: `Injury`/`InjuryUpdate` modeli, `HealthRepository` sakatlık metotları, S26 "Sakatlıklar" bölümü (aktif / iyileşenler, "Aktif sakatlık yok"), `/health/injuries/new` (yalnız Fizyo: dövüşçü, bölge, şiddet 1–5, tarih, teşhis notu), S27 (kayıt, zaman çizelgesi "Henüz güncelleme yok", Fizyoda durum + zorunlu not). Durumu uygulama yazmaz; `sync_injury_status` tetikleyicisi eşitler. Kararlar (kullanıcı onayıyla): sakatlık düzenleme (şiddet/teşhis) ve ağrı kartından kısayol bu adımda yok. Teşhis notu ve güncelleme notu en çok 500 karakter (arayüz sınırı). 9a'daki S26 testi başlığa göre güncellendi ("Ağrı bildirimlerim"). Yeni migration veya paket yok. analyze temiz, 226 test.
+- Kazara: `dart format lib test` 55 ilgisiz dosyayı biçimlendirdi; ilgisiz dosyalar `git checkout` ile geri alındı, yalnız bu adımın dosyaları kaldı.
+
+## Kamp çakışması düzeltmesi (19.12.2026)
+- Kullanıcı fark etti: biten ve aktif iki kampın detayında aynı antrenman ve sparring görünüyordu. Neden: adım 8'de S17 sekmeleri yalnız dövüşçüye göre süzüldü (modül dokümanı da "o dövüşçü" diyordu); veritabanı yalnız iki aktif kampı engelliyordu, biten kampla çakışan kamp açılabiliyordu.
+- Karar: kamplar zamanda çakışmaz (iptal hariç), kampın içeriği tarih aralığından gelir (`camp_id` kamp açılmadan önceki kayıtlarda boş olduğu için), biten/iptal kamp salt okunur.
+- Üretilen: `0015_camp_no_overlap.sql` (tetikleyici, `23P01`; kısıt yerine tetikleyici: mevcut çakışan veride migration hata vermesin), SEC-31 (5 kontrol), `TrainingWeekView`/`SparringListView` için `within` ve `readOnly`, `CampRepository.failure` `23P01` mesajı, `camp_detail_test.dart` (3 test). analyze temiz, 229 test.
+- `0015` Supabase'e yüklendi; `rls_test.sql` 135/135. İlk çalıştırmada 131/4: SEC-31, SEC-22'nin sildiği dövüşçüyü kullanıyordu; test başka dövüşçüyle düzeltildi. `rls_test.sql` dosyasına yanlışlıkla hata çıktısı kaydedilmişti, son commit + SEC-30/31 ile yeniden kuruldu.
+- Prompt 05, 07, 08 v3: yeni kurallar metne ve kabul kriterlerine işlendi (04, 06, modules/injury de güncellendi).
+- Sonraki iş: adım 12 raporları tarih aralığıyla hesaplanmalı (`DURUM.md`).
+
 ## Doküman değişiklikleri
 | Tarih | Değişiklik |
 |---|---|
+| 2026-12-19 | Kayıt düzeni kuralı eklendi (00 "Kayıt"); prompt kayıt tablosu 04–09 dolduruldu, kabul kriterleri kanıtıyla işaretlendi, README güncellendi |
+| 2026-12-19 | Kamplar zamanda çakışmaz, kamp içeriği tarih aralığından gelir, biten kamp salt okunur (02 BR-04, 07, 08 T-27 SEC-31, modules/fight-camp, modules/training-sparring, 0015) |
+| 2026-12-18 | Yeni sakatlık rotası `/health/injuries/new` (yalnız F) (05, screens.dart)
+| 2026-12-18 | Sakatlık kaydını yalnız Fizyo yazar; Baş Antrenör okur ve bayrak koyar (01, 05 S27, 06, 08 SEC-30, modules/injury, prompts/injury, seed, 0014) |
 | 2026-12-17 | Branş Antrenörü kendi branşının antrenmanını planlar (05, 06, 08 SEC-27…29, modules/training-sparring, seed, 0013) |
 | 2026-12-17 | Sparring: S24 `?fighter=` ve kamp sekmesi, tarih aralığı süzgeci, `/sparring/new` (yalnız B, A), S25 düzenleme ve onaylı silme, aktif kampa bağlama, S15 "Sparring" düğmesi (05, 09, modules/training-sparring) |
 | 2026-12-17 | Antrenman: S22 tek dövüşçü (`?fighter=`) ve kamp sekmesi, `/training/new` (yalnız B, F), plan aktif kampa bağlanır, iptal (silme yok), S15 "Antrenmanlar" düğmesi; branş ayrımı ileriye bırakıldı (05, 09, modules/training-sparring, DURUM) |

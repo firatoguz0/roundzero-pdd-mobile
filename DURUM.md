@@ -31,8 +31,17 @@ S29, S30 ve Baş Antrenör için ana sayfada "Rakipler" düğmesi: kod yazıldı
 - (b) S24 sparring listesi, S25 rauntlar, sparring yasağı: **kod yazıldı, 204 test geçti, analyze temiz (17.12.2026). Yeni migration yok; `rls_test.sql`'e SEC-28 eklendi. emülatörde denendi, çalışıyor**
 - (c) Branş Antrenörü kendi branşının antrenmanını planlar (Striking → Vuruş, Sparring; Güreş/BJJ → Güreş, BJJ, Sparring; branşsız → dördü): **kod yazıldı, 206 test geçti, analyze temiz (17.12.2026). `0013` Supabase'e yüklendi, `rls_test.sql` 124/124**
 
+## Adım 9 — sakatlık (`docs/prompts/injury.md`; plan: (a) S21 + S26 ağrı listesi, (b) sakatlık kaydı + S27, (c) S28 bayraklar + ana sayfa)
+- (9-0) Karar 18.12.2026: sakatlık kaydını yalnız Fizyo yazar, Baş Antrenör okur ve bayrak koyar. Dokümanlar, `0014` ve SEC-30 yazıldı; `0014` Supabase'e yüklendi, `rls_test.sql` 135/135 (19.12.2026)
+- (a) S21 ağrı bildirimi, S26 ağrı listesi + "İncelendi", ana sayfada "Ağrı bildir" ve "Sağlık/Sağlığım" düğmeleri: **kod yazıldı, 217 test geçti, analyze temiz (18.12.2026). Yeni migration veya paket yok.**
+- (b) S26 "Sakatlıklar" bölümü, yeni sakatlık formu (yalnız Fizyo), S27 detay + güncelleme zaman çizelgesi: **kod yazıldı, 226 test geçti, analyze temiz (18.12.2026). Yeni migration veya paket yok.**
+
+## Kamp çakışması düzeltmesi (19.12.2026, kullanıcı fark etti)
+Kamp detayındaki Antrenman ve Sparring sekmeleri dövüşçünün tüm kayıtlarını gösteriyordu (biten ve aktif kampta aynı veri). Karar: kamplar zamanda çakışmaz, içerik kampın tarih aralığından gelir; biten/iptal kamp salt okunur. **Kod yazıldı, 229 test geçti, analyze temiz. `0015` Supabase'e yüklendi, `rls_test.sql` 135/135 (19.12.2026).** Mevcut çakışan kamplara dokunulmaz.
+- [ ] Adım 12'de: raporlar (`0004` view'ları `camp_id` ile topluyor) kampın tarih aralığına göre hesaplanmalı; `camp_id` kamp açılmadan önceki kayıtlarda boş
+
 ## Sıradaki adım
-Adım 9 (sakatlık, `docs/prompts/injury.md`). Adım 8 tamamlandı. Her parçaya başlamadan kullanıcı onayı alınır.
+Adım 9 (a), (b) ve kamp düzeltmesi emülatörde birlikte denenir; (9-0), (a), (b) ve kamp düzeltmesi ayrı commit edilir. Sonra (c) S28 bayraklar + dövüşçü ana sayfası. Her parçaya başlamadan kullanıcı onayı alınır.
 
 ## Adım 4 parçaları
 `docs/prompts/user-management.md` — takım, davet, profil (S05, S07, S08, S10–S12). **Parçalara bölündü** (karar 15.12.2026). Her parça (a, b, c, d) bitince commit + push (karar 16.12.2026):

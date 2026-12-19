@@ -14,7 +14,7 @@ Görev: S01–S04 ve oturum yönetimini geliştir.
 ```
 
 ## Kabul kriterleri
-- [ ] Kayıt → S05
-- [ ] Rıza olmadan kayıt yok
-- [ ] Oturum korunuyor
-- [ ] Yetkisiz rota engelleniyor
+- [x] Kayıt → S05 (emülatör)
+- [x] Rıza olmadan kayıt yok (SEC-18, auth_screens_test)
+- [x] Oturum korunuyor (secure_storage_test)
+- [x] Yetkisiz rota engelleniyor (route_access_test, router_test)

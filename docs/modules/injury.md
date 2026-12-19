@@ -23,7 +23,7 @@ Ağrının ekibe ulaşması, sakatlığın takibi, riskli antrenmanın önlenmes
 |---|---|---|
 | S21 Ağrı bildirimi | Bölge, ağrı 1–10, not; 3 dokunuşta gönderilir | – |
 | S26 Sağlık | Yeni ağrı bildirimleri ("İncelendi" butonu) ve sakatlıklar | "Aktif sakatlık yok" |
-| S27 Sakatlık detayı | Kayıt + güncelleme zaman çizelgesi | "Henüz güncelleme yok" |
+| S27 Sakatlık detayı | Kayıt + güncelleme zaman çizelgesi; Fizyo durum seçip not ekler. Kaydın bölge, şiddet ve teşhis notunu sonradan değiştiren ekran yoktur (karar 18.12.2026) | "Henüz güncelleme yok" |
 | S28 Bayraklar | Seviye, kısa açıklama (≤140, "tıbbi detay yazma" uyarısı), başlangıç, bitiş | "Aktif bayrak yok" |
 
 Tüm ekranlarda yükleniyor iskeleti, hata + Tekrar dene; gönderirken buton kilitli.
@@ -39,17 +39,17 @@ Tüm ekranlarda yükleniyor iskeleti, hata + Tekrar dene; gönderirken buton kil
 |---|---|
 | Ağrı bildir | `from('pain_reports').insert(...)` |
 | İncelendi | `update({status: 'reviewed'})` |
-| Sakatlık | `from('injuries').insert` / `update` + `version` |
+| Sakatlık | `from('injuries').insert`; durum `injury_updates` eklenince tetikleyiciyle değişir (`update` + `version` uygulamada kullanılmaz) |
 | Güncelleme | `from('injury_updates').insert(...)` |
 | Bayrak | `from('training_restrictions').insert` / `update` |
 
-Tüm okumalar `eq('team_id', t)` ile süzülür.
+Tüm okumalar `eq('team_id', t)` ile süzülür (`injury_updates` sakatlık kimliğiyle; izin üst kayıttan gelir). S26 en yeni 50 ağrı bildirimini gösterir. Ağrı, teşhis ve güncelleme notları arayüzde en çok 500 karakterdir.
 
 ## 7. Kimlik ve yetki
 | Kayıt | Yazar | Görür |
 |---|---|---|
 | Ağrı bildirimi | Dövüşçü | Baş Antrenör, Fizyo, kendisi |
-| Sakatlık ve rehabilitasyon | Fizyo, Baş Antrenör | Baş Antrenör, Fizyo, ilgili dövüşçü |
+| Sakatlık ve rehabilitasyon | **Yalnız Fizyo** (tıbbi kayıt) | Baş Antrenör (salt okunur), Fizyo, ilgili dövüşçü |
 | Bayrak (tıbbi detay yok) | Fizyo, Baş Antrenör | Tüm ekip, ilgili dövüşçü |
 
 ## 8. Validasyon ve hata yönetimi
@@ -63,6 +63,7 @@ Ağrı 1–10, şiddet 1–5, bölge zorunlu, açıklama ≤140, güncelleme not
 - Branş antrenörü `injuries` ve `pain_reports` için 0 satır, bayrak için 1 satır görür.
 - "İyileşti" güncellemesi durumu değiştirir.
 - Dövüşçü sakatlık kaydı açamaz.
+- Baş Antrenör sakatlığı okur ama kayıt açamaz, güncelleyemez, rehabilitasyon notu yazamaz; bayrak koyabilir (SEC-30).
 - Bayrak bitince sparring yeniden açılabilir.
 - Dövüşçü başka dövüşçünün ağrı bildirimini göremez.
 

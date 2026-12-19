@@ -1,4 +1,4 @@
-# Prompt 07 — Antrenman ve Sparring (v2)
+# Prompt 07 — Antrenman ve Sparring (v3)
 
 **Ekle:** `00`, `04`, `05`, `06`, `modules/training-sparring.md`, `modules/injury.md`
 
@@ -8,9 +8,11 @@ Görev: S22–S25'i geliştir.
 - Role göre form alanları (modül dokümanı).
 - Aktif kısıtlama bayrağını sparring formunda göster; DB reddini anlaşılır mesaja çevir.
 - Hesaplamalar saf fonksiyon + birim testi.
+- Kamp detayında aynı görünümler kampın tarih aralığıyla süzülür (`camp_id` ile değil); biten kampta ekleme düğmesi yok.
 ```
 
 ## Kabul kriterleri
-- [ ] Antrenörler sparring giriyor, dövüşçü okuyor
-- [ ] Yasaklı dövüşçüye kayıt açılamıyor
-- [ ] Fizyo yalnız kendi antrenman türlerini yazıyor
+- [x] Antrenörler sparring giriyor, dövüşçü okuyor (SEC-28, sparring_test)
+- [x] Yasaklı dövüşçüye kayıt açılamıyor (rls_test "Sparring yasağı", sparring_test)
+- [x] Fizyo yalnız kendi antrenman türlerini yazıyor (SEC-27)
+- [x] Kamp sekmesinde başka kampın kaydı görünmüyor (camp_detail_test)

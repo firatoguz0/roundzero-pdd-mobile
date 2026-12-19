@@ -35,7 +35,7 @@ Uygulamadaki takım seçici yalnız görünümdür; veritabanı her satırda üy
 | weight | CRUD | – | R | CRUD |
 | checkins | CRUD | – | R | CRU |
 | pain | RU | – | RU | CR |
-| injuries | CRU | – | CRU | R |
+| injuries | R | – | CRU | R |
 | restrictions (bayrak) | CRU | R | CRU | R |
 | training | CRUD | CRU (yalnız kendi branşı) | CRU (yalnız kondisyon, kuvvet, toparlanma) | RU (durum, RPE, not) |
 | sparring | CRUD | CRUD | – | R |
@@ -56,7 +56,7 @@ with matrix(role_code, module, actions) as (values
   ('head_coach','team','RU'), ('head_coach','members','RUD'), ('head_coach','invites','CRUD'),
   ('head_coach','fighters','RU'), ('head_coach','opponents','CRUD'), ('head_coach','fights','CRUD'),
   ('head_coach','camps','CRUD'), ('head_coach','weight','CRUD'), ('head_coach','checkins','CRUD'),
-  ('head_coach','pain','RU'), ('head_coach','injuries','CRU'), ('head_coach','restrictions','CRU'),
+  ('head_coach','pain','RU'), ('head_coach','injuries','R'), ('head_coach','restrictions','CRU'),
   ('head_coach','training','CRUD'), ('head_coach','sparring','CRUD'), ('head_coach','analyses','CRUD'),
   ('head_coach','reports','R'),
   ('assistant_coach','team','R'), ('assistant_coach','members','R'), ('assistant_coach','fighters','R'),
@@ -549,6 +549,14 @@ Bağımsız inceleme sonrası (`supabase/migrations/0005_require_consent.sql`).
 |---|---|---|
 | 14 | Takım üyeleri birbirinin profil satırının tamamını (telefon, rıza zamanı) okuyabiliyordu (inceleme bulgusu 11) | `authenticated` yalnız `id, full_name, avatar_url, created_at` sütunlarını okur. Kişi kendi satırının tamamını `my_profile()` fonksiyonuyla alır |
 | 15 | Telefon hiç kimseye görünmediği için işlevsizdi | `0008_team_phones.sql`: aynı takımın aktif üyeleri `team_phones(takım)` ile görür (dövüşçü yine diğer dövüşçüleri görmez). Rıza zamanı gizli kalır |
+
+## Adım 9 ve sonrası
+`supabase/migrations/0014_injury_physio_only.sql`, `0015_camp_no_overlap.sql`.
+
+| # | Sorun / karar | Uygulama |
+|---|---|---|
+| 16 | Sakatlık tıbbi kayıttır; Baş Antrenör de yazabiliyordu | `0014`: Baş Antrenörün `injuries` izni yalnız R. Bayrak (`restrictions`) Baş Antrenörde kalır, fizyosuz takımda da sparring yasağı konabilsin diye |
+| 17 | Biten kampla aynı tarihlerde yeni kamp açılabiliyor, iki kampta aynı kayıtlar görünüyordu | `0015`: `check_camp_overlap` tetikleyicisi (iptal edilen kamp sayılmaz) |
 
 ## Hesap silme
 Mağaza kuralları gereği uygulama içinden yapılır (S08). `delete-account` Edge Function, çağıranın kimliğini doğrular ve yalnız o hesabı `service_role` ile siler (anahtar sunucuda kalır). Üyesi olduğu herhangi bir takımda başka üyeler varken tek Baş Antrenör ise silinemez; önce devretmelidir.

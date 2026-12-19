@@ -20,7 +20,7 @@ Yapma: İş mantığı, sahte veri, dokümanda olmayan paket.
 ```
 
 ## Kabul kriterleri
-- [ ] `flutter analyze` temiz
-- [ ] Android emülatörde açılıyor
-- [ ] `env.json` git'te yok
-- [ ] AsyncView dört durumu gösteriyor (widget testi)
+- [x] `flutter analyze` temiz (flutter analyze)
+- [x] Android emülatörde açılıyor (emülatör)
+- [x] `env.json` git'te yok (git ls-files)
+- [x] AsyncView dört durumu gösteriyor (widget testi) (async_view_test)

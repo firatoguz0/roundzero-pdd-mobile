@@ -6,7 +6,38 @@ RoundZero; MMA dövüşçüleri ve teknik ekipleri için maç öncesi hazırlık
 
 **Roller:** Baş Antrenör · Branş Antrenörü · Fizyoterapist/Kondisyoner · Dövüşçü
 **Teknoloji:** Flutter + Supabase (RLS)
-**Durum:** Proje iskeleti ve Supabase veritabanı hazır; sırada kayıt ve giriş. Ayrıntı: [DURUM.md](DURUM.md), [prompt kayıt defteri](docs/prompts/prompt-log.md).
+**Durum:** Giriş ve takım, rakipler, maç ve kamp, kilo, antrenman, sparring ve sakatlık kayıtları hazır. Sırada sağlık bayrakları, rakip analizi, bildirimler, ana sayfa ve raporlar, son testler. Ayrıntı: [DURUM.md](DURUM.md), [prompt kayıt defteri](docs/prompts/prompt-log.md).
+
+## Kurulum ve çalıştırma
+Gerekenler: Flutter (3.47 ile geliştirildi), Android emülatör veya cihaz, bir Supabase projesi.
+
+**1. Veritabanı** (Supabase SQL Editor, her dosya bir kez ve sırayla):
+1. `supabase/migrations/0001` → `0015`
+2. `supabase/seed.sql`
+3. İsteğe bağlı güvenlik testi: `supabase/tests/rls_test.sql`. Sonuç bilerek hata kutusunda görünür; beklenen `135 geçti, 0 kaldı`.
+
+**2. Supabase ayarları**
+- Authentication: "Confirm email" kapalı, en az şifre uzunluğu 8.
+- Redirect URL listesine `roundzero://reset` eklenir.
+- Edge Functions: `supabase/functions/delete-account` yüklenir (hesap silme).
+
+**3. Uygulama**
+
+`env.example.json` dosyasını `env.json` adıyla kopyalayıp proje adresini ve publishable (anon) anahtarını yazın. `service_role` anahtarını yazmayın.
+
+```powershell
+flutter pub get
+```
+
+```powershell
+flutter run --dart-define-from-file=env.json
+```
+
+**Testler**
+
+```powershell
+flutter test
+```
 
 ## Okuma sırası
 | # | Doküman | İçerik |
@@ -16,7 +47,7 @@ RoundZero; MMA dövüşçüleri ve teknik ekipleri için maç öncesi hazırlık
 | 02 | [Gereksinimler](docs/02-functional-requirements.md) | FR, BR, NFR |
 | 03 | [Teknik mimari](docs/03-technical-architecture.md) | Katmanlar, paketler |
 | 04 | [Veritabanı](docs/04-database-design.md) | 26 tablo |
-| 05 | [UI/UX](docs/05-ui-ux-guidelines.md) | 31 ekran |
+| 05 | [UI/UX](docs/05-ui-ux-guidelines.md) | 31 ekran (27 tamamlandı) |
 | 06 | [Kimlik ve yetki](docs/06-authentication-authorization.md) | Rol matrisi, RLS |
 | 07 | [İzlenebilirlik](docs/07-traceability-matrix.md) | Gereksinim → test |
 | 08 | [Test planı](docs/08-test-plan.md) | Senaryolar |

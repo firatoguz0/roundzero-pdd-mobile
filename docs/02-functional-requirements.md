@@ -67,7 +67,7 @@
 | BR-01 | Takım başına tek rol; kullanıcı birden fazla takımda olabilir, dövüşçü üyeliği yalnız birinde, Baş Antrenörlük de yalnız birinde |
 | BR-02 | Takımda en az bir Baş Antrenör kalır |
 | BR-03 | Davet kodu süre, kullanım sayısı ve iptal durumuna tabi |
-| BR-04 | Dövüşçü başına tek aktif dövüş kampı; bitiş ≥ başlangıç |
+| BR-04 | Dövüşçü başına tek aktif dövüş kampı; bitiş ≥ başlangıç. Dövüşçünün iptal edilmemiş kamplarının tarihleri çakışamaz (uçlar dahil); kampın içeriği (antrenman, sparring, kilo) tarih aralığından gelir |
 | BR-05 | Günde en çok bir sabah, bir akşam tartısı; ikinci giriş günceller |
 | BR-06 | Kilo 30–200, RPE 1–10, yorgunluk 1–5, ağrı 1–10, şiddet 1–5 |
 | BR-07 | Kilo uyarısı: sabah tartısı günün hedefinin %2 üstünde **veya** sabah tartıları arasında 7 günde %1,5'ten fazla düşüş. Uygulama sabitidir, tıbbi ölçüt değildir. Son kesme dönemindeki tartılarda uyarı ve bildirim yoktur (BR-12) |

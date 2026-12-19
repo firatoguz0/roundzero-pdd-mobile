@@ -19,9 +19,9 @@ Türler: `striking`, `wrestling`, `bjj`, `sparring`, `conditioning`, `strength`,
 ## 4. Ekranlar
 | Ekran | Davranış | Boş durum |
 |---|---|---|
-| S22 Takvim | Haftalık görünüm, tür ve durum ikonu; haftanın uyumu ve yükü. `?fighter=` ile tek dövüşçü. Kamp detayının "Antrenman" sekmesinde de aynı görünüm (o dövüşçü) | "Bu hafta antrenman yok" |
+| S22 Takvim | Haftalık görünüm, tür ve durum ikonu; haftanın uyumu ve yükü. `?fighter=` ile tek dövüşçü. Kamp detayının "Antrenman" sekmesinde de aynı görünüm (o dövüşçü, yalnız kampın tarihleri; hafta gezinme kamp dışına çıkmaz, biten kamp son haftasından açılır) | "Bu hafta antrenman yok" |
 | S23 Detay / form | Yetkili plan yapar (`/training/new?fighter=`); dövüşçü tamamlandı/kaçırıldı, RPE, not girer | – |
-| S24 Sparring listesi | Partner araması, tarih aralığı ve yoğunluk filtresi, 20'şer yükleme. `?fighter=` ile tek dövüşçü; kamp detayının "Sparring" sekmesinde de aynı görünüm. Yeni kayıt `/sparring/new?fighter=` (yalnız B, A) | "Sparring kaydı yok" |
+| S24 Sparring listesi | Partner araması, tarih aralığı ve yoğunluk filtresi, 20'şer yükleme. `?fighter=` ile tek dövüşçü; kamp detayının "Sparring" sekmesinde de aynı görünüm (yalnız kampın tarihleri, tarih süzgeci kamp aralığıyla sınırlı). Yeni kayıt `/sparring/new?fighter=` (yalnız B, A) | "Sparring kaydı yok" |
 | S25 Rauntlar | Kayıt bilgisi, vuruş farkı, raunt kartları, +/- sayaçlar; B ve A düzenler ve siler (onaylı); dövüşçüde salt okunur | "Raunt ekle" |
 
 Tüm ekranlarda yükleniyor iskeleti ve hata + Tekrar dene.
@@ -36,6 +36,7 @@ Tüm ekranlarda yükleniyor iskeleti ve hata + Tekrar dene.
 - Branş Antrenörü kendi branşının antrenmanını planlar, düzenler, iptal eder (karar 17.12.2026): Striking → Vuruş, Sparring; Güreş veya BJJ → Güreş, BJJ, Sparring; branş seçilmemişse dördü de. Diğer türleri yalnız okur. Branş, S11'de Baş Antrenör tarafından seçilir (`team_members.discipline`).
 - Sparring formunda aktif bayrak üstte gösterilir: "Sparring Yasak" kaydı engeller, "Hafif Temas" `light` önerir ve uyarır.
 - Sparring eklenirken dövüşçünün aktif kampı varsa ve gün kamp tarihleri içindeyse `camp_id` o kamp olur.
+- Kamp detayı kayıtları `camp_id` ile değil kampın tarih aralığıyla süzer (karar 19.12.2026): kamp açılmadan önce planlanan kayıtlarda `camp_id` boştur. Biten veya iptal edilen kampın sekmelerinde yeni kayıt düğmesi yoktur.
 - Antrenörler S15'teki "Sparring" düğmesinden veya kamp detayından girer (Baş Antrenörün alt menüsünde Sparring yok).
 - Uyum = tamamlanan / (tamamlanan + kaçırılan). Haftalık yük = Σ(RPE × süre). Sparring farkı = vurulan − yenilen.
 

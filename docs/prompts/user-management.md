@@ -16,6 +16,6 @@ Görev: S05, S07, S08, S10–S12'ü geliştir.
 
 ## Kabul kriterleri
 - [ ] Dört rol de takıma girebiliyor
-- [ ] Geçersiz kod anlaşılır hata veriyor
-- [ ] Son Baş Antrenör korunuyor
-- [ ] Hesap silme çalışıyor
+- [x] Geçersiz kod anlaşılır hata veriyor (team_onboarding_test)
+- [x] Son Baş Antrenör korunuyor (silme: SEC-22; ayrılma ve rol: arayüz testleri)
+- [x] Hesap silme çalışıyor (emülatör, SEC-22)

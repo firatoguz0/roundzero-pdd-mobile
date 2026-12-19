@@ -25,3 +25,9 @@ Bu dosya **her prompt ile birlikte** yapay zekâya verilir.
 - `version` sütunu olan tabloyu güncellerken okunan `version` geri gönderilir.
 - Terimler: **Takım** (`teams`) kalıcı çalışma alanı, **Dövüş kampı** (`fight_camps`) tek maça hazırlık. Karıştırma.
 - UI'da buton gizlemek yetkilendirme sayılmaz; kural veritabanında da olmalıdır.
+
+## Kayıt (her adım veya parça sonunda, istenmeden)
+1. `docs/prompts/prompt-log.md`: kayıt tablosuna satır (tarih, prompt, sürüm, araç/model, sonuç, elle düzeltilen, güncellenen doküman, commit). Commit atılınca numarası yazılır.
+2. Aynı dosyada "Çalıştırma notları": ne üretildi, neye neden karar verildi. Sohbette yazılan anlık mesajlar kayda alıntılanmaz; yalnız istenen bilgi yazılır.
+3. İlgili prompt dosyası: metin gerçek duruma eşitlenir (değişirse sürüm artar). Kabul kriteri yalnız testle veya elle denemeyle doğrulandıysa işaretlenir, yanına kanıtı yazılır.
+4. `docs/07-traceability-matrix.md` Durum sütunu ve `DURUM.md` güncellenir.

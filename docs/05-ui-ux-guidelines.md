@@ -59,7 +59,7 @@ B = Baş Antrenör, A = Branş Antrenörü, F = Fizyo/Kondisyoner, D = Dövüş�
 | S24 | Sparring listesi | ✎ | ✎ | – | 👁 | P1 |
 | S25 | Sparring detayı ve rauntlar | ✎ | ✎ | – | 👁 | P1 |
 | S26 | Sakatlık listesi + gelen ağrı bildirimleri | ✎ | – | ✎ | 👁 | P1 |
-| S27 | Sakatlık detayı / rehabilitasyon | ✎ | – | ✎ | 👁 | P1 |
+| S27 | Sakatlık detayı / rehabilitasyon | 👁 | – | ✎ | 👁 | P1 |
 | S28 | Kısıtlama bayrakları | ✎ | 👁 | ✎ | 👁 | P1 |
 | S29 | Rakip listesi | ✎ | ✎ | – | – | P1 |
 | S30 | Rakip detayı / formu | ✎ | ✎ | – | 👁 | P1 |
@@ -78,7 +78,7 @@ B = Baş Antrenör, A = Branş Antrenörü, F = Fizyo/Kondisyoner, D = Dövüş�
 | S07 | `/profile` | S24 | `/sparring` |
 | S08 | `/settings` | S25 | `/sparring/:id`; yeni kayıt `/sparring/new` (yalnız B, A) |
 | S09 | `/notifications` | S26 | `/health` |
-| S10 | `/team` | S27 | `/health/injuries/:id` |
+| S10 | `/team` | S27 | `/health/injuries/:id`; yeni kayıt `/health/injuries/new` (yalnız F) |
 | S11 | `/team/members/:id` | S28 | `/health/restrictions` |
 | S12 | `/team/invites` | S29 | `/opponents` |
 | | | S30 | `/opponents/:id`; yeni kayıt `/opponents/new` (yalnız B, A) |
