@@ -61,6 +61,7 @@ Takım A: baş, branş, fizyo, dövüşçü1, dövüşçü2. Takım B: baş, dö
 | SEC-27 | Fizyo güreş antrenmanı yazar; dövüşçü antrenmanın saatini değiştirir veya iptal eder | Ret / 0 satır |
 | SEC-28 | Dövüşçü raunt değiştirir ya da sparring siler; fizyo sparring okur; yinelenen raunt no | 0 satır; ret |
 | SEC-31 | Dövüşçünün biten kampıyla çakışan kamp açılır veya kamp tarihi çakışacak şekilde değiştirilir; iptal edilen kampla çakışan kamp açılır | Ret (`23P01`); başarılı |
+| SEC-32 | Aynı dövüşçüde kesişen tarihlerde aynı seviyede ikinci bayrak açılır veya eskisi uzatılır; farklı seviye açılır; yetkisiz kullanıcı dener; eski çift bayrak bitirilir | Ret (`23P01`); başarılı; ret (`42501`); başarılı |
 | SEC-30 | Baş Antrenör sakatlık kaydı açar, günceller veya güncelleme notu yazar; sakatlığı okur; bayrak koyar | Ret / 0 satır / ret; 1 satır; başarılı |
 | SEC-29 | Güreş antrenörü vuruş, striking antrenörü güreş antrenmanı yazar | Ret; kendi türünde kayıt açılır |
 

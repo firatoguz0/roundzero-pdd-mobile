@@ -414,6 +414,7 @@ insert into public.injury_categories (name) values
 
 ## Bütünlük kararları
 - Bir dövüşçünün iptal edilmemiş kampları zamanda çakışamaz (BR-04): `check_camp_overlap` tetikleyicisi `23P01` döner (`0015_camp_no_overlap.sql`). Kısıt yerine tetikleyici seçildi: önceden çakışan kayıtlara dokunulmaz. Kampın antrenman, sparring ve kilo içeriği tarih aralığından belirlenir; `camp_id` yardımcı bağdır.
+- Aynı dövüşçüde kesişen tarihlerde aynı seviyede iki kısıtlama bayrağı olamaz (BR-08): `check_restriction_overlap` tetikleyicisi `23P01` döner (`0016_restriction_no_overlap.sql`). Farklı seviyeler birlikte olabilir; önceden çakışan bayraklar bitirilebilir.
 - Takıma ait her kayıt `team_id` taşır; takımlar birbirinin verisini göremez. `team_id` sonradan değiştirilemez.
 - Kullanıcı birden fazla takımda, her birinde ayrı rolle olabilir; dövüşçü üyeliği tektir (kilo tek yerde tutulur, sparring yasağı gözden kaçmaz). Baş Antrenör üyeliği de tektir (`is_head_coach` + benzersiz indeks, migration `0007`).
 - `version` sütunu, iki kişinin aynı kaydı ezmesini önler.

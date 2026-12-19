@@ -35,13 +35,17 @@ S29, S30 ve Baş Antrenör için ana sayfada "Rakipler" düğmesi: kod yazıldı
 - (9-0) Karar 18.12.2026: sakatlık kaydını yalnız Fizyo yazar, Baş Antrenör okur ve bayrak koyar. Dokümanlar, `0014` ve SEC-30 yazıldı; `0014` Supabase'e yüklendi, `rls_test.sql` 135/135 (19.12.2026)
 - (a) S21 ağrı bildirimi, S26 ağrı listesi + "İncelendi", ana sayfada "Ağrı bildir" ve "Sağlık/Sağlığım" düğmeleri: **kod yazıldı, 217 test geçti, analyze temiz (18.12.2026). Yeni migration veya paket yok.**
 - (b) S26 "Sakatlıklar" bölümü, yeni sakatlık formu (yalnız Fizyo), S27 detay + güncelleme zaman çizelgesi: **kod yazıldı, 226 test geçti, analyze temiz (18.12.2026). Yeni migration veya paket yok.**
+- (c) S28 bayraklar, S27 "Bayrak koy", Branş Antrenörü ana sayfa düğmesi, dövüşçü ana sayfa uyarısı: **kod yazıldı, 242 test geçti, analyze temiz (19.12.2026). Yeni migration veya paket yok.**
+- (d) S17 "Sağlık" sekmesi (planda atlanmıştı): **kod yazıldı, 245 test geçti, analyze temiz (19.12.2026). Yeni migration veya paket yok.** "Analiz" sekmesi adım 10'da.
+- (e) Aynı seviyede çakışan bayrak engeli (`0016`, SEC-32): **kod yazıldı, 246 test geçti, yerel RLS 141/141 (19.12.2026). `0016` Supabase'e yüklendi; ikinci aynı bayrağın kaydedilmediği denendi; `rls_test.sql` Supabase'de 141/141.**
+- [ ] Adım 13 bağımsız incelemesinde bakılacak: `guard_sparring` ve `check_camp_overlap` BEFORE tetikleyici olduğu için RLS'ten önce çalışıyor; takım ve dövüşçü kimliğini bilen yetkisiz biri hata kodundan yasak veya kamp olup olmadığını anlayabilir
 
 ## Kamp çakışması düzeltmesi (19.12.2026, kullanıcı fark etti)
 Kamp detayındaki Antrenman ve Sparring sekmeleri dövüşçünün tüm kayıtlarını gösteriyordu (biten ve aktif kampta aynı veri). Karar: kamplar zamanda çakışmaz, içerik kampın tarih aralığından gelir; biten/iptal kamp salt okunur. **Kod yazıldı, 229 test geçti, analyze temiz. `0015` Supabase'e yüklendi, `rls_test.sql` 135/135 (19.12.2026).** Mevcut çakışan kamplara dokunulmaz.
 - [ ] Adım 12'de: raporlar (`0004` view'ları `camp_id` ile topluyor) kampın tarih aralığına göre hesaplanmalı; `camp_id` kamp açılmadan önceki kayıtlarda boş
 
 ## Sıradaki adım
-(9-0), (a)+(b) ve kamp düzeltmesi commit edildi (`cf60f59`, `f23b938`, `3202855`; kayıtlar `1b52b52`). Şimdi (c): S28 bayraklar + dövüşçü ana sayfası (onay 19.12.2026). Her parçaya başlamadan kullanıcı onayı alınır.
+(9-0), (a)+(b) ve kamp düzeltmesi commit edildi (`cf60f59`, `f23b938`, `3202855`; kayıtlar `1b52b52`). (c) ve (d) yazıldı, emülatörde denenecek; sonra commit. Ardından adım 10 (rakip analizi, 9B). Her parçaya başlamadan kullanıcı onayı alınır.
 
 ## Adım 4 parçaları
 `docs/prompts/user-management.md` — takım, davet, profil (S05, S07, S08, S10–S12). **Parçalara bölündü** (karar 15.12.2026). Her parça (a, b, c, d) bitince commit + push (karar 16.12.2026):

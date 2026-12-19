@@ -10,7 +10,7 @@
 | FR-12, 14, 15 | fights, fight_camps | S14–S18 | 05 | T-09, T-10, T-27, SEC-31 | Yapıldı (çakışan kamp kuralı 19.12.2026) |
 | FR-13 | opponents | S29, S30 | 09A | T-19 | Yapıldı |
 | FR-16…20 | weight_targets, weight_logs, daily_checkins | S18–S20 | 05, 06 | T-11, T-12 | Yapıldı (bildirimlerin listelenmesi bildirim adımında) |
-| FR-21…23 | pain_reports, injuries, injury_updates, training_restrictions | S21, S26–S28 | 08 | T-13, T-14 | Kısmen: S21, S26, S27 yapıldı; S28 bayraklar kaldı |
+| FR-21…23 | pain_reports, injuries, injury_updates, training_restrictions | S21, S26–S28 | 08 | T-13, T-14 | Yapıldı |
 | FR-24, 25 | training_sessions | S22, S23 | 07 | T-15, SEC-27, SEC-29 | Yapıldı |
 | FR-26, 27 | sparring_sessions, sparring_rounds | S24, S25 | 07 | T-16, SEC-28 | Yapıldı |
 | FR-28, 29 | opponent_analyses, round_analyses | S31 | 09B | T-17 | Yapılmadı |

@@ -557,6 +557,7 @@ Bağımsız inceleme sonrası (`supabase/migrations/0005_require_consent.sql`).
 |---|---|---|
 | 16 | Sakatlık tıbbi kayıttır; Baş Antrenör de yazabiliyordu | `0014`: Baş Antrenörün `injuries` izni yalnız R. Bayrak (`restrictions`) Baş Antrenörde kalır, fizyosuz takımda da sparring yasağı konabilsin diye |
 | 17 | Biten kampla aynı tarihlerde yeni kamp açılabiliyor, iki kampta aynı kayıtlar görünüyordu | `0015`: `check_camp_overlap` tetikleyicisi (iptal edilen kamp sayılmaz) |
+| 18 | Baş Antrenör ve Fizyo aynı yasağı ayrı ayrı koyabiliyor, biri bitirilse de diğeri açık kalıyordu | `0016`: `check_restriction_overlap` tetikleyicisi (aynı seviye, kesişen tarih). AFTER tetikleyici: yetkisiz kullanıcı bayrağın varlığını hata kodundan öğrenemez |
 
 ## Hesap silme
 Mağaza kuralları gereği uygulama içinden yapılır (S08). `delete-account` Edge Function, çağıranın kimliğini doğrular ve yalnız o hesabı `service_role` ile siler (anahtar sunucuda kalır). Üyesi olduğu herhangi bir takımda başka üyeler varken tek Baş Antrenör ise silinemez; önce devretmelidir.

@@ -24,7 +24,9 @@ Ağrının ekibe ulaşması, sakatlığın takibi, riskli antrenmanın önlenmes
 | S21 Ağrı bildirimi | Bölge, ağrı 1–10, not; 3 dokunuşta gönderilir | – |
 | S26 Sağlık | Yeni ağrı bildirimleri ("İncelendi" butonu) ve sakatlıklar | "Aktif sakatlık yok" |
 | S27 Sakatlık detayı | Kayıt + güncelleme zaman çizelgesi; Fizyo durum seçip not ekler. Kaydın bölge, şiddet ve teşhis notunu sonradan değiştiren ekran yoktur (karar 18.12.2026) | "Henüz güncelleme yok" |
-| S28 Bayraklar | Seviye, kısa açıklama (≤140, "tıbbi detay yazma" uyarısı), başlangıç, bitiş | "Aktif bayrak yok" |
+| S28 Bayraklar | Seviye, kısa açıklama (≤140, "tıbbi detay yazma" uyarısı), başlangıç, bitiş. Fizyo ve Baş Antrenör ekler ve son günü yazarak bitirir (o gün dahildir); Branş Antrenörü ve dövüşçü yalnız görür. Biten bayraklar ayrı listelenir. S26'dan, S27'deki "Bayrak koy" düğmesinden, Branş Antrenöründe ana sayfadan açılır; dövüşçü ana sayfasında bugün geçerli en ağır bayrak uyarı olarak görünür | "Aktif bayrak yok" |
+
+**S17 "Sağlık" sekmesi** (Baş Antrenör, Fizyo, dövüşçü; yalnız görüntüleme): kampın dövüşçüsünün, süresi kamp tarihleriyle kesişen bayrakları, kamp tarihlerindeki sakatlıkları (açık kampta, öncesinden kalıp iyileşmemiş olanlar da) ve kamp tarihlerinde gönderilen ağrı bildirimleri. Sakatlığa dokununca S27 açılır. Ekleme ve "İncelendi" Sağlık ekranlarındadır.
 
 Tüm ekranlarda yükleniyor iskeleti, hata + Tekrar dene; gönderirken buton kilitli.
 
@@ -32,6 +34,7 @@ Tüm ekranlarda yükleniyor iskeleti, hata + Tekrar dene; gönderirken buton kil
 - BR-06, 08.
 - Sakatlık güncellemesi, sakatlığın durumunu eşitler.
 - Sakatlık silinmez. Bayrak `ends_on` girilerek kapatılır.
+- Aynı dövüşçüde kesişen tarihlerde aynı seviyede ikinci bayrak açılamaz (`0016`); süre mevcut bayrağın bitişi değiştirilerek uzatılır. Farklı seviyeler birlikte olabilir.
 - Uygulama teşhis veya tedavi önermez.
 
 ## 6. Backend iletişimi
@@ -54,7 +57,7 @@ Tüm okumalar `eq('team_id', t)` ile süzülür (`injury_updates` sakatlık kiml
 
 ## 8. Validasyon ve hata yönetimi
 Ağrı 1–10, şiddet 1–5, bölge zorunlu, açıklama ≤140, güncelleme notu zorunlu, bitiş ≥ başlangıç.
-`23514` → "Değer geçerli değil"; `PT409` → "Kayıt değişti, yenile"; `42501` → "Bu işlem için yetkin yok"; ağ hatasında form korunur.
+`23514` → "Değer geçerli değil"; `23P01` → "Bu tarihlerde bu bayrak zaten var"; `PT409` → "Kayıt değişti, yenile"; `42501` → "Bu işlem için yetkin yok"; ağ hatasında form korunur.
 
 ## 9. Diğer modüllerle ilişki
 `training-sparring` (bayrak sparring'i engeller), `notification`, `dashboard`, `reporting`.
@@ -63,8 +66,11 @@ Ağrı 1–10, şiddet 1–5, bölge zorunlu, açıklama ≤140, güncelleme not
 - Branş antrenörü `injuries` ve `pain_reports` için 0 satır, bayrak için 1 satır görür.
 - "İyileşti" güncellemesi durumu değiştirir.
 - Dövüşçü sakatlık kaydı açamaz.
+- Biten kampın "Sağlık" sekmesi sonraki dönemin bayrak, sakatlık ve ağrı kayıtlarını göstermez.
 - Baş Antrenör sakatlığı okur ama kayıt açamaz, güncelleyemez, rehabilitasyon notu yazamaz; bayrak koyabilir (SEC-30).
 - Bayrak bitince sparring yeniden açılabilir.
+- Dövüşçü ana sayfasında bugün geçerli en ağır bayrak görünür; bitmiş veya başlamamış bayrak görünmez.
+- Branş Antrenörü ve dövüşçü bayrak ekleyemez, bitiremez.
 - Dövüşçü başka dövüşçünün ağrı bildirimini göremez.
 
 ## 11. Kodlama ve mimari
