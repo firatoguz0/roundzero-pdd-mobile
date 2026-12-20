@@ -136,9 +136,16 @@ Parçalar: (a) antrenman S22/S23, (b) sparring S24/S25.
 - Kararlar: önce kayıt aranır, bulunamazsa takım değişmez; takım değişirken yeni rolün izinleri önceden yüklenir (yoksa uygulama yükleme ekranına düşüp hedefi kaybeder); açılan bölümün listesi yeniden çekilir.
 - (c) Üretilen: `rls_test.sql` SEC-34 (31 kontrol): sekiz olayın alıcı listesi ayrı bir deneme takımında tam eşleşmeyle denetlenir; okuma, okundu ve Realtime yayını kontrolleri. Eksik tetikleyici çıkmadı, yeni migration yazılmadı.
 
+## Adım 12 — dashboard-reporting (21.12.2026)
+- (a) Commit `82898dd`. Üretilen: `models/dashboard.dart` (haftalık hedef, kilo özeti, haftalık şerit, son 7 gün), `providers/dashboard_provider.dart`, `screens/home/` altında `FighterDashboard`, `DashboardCard` (her kartın kendi yükleme/boş/hata durumu), `WeightProgress`, `WeekStripView`, `WellnessCard`; `TeamSwitcher` ve `UserBadge` (üst başlık); `CheckinRepository.fetchRange`; `dashboard_test.dart`. Yeni migration veya paket yok.
+- Kararlar: "Haftalık hedef" bugüne eşit veya sonraki ilk satırdır, yoksa kampın hedef kilosu (S19'daki `targetFor` hepsi geçmişse son satırı verdiği için ayrı fonksiyon yazıldı); `fetchActive` kilo hedeflerini de okur; "Günlük giriş" ve "Ağrı bildir" yan yana, "Sağlığım" kart listesinin sonunda; kilo kartının başlığı alt menüdeki "Kilo" ile karışmasın diye "Son sabah kilosu"; ana sayfada `fl_chart` yok, basit çizimler (ilerleme çubuğu, antrenman şeridi, uyku çubukları); kampı olmayan dövüşçüde kilo kartı yok; kamp yokken S20'de kilo isteğe bağlı (`TodayEntry.hasCamp`).
+- Düzeltilen: iki sorgu `(a, b).wait` ile beklenince hata `ParallelWaitError`'a sarılıp "Beklenmeyen bir hata oluştu" gösteriyordu (testte yakalandı); sorgular ayrı beklenir (kilo kartı, `todayEntryProvider`). Ana sayfa artık yer tutucu metin göstermediği için 17 testteki "S06 · Yapım aşamasında" denetimi `find.byType(HomeScreen)` oldu.
+
 ## Doküman değişiklikleri
 | Tarih | Değişiklik |
 |---|---|
+| 2026-12-21 | Ana sayfa tasarımı: üst başlıkta takım adı ve kişi adı, kilo ilerleme çubuğu ve haftalık hedef, kampsız dövüşçü kartları, haftalık antrenman şeridi, kamp yokken kilo isteğe bağlı (05, modules/dashboard, modules/weight-cut) |
+| 2026-12-20 | Adım 12 kararları: takımsız kullanıcı S05'ten "Geçmiş kayıtlarım" ve "Ayarlar" açar; yüksek yorgunluk bugünün girişi; son sparringler en yeni 3; CSV indirme (FR-38) Ayarlar'da, veri türü başına dosya, sağlık uyarısı, ayrılma/silme hatırlatması (02, 05, 07, 08 T-28, 09, modules/dashboard, modules/reporting) |
 | 2026-12-20 | Zilin yeri, sayaç sınırı ve sayfalama biçimi (modules/notification) |
 | 2026-12-20 | SEC-33 rakip analizi güvenlik testi (08) |
 | 2026-12-20 | S31: kamp sekmesinden giriş, bölüm bölüm kayıt, onaylı ve geri alınmaz yayın, biten kampta salt okunur (modules/opponent-analysis, prompts/opponent-analysis) |

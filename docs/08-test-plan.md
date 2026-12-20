@@ -33,6 +33,7 @@ Takım A: baş, branş, fizyo, dövüşçü1, dövüşçü2. Takım B: baş, dö
 | T-25 | Kesme dönemindeki hedef üstü sabah kilosu | Uyarı ve bildirim yok |
 | T-26 | Resmi tartı gir (hedef altı / üstü) | "Tartıdan geçti" / "Kilo kaçırıldı: +x kg" |
 | T-27 | Aynı dövüşçünün biten ve aktif kampının detayına gir | Her kampta yalnız kendi tarihlerindeki antrenman ve sparring; biten kampta ekleme düğmesi yok |
+| T-28 | Dört rolle ve takımsız dövüşçüyle "Verilerimi indir" | Sağlık uyarısı çıkar; yalnız görebildiği veri türleri iner; Excel'de Türkçe harfler doğru |
 
 ## Güvenlik testleri (zorunlu, arayüzsüz)
 | ID | Deneme | Beklenen |

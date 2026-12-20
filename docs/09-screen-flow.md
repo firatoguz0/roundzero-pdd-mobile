@@ -27,7 +27,7 @@ flowchart TD
 
 Alt menü aktif takımdaki role göre kurulur. Takım seçiciden takım değiştirilir; "Takım ekle" S05'i açar. Takımı kalmayan dövüşçü S05'ten "Geçmiş kayıtlarım" ile S32'yi açabilir.
 
-Bildirim (S09) her rolde üst çubuktaki zilden, Ayarlar (S08) profilden açılır.
+Bildirim (S09) her rolde üst çubuktaki zilden, Ayarlar (S08) profilden açılır; takımsız kullanıcıda S05'teki "Ayarlar" bağlantısından (karar 20.12.2026).
 
 ## 3. Rol akışları
 

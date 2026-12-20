@@ -12,22 +12,28 @@ Yeni tablo modeli yoktur; diğer modüllerin modelleri kullanılır.
 `team_members`, `fight_camps`, `fights`, `weight_targets`, `weight_logs`, `daily_checkins`, `training_sessions`, `sparring_sessions`, `pain_reports`, `injuries`, `training_restrictions`, `opponent_analyses`, `notifications`
 
 ## 4. Ekranlar (S06)
-Üstte takım seçici ve bildirim zili.
+Üstte takım adı (vurgulu, takım seçici), bildirim zili, altında kişinin adı ve rolü ([05](../05-ui-ux-guidelines.md), "Ana sayfa üst başlığı").
 
 | Rol | Kartlar | Hızlı işlem |
 |---|---|---|
 | Baş Antrenör | Dövüşçü durum listesi (bayrak ve uyarılılar üstte), bugünkü antrenmanlar, yeni ağrı bildirimi | Davet kodu, kamp aç |
 | Branş Antrenörü | Aktif bayraklar, bugünkü antrenmanlar, son sparringler, taslak analizler | Sparring ekle |
 | Fizyo/Kondisyoner | Yeni ağrı bildirimi, aktif sakatlık ve bayraklar, yüksek yorgunluk (≥4), kilo uyarıları | Bayrak ekle |
-| Dövüşçü | Bayrak, maça kalan gün, son sabah kilosu, hedefe fark, bugünkü antrenman | Günlük giriş, ağrı bildir |
+| Dövüşçü (kampı var) | Bayrak, maça kalan gün, kilo (son sabah kilosu, hedefe ilerleme çubuğu, tartıya kalan kg ve gün, haftalık hedef), bu haftanın antrenman şeridi ve bugünkü antrenman | Günlük giriş, ağrı bildir |
+| Dövüşçü (kampı yok) | Bayrak, "Şu an kampın yok", son 7 gün (uyku, yorgunluk, ağrı bildirimi), bu haftanın antrenman şeridi ve bugünkü antrenman | Günlük giriş, ağrı bildir |
 
 Her kart bağımsız yüklenir: iskelet, "kayıt yok" metni veya hata + Tekrar dene. Aşağı çekince yenilenir.
 
 ## 5. Kullanıcı işlemleri ve iş kuralları
 - Karta dokununca ilgili ekran açılır.
 - Kartlar yalnız aktif takımın verisini gösterir.
-- "Hedef": bugüne eşit veya sonraki ilk `weight_targets` satırı, yoksa `target_weight_kg`.
+- "Haftalık hedef": bugüne eşit veya sonraki ilk `weight_targets` satırı (tarihiyle birlikte yazılır), yoksa `target_weight_kg`. Günlük hedef gösterilmez (karar 21.12.2026: gerçekçi değil).
+- Kilo kartı yalnız aktif kampı olan dövüşçüde vardır. İlerleme = (başlangıç kilosu − son sabah kilosu) / (başlangıç − hedef), 0–%100 arasına sıkıştırılır. "Tartıya kalan": son sabah kilosu − kampın hedef kilosu (hedefteyse "Hedefte") ve kamp bitişine (resmi tartı günü) kalan gün.
+- "Bu hafta" şeridi (pazartesi–pazar, iptal edilmeyen antrenmanlar): gün kutusu; kaçırılan varsa kırmızı, planlı varsa gri, hepsi tamamsa yeşil, antrenmansız gün kesikli, bugün çerçeveli. Sayaç: tamamlanan / iptal edilmeyen toplam.
+- "Son 7 gün" kartı (bugün dahil): `daily_checkins` uyku (çubuk) ve yorgunluk (nokta), `pain_reports` olan günde ağrı simgesi; ağrı bildirimlerinin ayrıntısı yalnız Sağlığım'dadır.
 - Aktif bayrak: `starts_on ≤ bugün` ve (`ends_on` boş veya `≥ bugün`).
+- Yüksek yorgunluk: bugünün (cihazın yerel günü) `daily_checkins` kaydında `fatigue ≥ 4`. Bugün giriş yapmayan dövüşçü kartta görünmez (karar 20.12.2026).
+- Son sparringler: en yeni 3 kayıt ve S24'e giden "Tümü" bağlantısı (karar 20.12.2026).
 - Kamp yoksa boş durum; dövüşçüsü olmayan takımda "Davet kodu üret" yönlendirmesi.
 
 ## 6. Backend iletişimi

@@ -55,6 +55,12 @@ Kamp detayındaki Antrenman ve Sparring sekmeleri dövüşçünün tüm kayıtla
 - (b) Bildirime dokununca ilgili ekran (gerekirse takım değişir), S31 `/fights/:id/analysis` sayfası: **kod yazıldı, 282 test geçti, analyze temiz (20.12.2026). Yeni migration veya paket yok. Emülatörde denendi. Commit `89c6d4e`.**
 - (c) Sekiz olayın alıcı testleri (`rls_test.sql` SEC-34, 31 kontrol): **yazıldı, yerel PostgreSQL 18'de ve Supabase'de 191/191 (20.12.2026). Tetikleyicilerde eksik çıkmadı; yeni migration yok. Commit `a060c30`. Adım 11 tamamlandı.**
 
+## Adım 12 — ana sayfalar ve raporlar (`docs/prompts/dashboard-reporting.md`; plan: (a) dövüşçü ana sayfası, (b) Baş Antrenör, Branş Antrenörü, Fizyo ana sayfaları, (c) S32 raporlar + view'ların kamp tarih aralığına geçmesi, (d) takımsız kullanıcının geçmişi ve ayarları, (e) CSV indirme; her parça denendikten sonra commit)
+- (12-0) Kararlar 20.12.2026, dokümanlara işlendi (`02` FR-38, `05`, `07`, `08` T-28, `09`, `modules/dashboard.md`, `modules/reporting.md`): takımsız kullanıcı S05'ten "Geçmiş kayıtlarım" (S32) ve "Ayarlar" (S08) açar; yüksek yorgunluk bugünün girişine bakar; son sparringler en yeni 3 + "Tümü"; CSV Ayarlar'da "Verilerimi indir", veri türü başına ayrı dosya, paylaşım menüsüyle, sağlık uyarısı ve ayrılma/silme hatırlatması
+
+- (12-1) Tasarım kararları 21.12.2026, dokümanlara işlendi (`05`, `modules/dashboard.md`, `modules/weight-cut.md`): ana sayfa üst çubuğunda takım adı vurgulu (takım seçici), altında kişinin adı + rol etiketi (dört rol); kilo kartı hedefe ilerleme çubuğu, tartıya kalan kg ve gün, günlük değil haftalık hedef; kampı olmayan dövüşçüde kilo kartı yok, "Şu an kampın yok" ve "Son 7 gün" (uyku, yorgunluk, ağrı) kartı; "Bu hafta" antrenman şeridi her dövüşçüde; kamp yokken Günlük giriş'te kilo isteğe bağlı
+- (a) Dövüşçü ana sayfası: **kod yazıldı, 304 test geçti, analyze temiz (21.12.2026). Yeni migration veya paket yok.** Üst başlık (`TeamSwitcher`, `UserBadge`), kilo ilerleme kartı (`WeightProgress`), `WellnessCard`, `WeekStripView`; `CheckinRepository.fetchRange`; S20'de `TodayEntry.hasCamp`. Emülatörde denendi. Commit `82898dd`.
+
 ## Sıradaki adım
 (9-0), (a)+(b) ve kamp düzeltmesi commit edildi (`cf60f59`, `f23b938`, `3202855`; kayıtlar `1b52b52`). Adım 9 tamamlandı; (c)–(e) commit edildi (`5c0b12a`, `4a01b7c`). Adım 10 (rakip analizi, 9B) tamamlandı (`189ea96`, `22b1de5`). Adım 11 (bildirimler) tamamlandı. Sırada adım 12 (ana sayfalar ve raporlar, `docs/prompts/dashboard-reporting.md`). Her parçaya başlamadan kullanıcı onayı alınır.
 

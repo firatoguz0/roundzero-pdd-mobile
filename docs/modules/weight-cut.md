@@ -18,7 +18,7 @@ Kiloyu hedef eğriyle karşılaştırmak, uyku ve yorgunluğu izlemek. (FR-16…
 | Ekran | Davranış | Boş durum |
 |---|---|---|
 | S19 Kilo grafiği | `fl_chart`: sabah çizgisi + hedef çizgisi (akşam tartıları mavi noktalar), kesme dönemi ayrı renkte bölge, resmi tartı ayrı nokta; güncel kilo, fark, kalan gün, liste. Baş Antrenör listedeki tartıya dokunup yalnız kilosunu düzeltir | "Henüz tartı yok" + (dövüşçüde) Ekle |
-| S20 Günlük giriş | Yalnız dövüşçü; ana sayfadaki "Günlük giriş" düğmesinden açılır. Yalnız bugün için: sabah/akşam (15.00'ten önce sabah ön seçili), kilo (zorunlu); uyku, yorgunluk 1–5 (zorunlu), su, not. Bugün girilmiş değerler dolu gelir. Sayısal klavye, tek "Kaydet" | – |
+| S20 Günlük giriş | Yalnız dövüşçü; ana sayfadaki "Günlük giriş" düğmesinden açılır. Yalnız bugün için: sabah/akşam (15.00'ten önce sabah ön seçili), kilo (aktif kampı varsa zorunlu, kampı yoksa isteğe bağlı; karar 21.12.2026 — boş bırakılırsa yalnız günlük durum kaydedilir); uyku, yorgunluk 1–5 (zorunlu), su, not. Bugün girilmiş değerler dolu gelir. Sayısal klavye, tek "Kaydet" | – |
 
 Yükleniyor iskeleti; hata + Tekrar dene; kaydetme hatasında form korunur (NFR-08).
 

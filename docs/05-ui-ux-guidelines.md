@@ -12,17 +12,21 @@
 - Ana sayfada tek büyük öğe: maça kalan gün (dövüşçü).
 - Uyarı bayrağı en üstte, kırmızı çerçeveli şerit; her zaman ikon + yazı.
 - Ana işlem dolu kırmızı buton, ikincil işlem çerçeveli buton.
-- Grafikler (`fl_chart`) yalnız üç yerde: ana sayfa kilo kartında küçük eğilim çizgisi, S19, S32.
+- Grafikler (`fl_chart`) yalnız S19 ve S32'de. Ana sayfada (karar 21.12.2026) grafik kütüphanesi kullanılmaz; basit çizimler vardır: kilo kartında hedefe ilerleme çubuğu, "Son 7 gün" kartında uyku çubukları ve yorgunluk noktaları, "Bu hafta" kartında antrenman şeridi. Günlük kilo dalgalanması ana sayfada gösterilmez; kart hedefe ilerlemeyi ve haftalık hedefi anlatır.
+- Renk tek başına anlam taşımaz: çizimlerin altında kısa açıklama satırı bulunur, ekran okuyucu her günü yazıyla okur.
 - Renkler koda sabit yazılmaz, temadan alınır (açık tema da çalışsın).
 
+## Ana sayfa üst başlığı (karar 21.12.2026)
+Dört rolde aynı: üst çubukta "RoundZero" yerine **aktif takımın adı** büyük ve vurgulu yazılır, yanında aşağı ok; sağda bildirim zili. Çizgiyle ayrılmış alt satırda **giriş yapan kişinin adı** (baş harfleri yuvarlak içinde) ve rolü kırmızı etiketle ("Dövüşçü", "Baş Antrenör"…) bulunur. Takım adına dokununca takım seçici açılır.
+
 ## Takım seçici
-Ana sayfanın üstünde aktif takımın adı ve rolü yazar; dokununca üyelikler, "Takım üyeleri" (S10) ve "Takım ekle" açılır. "Takım üyeleri" dört rolde de görünür (yalnız Baş Antrenörde alt menüde ayrıca "Takım" sekmesi vardır). Takım değişince ana sayfaya dönülür, alt menü o takımdaki role göre kurulur. Tablolardaki yetkiler **aktif takımdaki** role göredir.
+Aktif takımın adına (ana sayfa üst çubuğu) dokununca üyelikler, "Takım üyeleri" (S10) ve "Takım ekle" açılır. "Takım üyeleri" dört rolde de görünür (yalnız Baş Antrenörde alt menüde ayrıca "Takım" sekmesi vardır). Takım değişince ana sayfaya dönülür, alt menü o takımdaki role göre kurulur. Tablolardaki yetkiler **aktif takımdaki** role göredir.
 
 ## Rakipler girişi
 Baş Antrenörün alt menüsünde "Rakipler" sekmesi yoktur (en çok 5 sekme); S29'a ana sayfadaki "Rakipler" düğmesinden girer ve geri okuyla döner (karar 16.12.2026). Branş Antrenörü alt menüdeki sekmeyi kullanır.
 
 ## Ayarlar girişi
-S08'e S07'nin (Profil) sağ üstündeki dişli simgesinden girilir.
+S08'e S07'nin (Profil) sağ üstündeki dişli simgesinden girilir. Takımsız kullanıcı S05'teki "Ayarlar" bağlantısıyla girer (karar 20.12.2026: hesap silme ve veri indirme takımsızken de yapılabilsin).
 
 ## Ortak durumlar
 Loading: iskelet kart · Empty: ikon + açıklama + (yetki varsa) ekle butonu · Error: mesaj + "Tekrar dene".
@@ -128,22 +132,31 @@ flowchart TD
 │ [ TAKIMA KATIL ]             │
 │ ── veya ──                   │
 │ [ Yeni takım kur ]           │
+│ Geçmiş kayıtlarım · Ayarlar  │
 │ [ Çıkış yap ]                │
 └──────────────────────────────┘
 ```
-"Çıkış yap" yalnız takımsız kullanıcıda görünür (takımsız kullanıcı Ayarlar'a giremez, başka çıkış yolu yoktur; karar 15.12.2026). "Takım ekle" ile gelen kullanıcıda onun yerine geri oku bulunur.
+"Çıkış yap" yalnız takımsız kullanıcıda görünür (alt menüsü ve profili olmadığı için; karar 15.12.2026). "Takım ekle" ile gelen kullanıcıda onun yerine geri oku bulunur. "Geçmiş kayıtlarım" (S32) ve "Ayarlar" (S08) bağlantıları da yalnız takımsız kullanıcıda görünür (karar 20.12.2026); takımı olan kullanıcı bunlara ana sayfa ve profilden girer. Geçmiş kaydı olmayan kullanıcı S32'de boş durum görür.
 
-**Dövüşçü ana sayfa**
+**Dövüşçü ana sayfa — kampı olan** (karar 21.12.2026)
 ```
 ┌──────────────────────────────┐
+│ Kafes Gym ˅              🔔  │
+│ (EK) Emre Kaya  [Dövüşçü]    │
 │ ⛔ SPARRING YASAK (diz)       │
 │ MAÇA 34 GÜN · vs. K. Aydın   │
-│ Sabah 74.6 kg  Hedefe 4.3 kg │
-│ Bugün 18:00 Kondisyon        │
-│ [ + SABAH GİRİŞİ ] [ Ağrım var ]│
+│ Kilo · bugün sabah    75 kg  │
+│ [■■■■■■○─────────]           │
+│ Başlangıç 80        Hedef 70 │
+│ Tartıya kalan 5 kg · 30 gün  │
+│ Haftalık hedef 74 kg (+1)    │
+│ Bu hafta · antrenman  3/5    │
+│ [■][■][■][■][□][ ][ ]        │
+│ [ GÜNLÜK GİRİŞ ] [ Ağrı bildir ]│
 │ Ana · Kilo · Antr · Kamp · Profil│
 └──────────────────────────────┘
 ```
+**Dövüşçü ana sayfa — kampı olmayan:** üst başlıktan sonra "Şu an kampın yok" bilgisi, "Son 7 gün · uyku, yorgunluk, ağrı" kartı (çubuk uyku, nokta yorgunluk, ağrı bildirilen günde simge, altında "Son 7 günde N ağrı bildirimi"), "Bu hafta · antrenman" şeridi ve aynı iki düğme. Kilo kartı yoktur: kampsızken kilo takibi gerekmez.
 
 **Fizyoterapist ana sayfa**
 ```
