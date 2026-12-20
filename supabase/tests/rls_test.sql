@@ -622,6 +622,167 @@ insert into tap (line) select lives_ok($q$
   where fighter_id = '00000000-0000-4000-8000-000000000005' and level = 'no_sparring' and ends_on is null
 $q$, 'SEC-32 eski çift bayraklar bitirilebilir');
 
+-- ── SEC-34 Sekiz bildirim olayı doğru kişilere gider ───────────────────
+-- Ayrı takım F: b1 Baş Antrenör, b2 Branş Antrenörü, b3 ve b7 Fizyo,
+-- b4 dövüşçü (olaylar onun), b5 başka dövüşçü, b6 çıkarılan fizyo,
+-- b8 davet koduyla sonradan katılan branş antrenörü.
+reset role;
+select set_config('request.jwt.claims', '{}', true);
+insert into auth.users (id, email, raw_user_meta_data)
+select ('00000000-0000-4000-8000-0000000000b' || i)::uuid, 'sec34b' || i || '@example.test',
+       json_build_object('full_name', 'Bildirim ' || i, 'health_consent', true)::jsonb
+from generate_series(1, 8) i;
+insert into public.teams (id, name) values ('ffffffff-0000-4000-8000-000000000001', 'Takım F');
+insert into public.fighter_profiles (user_id) values
+  ('00000000-0000-4000-8000-0000000000b4'), ('00000000-0000-4000-8000-0000000000b5');
+insert into public.team_members (team_id, user_id, role_id, status)
+select 'ffffffff-0000-4000-8000-000000000001', ('00000000-0000-4000-8000-0000000000b' || v.u)::uuid, r.id, v.status
+from (values (1,'head_coach','active'), (2,'assistant_coach','active'), (3,'physio_sc','active'),
+             (4,'fighter','active'), (5,'fighter','active'), (6,'physio_sc','removed'),
+             (7,'physio_sc','active')) v(u, role, status)
+join public.roles r on r.code = v.role;
+insert into public.opponents (id, team_id, full_name) values
+  ('10000000-0000-4000-8000-0000000000f1', 'ffffffff-0000-4000-8000-000000000001', 'Rakip F');
+insert into public.team_invites (team_id, role_id, code, expires_at, max_uses)
+  select 'ffffffff-0000-4000-8000-000000000001', id, 'SEC34CODE1', now() + interval '1 day', 1
+  from public.roles where code = 'assistant_coach';
+-- Kurulumun ürettiği "yeni üye" bildirimleri sayılmasın (yalnız test takımı)
+delete from public.notifications where team_id = 'ffffffff-0000-4000-8000-000000000001';
+
+-- Bir türdeki bildirimi alanlar (kimliğin son iki hanesi); yoksa null
+create function pg_temp.alanlar(p_type text) returns text language sql as $$
+  select string_agg(right(user_id::text, 2), ',' order by user_id)
+  from public.notifications
+  where team_id = 'ffffffff-0000-4000-8000-000000000001' and type = p_type
+$$;
+
+-- 1) Takıma yeni üye → Baş Antrenör
+select pg_temp.login('00000000-0000-4000-8000-0000000000b8');
+insert into tap (line) select lives_ok($q$select public.join_team('SEC34CODE1')$q$, 'SEC-34 kodla takıma katılır');
+reset role;
+insert into tap (line) select is(pg_temp.alanlar('team'), 'b1', 'SEC-34 yeni üye: yalnız Baş Antrenör');
+
+-- 2) Kamp açıldı → Dövüşçü
+select pg_temp.login('00000000-0000-4000-8000-0000000000b1');
+insert into tap (line) select lives_ok($q$
+  select public.create_camp('ffffffff-0000-4000-8000-000000000001', '00000000-0000-4000-8000-0000000000b4',
+    '10000000-0000-4000-8000-0000000000f1', (select min(id) from public.weight_classes), 'Gala F',
+    current_date + 30, 3, current_date - 7, current_date + 30, 80, 70,
+    jsonb_build_array(jsonb_build_object('target_date', current_date + 30, 'target_kg', 70)))
+$q$, 'SEC-34 kamp açılır');
+reset role;
+insert into tap (line) select is(pg_temp.alanlar('camp'), 'b4', 'SEC-34 kamp: yalnız kampın dövüşçüsü');
+
+-- 3) Antrenman eklendi → Dövüşçü
+select pg_temp.login('00000000-0000-4000-8000-0000000000b1');
+insert into tap (line) select lives_ok($q$
+  insert into public.training_sessions (team_id, fighter_id, type, title, scheduled_at, duration_min)
+  values ('ffffffff-0000-4000-8000-000000000001', '00000000-0000-4000-8000-0000000000b4', 'wrestling', 'Güreş', now() + interval '1 day', 60)
+$q$, 'SEC-34 antrenman eklenir');
+reset role;
+insert into tap (line) select is(pg_temp.alanlar('training'), 'b4', 'SEC-34 antrenman: yalnız dövüşçüsü');
+
+-- 4) Sabah tartısı hedefin %2 üstünde → Baş Antrenör, Fizyo
+select pg_temp.login('00000000-0000-4000-8000-0000000000b4');
+insert into tap (line) select lives_ok($q$
+  insert into public.weight_logs (team_id, fighter_id, log_date, period, weight_kg)
+  values ('ffffffff-0000-4000-8000-000000000001', '00000000-0000-4000-8000-0000000000b4', current_date - 1, 'morning', 71)
+$q$, 'SEC-34 sınırın altında tartı girilir');
+reset role;
+insert into tap (line) select is(pg_temp.alanlar('weight'), null, 'SEC-34 kilo: %2 sınırının altında bildirim yok');
+select pg_temp.login('00000000-0000-4000-8000-0000000000b4');
+insert into tap (line) select lives_ok($q$
+  insert into public.weight_logs (team_id, fighter_id, log_date, period, weight_kg)
+  values ('ffffffff-0000-4000-8000-000000000001', '00000000-0000-4000-8000-0000000000b4', current_date, 'morning', 80)
+$q$, 'SEC-34 hedef üstü tartı girilir');
+reset role;
+insert into tap (line) select is(pg_temp.alanlar('weight'), 'b1,b3,b7', 'SEC-34 kilo: Baş Antrenör ve Fizyolar');
+
+-- 5) Ağrı bildirimi → Baş Antrenör, Fizyo
+select pg_temp.login('00000000-0000-4000-8000-0000000000b4');
+insert into tap (line) select lives_ok($q$
+  insert into public.pain_reports (team_id, fighter_id, category_id, pain_level)
+  values ('ffffffff-0000-4000-8000-000000000001', '00000000-0000-4000-8000-0000000000b4',
+          (select min(id) from public.injury_categories), 7)
+$q$, 'SEC-34 ağrı bildirilir');
+reset role;
+insert into tap (line) select is(pg_temp.alanlar('pain'), 'b1,b3,b7', 'SEC-34 ağrı: Baş Antrenör ve Fizyolar, branş yok');
+
+-- 6) Sakatlık kaydı → Baş Antrenör, Fizyo (kaydeden Fizyo hariç)
+select pg_temp.login('00000000-0000-4000-8000-0000000000b3');
+insert into tap (line) select lives_ok($q$
+  insert into public.injuries (team_id, fighter_id, category_id, severity, diagnosis_note)
+  values ('ffffffff-0000-4000-8000-000000000001', '00000000-0000-4000-8000-0000000000b4',
+          (select min(id) from public.injury_categories), 3, 'Gizli teşhis')
+$q$, 'SEC-34 sakatlık kaydedilir');
+reset role;
+insert into tap (line) select is(pg_temp.alanlar('injury'), 'b1,b7', 'SEC-34 sakatlık: kaydeden Fizyoya gitmez');
+insert into tap (line) select is(
+  (select count(*) from public.notifications
+   where team_id = 'ffffffff-0000-4000-8000-000000000001' and type = 'injury' and body = 'Şiddet: 3/5'), 2::bigint,
+  'SEC-34 sakatlık bildiriminde teşhis notu yok');
+
+-- 7) Kısıtlama bayrağı → Dövüşçü, Baş ve Branş Antrenörü (koyan hariç)
+select pg_temp.login('00000000-0000-4000-8000-0000000000b1');
+insert into tap (line) select lives_ok($q$
+  insert into public.training_restrictions (team_id, fighter_id, level, public_note)
+  values ('ffffffff-0000-4000-8000-000000000001', '00000000-0000-4000-8000-0000000000b4', 'no_sparring', 'Diz')
+$q$, 'SEC-34 Baş Antrenör bayrak koyar');
+reset role;
+insert into tap (line) select is(pg_temp.alanlar('restriction'), 'b2,b4,b8', 'SEC-34 bayrak: dövüşçü ve branşlar, koyana gitmez');
+delete from public.notifications where team_id = 'ffffffff-0000-4000-8000-000000000001' and type = 'restriction';
+select pg_temp.login('00000000-0000-4000-8000-0000000000b3');
+insert into tap (line) select lives_ok($q$
+  insert into public.training_restrictions (team_id, fighter_id, level)
+  values ('ffffffff-0000-4000-8000-000000000001', '00000000-0000-4000-8000-0000000000b4', 'light_contact')
+$q$, 'SEC-34 Fizyo bayrak koyar');
+reset role;
+insert into tap (line) select is(pg_temp.alanlar('restriction'), 'b1,b2,b4,b8', 'SEC-34 Fizyonun bayrağı Baş Antrenöre de gider');
+
+-- 8) Analiz yayınlandı → Dövüşçü (taslakta bildirim yok, bir kez gider)
+select pg_temp.login('00000000-0000-4000-8000-0000000000b2');
+insert into tap (line) select lives_ok($q$
+  insert into public.opponent_analyses (fight_id, summary)
+  values ((select fight_id from public.fight_camps where team_id = 'ffffffff-0000-4000-8000-000000000001'), 'Taslak F')
+$q$, 'SEC-34 analiz taslağı açılır');
+reset role;
+insert into tap (line) select is(pg_temp.alanlar('analysis'), null, 'SEC-34 analiz: taslakta bildirim yok');
+select pg_temp.login('00000000-0000-4000-8000-0000000000b2');
+insert into tap (line) select lives_ok($q$
+  update public.opponent_analyses set is_published = true, version = 1 where summary = 'Taslak F'
+$q$, 'SEC-34 analiz yayınlanır');
+insert into tap (line) select lives_ok($q$
+  update public.opponent_analyses set summary = 'Yayın F', version = 2 where summary = 'Taslak F'
+$q$, 'SEC-34 yayınlanan analiz düzenlenir');
+reset role;
+insert into tap (line) select is(pg_temp.alanlar('analysis'), 'b4', 'SEC-34 analiz: yalnız dövüşçüye, bir kez');
+
+-- İlgisiz kişilere hiçbir şey gitmez
+insert into tap (line) select is(
+  (select count(*) from public.notifications where team_id = 'ffffffff-0000-4000-8000-000000000001'
+     and user_id in ('00000000-0000-4000-8000-0000000000b5', '00000000-0000-4000-8000-0000000000b6')), 0::bigint,
+  'SEC-34 başka dövüşçü ve çıkarılan üye bildirim almaz');
+
+-- Herkes yalnız kendininkini görür ve yalnız "okundu" bilgisini yazar
+select pg_temp.login('00000000-0000-4000-8000-0000000000b1');
+insert into tap (line) select is((select count(*) from public.notifications where user_id <> auth.uid()), 0::bigint,
+  'SEC-34 başkasının bildirimi görünmez');
+insert into tap (line) select is_empty($q$
+  update public.notifications set read_at = now() where user_id = '00000000-0000-4000-8000-0000000000b4' returning 1
+$q$, 'SEC-34 başkasının bildirimi okundu yapılamaz');
+insert into tap (line) select throws_ok($q$update public.notifications set title = 'x'$q$, '42501', null,
+  'SEC-34 başlık değiştirilemez');
+insert into tap (line) select lives_ok($q$update public.notifications set read_at = now() where read_at is null$q$,
+  'SEC-34 kendi bildirimlerini okundu yapar');
+reset role;
+insert into tap (line) select is(
+  (select count(*) from public.notifications where user_id = '00000000-0000-4000-8000-0000000000b4'
+     and read_at is null and team_id = 'ffffffff-0000-4000-8000-000000000001') > 0, true,
+  'SEC-34 "tümünü okundu" başkasınınkine dokunmaz');
+insert into tap (line) select is(
+  (select count(*) from pg_publication_tables where pubname = 'supabase_realtime' and tablename = 'notifications'), 1::bigint,
+  'SEC-34 canlı sayaç için tablo Realtime yayınında');
+
 -- ── Rapor ──────────────────────────────────────────────────────────────
 reset role;
 do $$
