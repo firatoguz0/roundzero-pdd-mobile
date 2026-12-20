@@ -62,7 +62,7 @@ void main() {
             findsOneWidget,
             reason: '${screen.id} ${screen.example}',
           );
-        } else if (const {'S07', 'S08', 'S10', 'S11', 'S12', 'S14', 'S15', 'S16', 'S17', 'S18', 'S19', 'S20', 'S21', 'S22', 'S23', 'S24', 'S25', 'S26', 'S27', 'S28', 'S29', 'S30'}
+        } else if (const {'S07', 'S08', 'S09', 'S10', 'S11', 'S12', 'S14', 'S15', 'S16', 'S17', 'S18', 'S19', 'S20', 'S21', 'S22', 'S23', 'S24', 'S25', 'S26', 'S27', 'S28', 'S29', 'S30'}
             .contains(screen.id)) {
           expect(
             find.widgetWithText(AppBar, screen.title),

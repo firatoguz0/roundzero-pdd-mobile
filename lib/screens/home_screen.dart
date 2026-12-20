@@ -8,12 +8,13 @@ import '../models/sparring.dart';
 import '../providers/active_role_provider.dart';
 import '../providers/health_provider.dart';
 import '../providers/team_provider.dart';
+import '../widgets/notification_bell.dart';
 import '../widgets/restriction_banner.dart';
 import '../widgets/team_switcher.dart';
 
-/// S06 — Ana sayfa. Şimdilik takım seçici, rolün alt menüde olmayan ekranlarına
-/// düğmeler ve dövüşçünün aktif kısıtlama uyarısı var; rol ana sayfaları
-/// (dashboard-reporting adımı) sonra eklenecek.
+/// S06 — Ana sayfa. Şimdilik bildirim zili, takım seçici, rolün alt menüde
+/// olmayan ekranlarına düğmeler ve dövüşçünün aktif kısıtlama uyarısı var; rol
+/// ana sayfaları (dashboard-reporting adımı) sonra eklenecek.
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
 
@@ -36,6 +37,10 @@ class HomeScreen extends ConsumerWidget {
     final showFlags = role != null && !canAccess(role, AppTab.health.path);
 
     return Scaffold(
+      appBar: AppBar(
+        title: const Text('RoundZero'),
+        actions: const [NotificationBell()],
+      ),
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.all(16),

@@ -20,6 +20,7 @@ import '../../screens/health/pain_form_screen.dart';
 import '../../screens/health/restriction_form_screen.dart';
 import '../../screens/health/restrictions_screen.dart';
 import '../../screens/home_screen.dart';
+import '../../screens/notifications/notifications_screen.dart';
 import '../../screens/opponents/opponent_detail_screen.dart';
 import '../../screens/opponents/opponent_list_screen.dart';
 import '../../screens/placeholder_screen.dart';
@@ -224,7 +225,10 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: '/forgot', builder: (_, _) => const ForgotPasswordScreen()),
       GoRoute(path: '/onboarding', builder: (_, _) => const OnboardingScreen()),
       GoRoute(path: '/settings', builder: (_, _) => const SettingsScreen()),
-      _page('/notifications', 'S09', 'Bildirimler'),
+      GoRoute(
+        path: '/notifications',
+        builder: (_, _) => const NotificationsScreen(),
+      ),
       // Sağlık sekmesi olmayan Branş Antrenörü de açabildiği için sekme
       // dışında; geri tuşu gelinen ekrana döner.
       GoRoute(

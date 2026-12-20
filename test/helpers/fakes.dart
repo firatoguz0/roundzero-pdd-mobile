@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:roundzero/repositories/notification_repository.dart';
+import 'package:roundzero/models/app_notification.dart';
 import 'package:roundzero/models/daily_entry.dart';
 import 'package:roundzero/models/weight_log.dart';
 import 'package:roundzero/repositories/checkin_repository.dart';
@@ -806,9 +808,9 @@ class FakeHealthRepository implements HealthRepository {
           r,
     ];
   }
-  final createdInjuries = <
-    ({String fighterId, int categoryId, int severity, String? note})
-  >[];
+
+  final createdInjuries =
+      <({String fighterId, int categoryId, int severity, String? note})>[];
   final addedUpdates = <({String injuryId, String status, String note})>[];
 
   @override
@@ -944,6 +946,48 @@ class FakeHealthRepository implements HealthRepository {
   }
 }
 
+class FakeNotificationRepository implements NotificationRepository {
+  /// Yeniden eskiye sıralı bildirimler.
+  List<AppNotification> items = [];
+  AppFailure? fetchError;
+  AppFailure? markError;
+  final _counts = StreamController<int>.broadcast();
+
+  int get _unread => items.where((n) => n.isUnread).length;
+
+  /// Sunucuda yeni bildirim oluşmuş gibi: listeye ekler, sayacı günceller.
+  void push(AppNotification notification) {
+    items = [notification, ...items];
+    _counts.add(_unread);
+  }
+
+  @override
+  Future<List<AppNotification>> fetchPage(int offset) async {
+    if (fetchError != null) throw fetchError!;
+    return items.skip(offset).take(notificationPageSize).toList();
+  }
+
+  @override
+  Stream<int> watchUnreadCount(String userId) async* {
+    yield _unread;
+    yield* _counts.stream;
+  }
+
+  @override
+  Future<void> markRead(String id) async => _mark((n) => n.id == id);
+
+  @override
+  Future<void> markAllRead() async => _mark((_) => true);
+
+  void _mark(bool Function(AppNotification n) matches) {
+    if (markError != null) throw markError!;
+    items = [
+      for (final n in items)
+        n.isUnread && matches(n) ? n.markedRead(DateTime(2026, 12, 20)) : n,
+    ];
+  }
+}
+
 class FakeActiveTeamStore implements ActiveTeamStore {
   final saved = <String, String>{};
 
@@ -980,7 +1024,8 @@ class TestApp {
       trainings = FakeTrainingRepository(),
       sparrings = FakeSparringRepository(),
       health = FakeHealthRepository(),
-      analyses = FakeAnalysisRepository();
+      analyses = FakeAnalysisRepository(),
+      notifications = FakeNotificationRepository();
 
   final FakeAuthRepository auth;
   final FakeProfileRepository profiles;
@@ -997,6 +1042,7 @@ class TestApp {
   final FakeSparringRepository sparrings;
   final FakeHealthRepository health;
   final FakeAnalysisRepository analyses;
+  final FakeNotificationRepository notifications;
   final shared = <String>[];
 
   late final ProviderContainer container = ProviderContainer(
@@ -1017,6 +1063,7 @@ class TestApp {
       sparringRepositoryProvider.overrideWithValue(sparrings),
       healthRepositoryProvider.overrideWithValue(health),
       analysisRepositoryProvider.overrideWithValue(analyses),
+      notificationRepositoryProvider.overrideWithValue(notifications),
       shareTextProvider.overrideWithValue((text) async => shared.add(text)),
     ],
   );
