@@ -19,6 +19,8 @@ Sonraki 20 "Daha fazla göster" ile gelir; aşağı çekince liste yenilenir. Zi
 ## 5. Kullanıcı işlemleri ve iş kuralları
 - Satıra dokununca `read_at` yazılır, bildirimin takımı aktif yapılır ve ilgili ekran açılır.
 - İşlemi yapan kişiye bildirim gitmez.
+- Alt menüdeki bir ekrana gidilirse geri tuşu o bölümün listesine, bayrak (S28) ve analiz (S31) ekranlarında bildirim listesine döner.
+- Kilo uyarısı o tartının kampındaki S19'u açar.
 
 | Olay | Alıcı | Tür | Açılan ekran |
 |---|---|---|---|
@@ -71,7 +73,7 @@ Canlı güncelleme: `alter publication supabase_realtime add table public.notifi
 Herkes yalnız kendi bildirimini okur; takım bildirimi yalnız o takımda aktif üyeyken görünür (`nt_sel`) ve yalnız `read_at` alanını değiştirir (`nt_upd`). `notify_roles` istemciden çağrılamaz.
 
 ## 8. Validasyon ve hata yönetimi
-Kullanıcı girişi yoktur. İlgili kayıt silinmiş veya artık erişilemiyorsa "Bu kayıt artık görüntülenemiyor" gösterilir. Realtime bağlantısı koparsa ekran açılınca liste yeniden çekilir.
+Kullanıcı girişi yoktur. İlgili kayıt silinmiş veya artık erişilemiyorsa (rol değiştiği için dahil) "Bu kayıt artık görüntülenemiyor" gösterilir; takım değiştirilmez. Realtime bağlantısı koparsa ekran açılınca liste yeniden çekilir.
 
 ## 9. Diğer modüllerle ilişki
 `role-management`, `fight-camp`, `training-sparring`, `weight-cut`, `injury`, `opponent-analysis`, `dashboard`.

@@ -47,14 +47,15 @@ Kamp detayındaki Antrenman ve Sparring sekmeleri dövüşçünün tüm kayıtla
 ## Adım 10 — rakip ve raunt analizi (`docs/prompts/opponent-analysis.md`, 9B)
 - (a) Antrenör tarafı, S17 "Analiz" sekmesi: **kod yazıldı, 255 test geçti, analyze temiz (20.12.2026). Yeni migration veya paket yok.**
 - (b) Dövüşçü görünümü (yalnız yayınlanmış plan) ve `rls_test.sql` SEC-33: **kod yazıldı, 257 test geçti, analyze temiz, yerel PostgreSQL 18'de 160/160 (20.12.2026). Yeni migration yok. `rls_test.sql` Supabase'de 160/160. Emülatörde denendi, çalışıyor. Adım 10 tamamlandı.**
-- [ ] Adım 11'de: `/fights/:id/analysis` rotası hâlâ yer tutucu; "maç planı yayınlandı" bildirimine dokununca ilgili analiz açılmalı
+- [x] Adım 11'de: `/fights/:id/analysis` rotası hâlâ yer tutucu; "maç planı yayınlandı" bildirimine dokununca ilgili analiz açılmalı
 - [ ] Adım 13 bağımsız incelemesinde bakılacak: `oa_upd` güncellemede `author_id` ve `fight_id` değişmesini engellemiyor
 
 ## Adım 11 — bildirimler (`docs/prompts/notification.md`; plan: (a) S09 + zil, (b) dokununca ilgili ekran, (c) sekiz olayın testleri; her parça denendikten sonra commit)
 - (a) S09 bildirim listesi, Ana Sayfa'da zil ve okunmamış sayacı (Realtime), okundu / "Tümünü okundu yap": **kod yazıldı, 268 test geçti, analyze temiz (20.12.2026). Yeni migration veya paket yok. Emülatörde denendi. Commit `c7df023`.**
+- (b) Bildirime dokununca ilgili ekran (gerekirse takım değişir), S31 `/fights/:id/analysis` sayfası: **kod yazıldı, 282 test geçti, analyze temiz (20.12.2026). Yeni migration veya paket yok. Emülatörde denendi. Commit `89c6d4e`.**
 
 ## Sıradaki adım
-(9-0), (a)+(b) ve kamp düzeltmesi commit edildi (`cf60f59`, `f23b938`, `3202855`; kayıtlar `1b52b52`). Adım 9 tamamlandı; (c)–(e) commit edildi (`5c0b12a`, `4a01b7c`). Adım 10 (rakip analizi, 9B) tamamlandı (`189ea96`, `22b1de5`). Adım 11 sürüyor: (a) tamamlandı; sırada (b). Her parçaya başlamadan kullanıcı onayı alınır.
+(9-0), (a)+(b) ve kamp düzeltmesi commit edildi (`cf60f59`, `f23b938`, `3202855`; kayıtlar `1b52b52`). Adım 9 tamamlandı; (c)–(e) commit edildi (`5c0b12a`, `4a01b7c`). Adım 10 (rakip analizi, 9B) tamamlandı (`189ea96`, `22b1de5`). Adım 11 sürüyor: (a) ve (b) tamamlandı; sırada (c). Her parçaya başlamadan kullanıcı onayı alınır.
 
 ## Adım 4 parçaları
 `docs/prompts/user-management.md` — takım, davet, profil (S05, S07, S08, S10–S12). **Parçalara bölündü** (karar 15.12.2026). Her parça (a, b, c, d) bitince commit + push (karar 16.12.2026):

@@ -14,7 +14,7 @@
 | FR-24, 25 | training_sessions | S22, S23 | 07 | T-15, SEC-27, SEC-29 | Yapıldı |
 | FR-26, 27 | sparring_sessions, sparring_rounds | S24, S25 | 07 | T-16, SEC-28 | Yapıldı |
 | FR-28, 29 | opponent_analyses, round_analyses | S31 | 09B | T-17 | Yapıldı |
-| FR-30 | notifications | S09 | 10 | T-18 | Kısmen (liste, sayaç ve okundu yazıldı) |
+| FR-30 | notifications | S09 | 10 | T-18 | Kısmen (liste, sayaç, okundu ve ekrana yönlendirme yazıldı; olay testleri kaldı) |
 | FR-31, 32 | (okuma) | S06, S32 | 11 | T-20 | Yapılmadı |
 | FR-33 | – | S08 | 04 | T-21 | Yapıldı |
 | FR-34 | team_members | S05, S06 | 03, 04 | T-22, SEC-14 | Yapıldı |

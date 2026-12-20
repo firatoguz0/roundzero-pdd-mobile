@@ -10,4 +10,4 @@ Görev: S09 ve zil sayacını geliştir.
 
 ## Kabul kriterleri
 - [ ] Sekiz olay doğru alıcılara gidiyor
-- [ ] Sayaç canlı güncelleniyor
+- [x] Sayaç canlı güncelleniyor (emülatörde elle denendi, 20.12.2026)
