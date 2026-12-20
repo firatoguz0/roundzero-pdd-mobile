@@ -28,6 +28,11 @@ Yükleniyor iskeleti; hata + Tekrar dene; hata olursa yazılan metin korunur.
 - Güncellemede `version` gönderilir; `updated_at` kaydederken uygulama yazar.
 - Taslak dövüşçüye görünmez.
 - Maçı olan rakip silinemez.
+- S31 kamp detayındaki (S17) "Analiz" sekmesinden açılır; raunt sayısı kampın maçından gelir.
+- "Kaydet" yalnız değiştirilen bölümleri gönderir (özet + maç planı bir kayıt, her raunt ayrı kayıt ve ayrı `version`). Boş yeni raunt kaydedilmez.
+- "Yayınla" onay ister, önce değişiklikleri kaydeder, en son yayınlar. Baş Antrenör de Branş Antrenörü de yayınlayabilir. Yayını geri alma yoktur; yayından sonraki kayıtları dövüşçü hemen görür (karar 20.12.2026).
+- Biten veya iptal edilen kampta analiz salt okunurdur (ekran kuralı, veritabanında ayrıca engel yok; karar 20.12.2026).
+- Eski sürüm hatasında yazılan metin korunur; "Yenile" onay alıp son hali getirir.
 
 ## 6. Backend iletişimi
 | İşlem | Çağrı |

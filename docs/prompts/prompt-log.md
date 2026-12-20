@@ -14,6 +14,8 @@ Her çalıştırmadan sonra bir satır ekle. Prompt metni değişirse sürümün
 | 2026-12-17 | 07 training-sparring | v2 | Claude Code / Sonnet 5.5, Opus 5.5 | 206 test, `rls_test.sql` 124/124, emülatörde denendi | `0013` SQL Editor'den yüklendi | 05, 06, 08, modules/training-sparring | f4ba010, 38bfe9e, 255fb2f |
 | 2026-12-18 | 08 injury (9-0, a, b) ve kamp çakışması | v2 → v3 | Claude Code / Sonnet 5.5, Opus 5.5 | 229 test, `rls_test.sql` 135/135; bayraklar (c) kaldı | `0014`, `0015` SQL Editor'den yüklendi | 01, 02, 04, 05, 06, 07, 08, modules/injury, modules/fight-camp, modules/training-sparring | `cf60f59`, `f23b938`, `3202855`, `1b52b52` |
 | 2026-12-19 | 08 injury (c) bayraklar, S17 Sağlık sekmesi, bayrak çakışması | v4 | Claude Code / Sonnet 5.5 | 246 test, analyze temiz; `rls_test.sql` 141/141 | `0016` SQL Editor'den yüklendi | 04, 05, 06, 07, 08, modules/injury, modules/fight-camp | `5c0b12a`, `4a01b7c` |
+| 2026-12-20 | 09B opponent-analysis (a) antrenör tarafı | v3 | Claude Code / Sonnet 5.5 | 255 test, analyze temiz; emülatörde denendi | - | modules/opponent-analysis | - |
+| 2026-12-20 | 09B opponent-analysis (b) dövüşçü görünümü | v3 | Claude Code / Sonnet 5.5 | 257 test, analyze temiz; `rls_test.sql` yerelde ve Supabase'de 160/160, emülatörde denendi | - | 08 (SEC-33) | - |
 
 ## Çalıştırma notları
 Her prompt'un etkisi, sonradan istenenler ve düzeltmeler.
@@ -118,9 +120,16 @@ Parçalar: (a) antrenman S22/S23, (b) sparring S24/S25.
 - Prompt 05, 07, 08 v3: yeni kurallar metne ve kabul kriterlerine işlendi (04, 06, modules/injury de güncellendi).
 - Sonraki iş: adım 12 raporları tarih aralığıyla hesaplanmalı (`DURUM.md`).
 
+## Adım 10 — opponent-analysis 9B (20.12.2026)
+- (a) Üretilen: `OpponentAnalysis`/`RoundAnalysis` modeli, `AnalysisRepository`, `analysis_provider`, S31 (`analysis_view.dart`; S17 "Analiz" sekmesi): özet, maç planı, raunt sekmeleri, "Kaydet", onaylı "Yayınla", çakışmada "Yenile", biten kampta salt okunur, `analysis_test.dart` (9 test). Yeni migration veya paket yok.
+- Kararlar: Baş Antrenör ve Branş Antrenörü yayınlayabilir (dokümandaki gibi); yayın geri alınmaz; yalnız değişen bölüm gönderilir; kamp sekmesi değişince yazılan metin korunur.
+- (b) Üretilen: dövüşçü için S31 salt okunur görünümü (yalnız yayınlanmış plan; taslakta "Henüz analiz yok"), `rls_test.sql` SEC-33 (19 kontrol), 2 widget testi. İlk yerel çalıştırmada 159/1: "başka takım" kontrolü, SEC-20'nin A takımına da eklediği B Baş Antrenörünü kullanıyordu; test B takımının dövüşçüsüyle düzeltildi.
+
 ## Doküman değişiklikleri
 | Tarih | Değişiklik |
 |---|---|
+| 2026-12-20 | SEC-33 rakip analizi güvenlik testi (08) |
+| 2026-12-20 | S31: kamp sekmesinden giriş, bölüm bölüm kayıt, onaylı ve geri alınmaz yayın, biten kampta salt okunur (modules/opponent-analysis, prompts/opponent-analysis) |
 | 2026-12-19 | Kayıt düzeni kuralı eklendi (00 "Kayıt"); prompt kayıt tablosu 04–09 dolduruldu, kabul kriterleri kanıtıyla işaretlendi, README güncellendi |
 | 2026-12-19 | Kamplar zamanda çakışmaz, kamp içeriği tarih aralığından gelir, biten kamp salt okunur (02 BR-04, 07, 08 T-27 SEC-31, modules/fight-camp, modules/training-sparring, 0015) |
 | 2026-12-18 | Yeni sakatlık rotası `/health/injuries/new` (yalnız F) (05, screens.dart)
