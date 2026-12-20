@@ -14,6 +14,7 @@
 ## 4. Ekranlar (S09 + zil sayacı)
 Yeniden eskiye liste, 20'şer; okunmamış vurgulu; her satırda takım adı; "Tümünü okundu yap".
 Yükleniyor iskeleti; "Bildirim yok"; hata + Tekrar dene.
+Sonraki 20 "Daha fazla göster" ile gelir; aşağı çekince liste yenilenir. Zil Ana Sayfa'nın üst çubuğundadır.
 
 ## 5. Kullanıcı işlemleri ve iş kuralları
 - Satıra dokununca `read_at` yazılır, bildirimin takımı aktif yapılır ve ilgili ekran açılır.
@@ -63,7 +64,7 @@ Canlı güncelleme: `alter publication supabase_realtime add table public.notifi
 | İşlem | Çağrı |
 |---|---|
 | Liste | `from('notifications').select().order('created_at', ascending: false).range(...)` |
-| Sayaç | `stream(primaryKey: ['id'])` (Realtime) |
+| Sayaç | `stream(primaryKey: ['id'])` (Realtime); en yeni 100 kayıttaki okunmamışlar, 100 ve üstü "99+" |
 | Okundu | `update({read_at})` |
 
 ## 7. Kimlik ve yetki

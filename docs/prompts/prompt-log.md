@@ -16,6 +16,7 @@ Her çalıştırmadan sonra bir satır ekle. Prompt metni değişirse sürümün
 | 2026-12-19 | 08 injury (c) bayraklar, S17 Sağlık sekmesi, bayrak çakışması | v4 | Claude Code / Sonnet 5.5 | 246 test, analyze temiz; `rls_test.sql` 141/141 | `0016` SQL Editor'den yüklendi | 04, 05, 06, 07, 08, modules/injury, modules/fight-camp | `5c0b12a`, `4a01b7c` |
 | 2026-12-20 | 09B opponent-analysis (a) antrenör tarafı | v3 | Claude Code / Sonnet 5.5 | 255 test, analyze temiz; emülatörde denendi | - | modules/opponent-analysis | `189ea96`, `22b1de5` |
 | 2026-12-20 | 09B opponent-analysis (b) dövüşçü görünümü | v3 | Claude Code / Sonnet 5.5 | 257 test, analyze temiz; `rls_test.sql` yerelde ve Supabase'de 160/160, emülatörde denendi | - | 08 (SEC-33) | `189ea96`, `22b1de5` |
+| 2026-12-20 | 10 notification (a) liste ve sayaç | v2 | Claude Code / Sonnet 5.5 | 268 test, analyze temiz; emülatörde denendi | - | 07, modules/notification | `c7df023` |
 
 ## Çalıştırma notları
 Her prompt'un etkisi, sonradan istenenler ve düzeltmeler.
@@ -125,9 +126,15 @@ Parçalar: (a) antrenman S22/S23, (b) sparring S24/S25.
 - Kararlar: Baş Antrenör ve Branş Antrenörü yayınlayabilir (dokümandaki gibi); yayın geri alınmaz; yalnız değişen bölüm gönderilir; kamp sekmesi değişince yazılan metin korunur.
 - (b) Üretilen: dövüşçü için S31 salt okunur görünümü (yalnız yayınlanmış plan; taslakta "Henüz analiz yok"), `rls_test.sql` SEC-33 (19 kontrol), 2 widget testi. İlk yerel çalıştırmada 159/1: "başka takım" kontrolü, SEC-20'nin A takımına da eklediği B Baş Antrenörünü kullanıyordu; test B takımının dövüşçüsüyle düzeltildi.
 
+## Adım 11 — notification (20.12.2026)
+- (a) Üretilen: `AppNotification` modeli, `NotificationRepository`, `notification_provider`, S09 (`notifications_screen.dart`), `NotificationBell` (Ana Sayfa üst çubuğu), `notifications_test.dart` (11 test). Yeni migration veya paket yok.
+- Kararlar: sayaç en yeni 100 bildirim üzerinden hesaplanır (100 ve üstü "99+"), çünkü Realtime akışı tek süzgeç alır; liste "Daha fazla göster" ile 20'şer yüklenir ve aşağı çekince yenilenir; üyelik değişince sayaç akışı yeniden kurulur.
+- Tetikleyiciler: sekiz olayın tetikleyicisi `0003` ve `0012`'de mevcut; testleri (c) parçasında.
+
 ## Doküman değişiklikleri
 | Tarih | Değişiklik |
 |---|---|
+| 2026-12-20 | Zilin yeri, sayaç sınırı ve sayfalama biçimi (modules/notification) |
 | 2026-12-20 | SEC-33 rakip analizi güvenlik testi (08) |
 | 2026-12-20 | S31: kamp sekmesinden giriş, bölüm bölüm kayıt, onaylı ve geri alınmaz yayın, biten kampta salt okunur (modules/opponent-analysis, prompts/opponent-analysis) |
 | 2026-12-19 | Kayıt düzeni kuralı eklendi (00 "Kayıt"); prompt kayıt tablosu 04–09 dolduruldu, kabul kriterleri kanıtıyla işaretlendi, README güncellendi |
