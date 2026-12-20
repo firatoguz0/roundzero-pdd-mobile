@@ -10,6 +10,8 @@ import 'package:roundzero/repositories/weight_repository.dart';
 import 'package:roundzero/core/constants/team_role.dart';
 import 'package:roundzero/core/errors/app_failure.dart';
 import 'package:roundzero/main.dart';
+import 'package:roundzero/models/analysis.dart';
+import 'package:roundzero/repositories/analysis_repository.dart';
 import 'package:roundzero/models/fight_camp.dart';
 import 'package:roundzero/models/fighter.dart';
 import 'package:roundzero/models/fighter_profile.dart';
@@ -233,6 +235,7 @@ class FakeTeamRepository implements TeamRepository {
     if (role == TeamRole.headCoach) 'opponents:delete',
     if (role == TeamRole.headCoach) ...['camps:create', 'camps:update'],
     if (role == TeamRole.headCoach || role == TeamRole.assistantCoach) ...[
+      'analyses:update',
       'opponents:create',
       'opponents:update',
     ],
@@ -374,6 +377,80 @@ class FakeOpponentRepository implements OpponentRepository {
     if (actionFailure != null) throw actionFailure!;
     deleted.add(id);
     opponents = opponents.where((o) => o.id != id).toList();
+  }
+}
+
+/// Veritabanındaki gibi sürüm denetleyen sahte analiz deposu.
+class FakeAnalysisRepository implements AnalysisRepository {
+  OpponentAnalysis? analysis;
+
+  /// Yapılan istekler: 'save', 'round 1', 'publish'.
+  final calls = <String>[];
+
+  /// Sonraki raunt kaydında bir kez fırlatılır.
+  AppFailure? roundFailure;
+
+  @override
+  Future<OpponentAnalysis?> fetch(String fightId) async => analysis;
+
+  void _check(int version) {
+    if (version != analysis!.version) {
+      throw const AppFailure(AnalysisRepository.stale);
+    }
+  }
+
+  @override
+  Future<OpponentAnalysis> save(OpponentAnalysis draft) async {
+    calls.add('save');
+    if (draft.id.isEmpty) {
+      if (analysis != null) throw const AppFailure('Bu maçın analizi var.');
+      return analysis = draft.copyWith(id: 'a1');
+    }
+    _check(draft.version);
+    analysis = draft.copyWith(
+      version: draft.version + 1,
+      isPublished: analysis!.isPublished,
+      rounds: analysis!.rounds,
+    );
+    return draft.copyWith(version: analysis!.version);
+  }
+
+  @override
+  Future<OpponentAnalysis> publish(OpponentAnalysis draft) async {
+    calls.add('publish');
+    _check(draft.version);
+    analysis = analysis!.copyWith(
+      version: draft.version + 1,
+      isPublished: true,
+    );
+    return draft.copyWith(version: draft.version + 1, isPublished: true);
+  }
+
+  @override
+  Future<RoundAnalysis> saveRound(
+    String analysisId,
+    RoundAnalysis round,
+  ) async {
+    calls.add('round ${round.roundNo}');
+    final failure = roundFailure;
+    roundFailure = null;
+    if (failure != null) throw failure;
+    final stored = analysis!.rounds[round.roundNo];
+    if (stored?.id != (round.id.isEmpty ? null : round.id) ||
+        (stored != null && stored.version != round.version)) {
+      throw const AppFailure(AnalysisRepository.stale);
+    }
+    final saved = RoundAnalysis(
+      id: 'r${round.roundNo}',
+      version: stored == null ? 1 : stored.version + 1,
+      roundNo: round.roundNo,
+      tendencies: round.tendencies,
+      strengths: round.strengths,
+      weaknesses: round.weaknesses,
+      plan: round.plan,
+    );
+    analysis = analysis!.withRound(saved);
+    return saved;
   }
 }
 
@@ -902,7 +979,8 @@ class TestApp {
       checkins = FakeCheckinRepository(),
       trainings = FakeTrainingRepository(),
       sparrings = FakeSparringRepository(),
-      health = FakeHealthRepository();
+      health = FakeHealthRepository(),
+      analyses = FakeAnalysisRepository();
 
   final FakeAuthRepository auth;
   final FakeProfileRepository profiles;
@@ -918,6 +996,7 @@ class TestApp {
   final FakeTrainingRepository trainings;
   final FakeSparringRepository sparrings;
   final FakeHealthRepository health;
+  final FakeAnalysisRepository analyses;
   final shared = <String>[];
 
   late final ProviderContainer container = ProviderContainer(
@@ -937,6 +1016,7 @@ class TestApp {
       trainingRepositoryProvider.overrideWithValue(trainings),
       sparringRepositoryProvider.overrideWithValue(sparrings),
       healthRepositoryProvider.overrideWithValue(health),
+      analysisRepositoryProvider.overrideWithValue(analyses),
       shareTextProvider.overrideWithValue((text) async => shared.add(text)),
     ],
   );

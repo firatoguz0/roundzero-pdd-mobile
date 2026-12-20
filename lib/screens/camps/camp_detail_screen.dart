@@ -16,6 +16,7 @@ import '../../widgets/confirm_dialog.dart';
 import '../../widgets/empty_state.dart';
 import '../../widgets/kg_dialog.dart';
 import '../health/camp_health_view.dart';
+import '../opponents/analysis_view.dart';
 import '../sparring/sparring_list_view.dart';
 import '../training/training_week_view.dart';
 import '../weight/weight_view.dart';
@@ -104,8 +105,15 @@ class CampDetailScreen extends ConsumerWidget {
                           teamId: team.teamId,
                           camp: camp,
                         )
+                      // Dövüşçüye yalnız yayınlanmış plan gelir (RLS); yazma
+                      // yetkisi olmadığı için salt okunur gösterilir.
                       else
-                        Center(child: Text('$s · Yapım aşamasında')),
+                        AnalysisView(
+                          key: ValueKey('analysis-${camp.id}'),
+                          fightId: camp.fightId,
+                          rounds: camp.rounds,
+                          readOnly: !camp.isOpen,
+                        ),
                   ],
                 ),
         ),

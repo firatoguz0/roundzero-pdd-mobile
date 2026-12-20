@@ -280,6 +280,65 @@ select pg_temp.login('00000000-0000-4000-8000-000000000001');
 insert into tap (line) select throws_ok($q$select public.create_team('İkinci takım')$q$, '23505', null,
   'SEC-20 Baş Antrenör ikinci takım kuramaz');
 
+-- ── SEC-33 Rakip analizi: ortak düzenleme, taslak ve yayın ─────────────
+select pg_temp.login('00000000-0000-4000-8000-000000000002'); -- branş antrenörü
+insert into tap (line) select lives_ok($q$
+  update public.opponent_analyses set summary = 'Ortak', version = 1 where fight_id = '20000000-0000-4000-8000-000000000004'
+$q$, 'SEC-33 branş antrenörü analizi düzenler');
+insert into tap (line) select is((select count(*) from public.opponent_analyses where summary = 'Ortak'), 1::bigint,
+  'SEC-33 düzenleme kaydedildi');
+insert into tap (line) select throws_ok($q$
+  update public.opponent_analyses set summary = 'Eski', version = 1 where fight_id = '20000000-0000-4000-8000-000000000004'
+$q$, 'PT409', null, 'SEC-33 eski sürümle analiz ezilmez');
+insert into tap (line) select lives_ok($q$
+  insert into public.round_analyses (analysis_id, round_no, plan)
+  values ((select id from public.opponent_analyses where fight_id = '20000000-0000-4000-8000-000000000004'), 1, 'Mesafe')
+$q$, 'SEC-33 raunt eklenir');
+insert into tap (line) select throws_ok($q$
+  insert into public.round_analyses (analysis_id, round_no) values ((select id from public.opponent_analyses where fight_id = '20000000-0000-4000-8000-000000000004'), 1)
+$q$, '23505', null, 'SEC-33 aynı raunt ikinci kez eklenemez');
+insert into tap (line) select throws_ok($q$
+  update public.round_analyses set plan = 'Eski', version = 9 where analysis_id = (select id from public.opponent_analyses where fight_id = '20000000-0000-4000-8000-000000000004')
+$q$, 'PT409', null, 'SEC-33 eski sürümle raunt ezilmez');
+insert into tap (line) select throws_ok($q$
+  insert into public.opponent_analyses (fight_id, summary) values ('20000000-0000-4000-8000-000000000004', 'İkinci')
+$q$, '23505', null, 'SEC-33 maça ikinci analiz açılamaz');
+select pg_temp.login('00000000-0000-4000-8000-000000000003'); -- A takımında fizyo
+insert into tap (line) select is((select count(*) from public.opponent_analyses where fight_id = '20000000-0000-4000-8000-000000000004'), 0::bigint,
+  'SEC-33 fizyo analizi görmez');
+select pg_temp.login('00000000-0000-4000-8000-000000000007'); -- B takımının dövüşçüsü (A ile bağı yok)
+insert into tap (line) select is((select count(*) from public.opponent_analyses where fight_id = '20000000-0000-4000-8000-000000000004'), 0::bigint,
+  'SEC-33 başka takım görmez');
+select pg_temp.login('00000000-0000-4000-8000-000000000004'); -- maçın dövüşçüsü
+insert into tap (line) select is((select count(*) from public.round_analyses), 0::bigint,
+  'SEC-33 dövüşçü taslak rauntu görmez');
+select pg_temp.login('00000000-0000-4000-8000-000000000002');
+insert into tap (line) select lives_ok($q$
+  update public.opponent_analyses set is_published = true, version = 2 where fight_id = '20000000-0000-4000-8000-000000000004'
+$q$, 'SEC-33 branş antrenörü yayınlar');
+select pg_temp.login('00000000-0000-4000-8000-000000000004');
+insert into tap (line) select is((select count(*) from public.opponent_analyses), 1::bigint,
+  'SEC-33 yayınlanan planı dövüşçü görür');
+insert into tap (line) select is((select count(*) from public.round_analyses), 1::bigint,
+  'SEC-33 dövüşçü yayınlanan rauntu görür');
+insert into tap (line) select is((select count(*) from public.notifications where type = 'analysis'), 1::bigint,
+  'SEC-33 dövüşçüye bildirim gider');
+insert into tap (line) select is_empty($q$
+  update public.opponent_analyses set summary = 'x' returning 1
+$q$, 'SEC-33 dövüşçü analizi değiştiremez');
+insert into tap (line) select is_empty($q$
+  update public.round_analyses set plan = 'x' returning 1
+$q$, 'SEC-33 dövüşçü rauntu değiştiremez');
+insert into tap (line) select is_empty($q$
+  delete from public.round_analyses returning 1
+$q$, 'SEC-33 dövüşçü raunt silemez');
+insert into tap (line) select throws_ok($q$
+  insert into public.round_analyses (analysis_id, round_no) values ((select id from public.opponent_analyses where fight_id = '20000000-0000-4000-8000-000000000004'), 2)
+$q$, '42501', null, 'SEC-33 dövüşçü raunt ekleyemez');
+select pg_temp.login('00000000-0000-4000-8000-000000000005'); -- başka dövüşçü
+insert into tap (line) select is((select count(*) from public.opponent_analyses), 0::bigint,
+  'SEC-33 başka dövüşçü yayınlanmış planı görmez');
+
 -- ── SEC-22 Hesap silme (0009) ──────────────────────────────────────────
 select pg_temp.login('00000000-0000-4000-8000-000000000001');
 insert into tap (line) select is(public.account_deletion_blocker(), 'Takım A', 'SEC-22 tek Baş Antrenöre engel bildirilir');
