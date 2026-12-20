@@ -51,7 +51,7 @@ Kamp detayındaki Antrenman ve Sparring sekmeleri dövüşçünün tüm kayıtla
 - [ ] Adım 13 bağımsız incelemesinde bakılacak: `oa_upd` güncellemede `author_id` ve `fight_id` değişmesini engellemiyor
 
 ## Sıradaki adım
-(9-0), (a)+(b) ve kamp düzeltmesi commit edildi (`cf60f59`, `f23b938`, `3202855`; kayıtlar `1b52b52`). Adım 9 tamamlandı; (c)–(e) commit edildi (`5c0b12a`, `4a01b7c`). Adım 10 (rakip analizi, 9B) tamamlandı. Sırada adım 11 (bildirimler, `docs/prompts/notification.md`). Her parçaya başlamadan kullanıcı onayı alınır.
+(9-0), (a)+(b) ve kamp düzeltmesi commit edildi (`cf60f59`, `f23b938`, `3202855`; kayıtlar `1b52b52`). Adım 9 tamamlandı; (c)–(e) commit edildi (`5c0b12a`, `4a01b7c`). Adım 10 (rakip analizi, 9B) tamamlandı (`189ea96`, `22b1de5`). Sırada adım 11 (bildirimler, `docs/prompts/notification.md`). Her parçaya başlamadan kullanıcı onayı alınır.
 
 ## Adım 4 parçaları
 `docs/prompts/user-management.md` — takım, davet, profil (S05, S07, S08, S10–S12). **Parçalara bölündü** (karar 15.12.2026). Her parça (a, b, c, d) bitince commit + push (karar 16.12.2026):

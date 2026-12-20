@@ -14,8 +14,8 @@ Her çalıştırmadan sonra bir satır ekle. Prompt metni değişirse sürümün
 | 2026-12-17 | 07 training-sparring | v2 | Claude Code / Sonnet 5.5, Opus 5.5 | 206 test, `rls_test.sql` 124/124, emülatörde denendi | `0013` SQL Editor'den yüklendi | 05, 06, 08, modules/training-sparring | f4ba010, 38bfe9e, 255fb2f |
 | 2026-12-18 | 08 injury (9-0, a, b) ve kamp çakışması | v2 → v3 | Claude Code / Sonnet 5.5, Opus 5.5 | 229 test, `rls_test.sql` 135/135; bayraklar (c) kaldı | `0014`, `0015` SQL Editor'den yüklendi | 01, 02, 04, 05, 06, 07, 08, modules/injury, modules/fight-camp, modules/training-sparring | `cf60f59`, `f23b938`, `3202855`, `1b52b52` |
 | 2026-12-19 | 08 injury (c) bayraklar, S17 Sağlık sekmesi, bayrak çakışması | v4 | Claude Code / Sonnet 5.5 | 246 test, analyze temiz; `rls_test.sql` 141/141 | `0016` SQL Editor'den yüklendi | 04, 05, 06, 07, 08, modules/injury, modules/fight-camp | `5c0b12a`, `4a01b7c` |
-| 2026-12-20 | 09B opponent-analysis (a) antrenör tarafı | v3 | Claude Code / Sonnet 5.5 | 255 test, analyze temiz; emülatörde denendi | - | modules/opponent-analysis | - |
-| 2026-12-20 | 09B opponent-analysis (b) dövüşçü görünümü | v3 | Claude Code / Sonnet 5.5 | 257 test, analyze temiz; `rls_test.sql` yerelde ve Supabase'de 160/160, emülatörde denendi | - | 08 (SEC-33) | - |
+| 2026-12-20 | 09B opponent-analysis (a) antrenör tarafı | v3 | Claude Code / Sonnet 5.5 | 255 test, analyze temiz; emülatörde denendi | - | modules/opponent-analysis | `189ea96`, `22b1de5` |
+| 2026-12-20 | 09B opponent-analysis (b) dövüşçü görünümü | v3 | Claude Code / Sonnet 5.5 | 257 test, analyze temiz; `rls_test.sql` yerelde ve Supabase'de 160/160, emülatörde denendi | - | 08 (SEC-33) | `189ea96`, `22b1de5` |
 
 ## Çalıştırma notları
 Her prompt'un etkisi, sonradan istenenler ve düzeltmeler.
