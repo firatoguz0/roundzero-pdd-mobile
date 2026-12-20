@@ -6,7 +6,7 @@ RoundZero; MMA dövüşçüleri ve teknik ekipleri için maç öncesi hazırlık
 
 **Roller:** Baş Antrenör · Branş Antrenörü · Fizyoterapist/Kondisyoner · Dövüşçü
 **Teknoloji:** Flutter + Supabase (RLS)
-**Durum:** Giriş ve takım, rakipler, maç ve kamp, kilo, antrenman, sparring, sakatlık kayıtları, sağlık bayrakları ve rakip analizi hazır. Sırada bildirimler, ana sayfa ve raporlar, son testler. Ayrıntı: [DURUM.md](DURUM.md), [prompt kayıt defteri](docs/prompts/prompt-log.md).
+**Durum:** Giriş ve takım, rakipler, maç ve kamp, kilo, antrenman, sparring, sakatlık kayıtları, sağlık bayrakları, rakip analizi ve bildirimler hazır. Sırada ana sayfa ve raporlar, son testler. Ayrıntı: [DURUM.md](DURUM.md), [prompt kayıt defteri](docs/prompts/prompt-log.md).
 
 ## Kurulum ve çalıştırma
 Gerekenler: Flutter (3.47 ile geliştirildi), Android emülatör veya cihaz, bir Supabase projesi.
@@ -14,7 +14,7 @@ Gerekenler: Flutter (3.47 ile geliştirildi), Android emülatör veya cihaz, bir
 **1. Veritabanı** (Supabase SQL Editor, her dosya bir kez ve sırayla):
 1. `supabase/migrations/0001` → `0016`
 2. `supabase/seed.sql`
-3. İsteğe bağlı güvenlik testi: `supabase/tests/rls_test.sql`. Sonuç bilerek hata kutusunda görünür; beklenen `160 geçti, 0 kaldı`.
+3. İsteğe bağlı güvenlik testi: `supabase/tests/rls_test.sql`. Sonuç bilerek hata kutusunda görünür; beklenen `191 geçti, 0 kaldı`.
 
 **2. Supabase ayarları**
 - Authentication: "Confirm email" kapalı, en az şifre uzunluğu 8.

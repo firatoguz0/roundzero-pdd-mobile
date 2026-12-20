@@ -53,9 +53,10 @@ Kamp detayındaki Antrenman ve Sparring sekmeleri dövüşçünün tüm kayıtla
 ## Adım 11 — bildirimler (`docs/prompts/notification.md`; plan: (a) S09 + zil, (b) dokununca ilgili ekran, (c) sekiz olayın testleri; her parça denendikten sonra commit)
 - (a) S09 bildirim listesi, Ana Sayfa'da zil ve okunmamış sayacı (Realtime), okundu / "Tümünü okundu yap": **kod yazıldı, 268 test geçti, analyze temiz (20.12.2026). Yeni migration veya paket yok. Emülatörde denendi. Commit `c7df023`.**
 - (b) Bildirime dokununca ilgili ekran (gerekirse takım değişir), S31 `/fights/:id/analysis` sayfası: **kod yazıldı, 282 test geçti, analyze temiz (20.12.2026). Yeni migration veya paket yok. Emülatörde denendi. Commit `89c6d4e`.**
+- (c) Sekiz olayın alıcı testleri (`rls_test.sql` SEC-34, 31 kontrol): **yazıldı, yerel PostgreSQL 18'de ve Supabase'de 191/191 (20.12.2026). Tetikleyicilerde eksik çıkmadı; yeni migration yok. Commit `a060c30`. Adım 11 tamamlandı.**
 
 ## Sıradaki adım
-(9-0), (a)+(b) ve kamp düzeltmesi commit edildi (`cf60f59`, `f23b938`, `3202855`; kayıtlar `1b52b52`). Adım 9 tamamlandı; (c)–(e) commit edildi (`5c0b12a`, `4a01b7c`). Adım 10 (rakip analizi, 9B) tamamlandı (`189ea96`, `22b1de5`). Adım 11 sürüyor: (a) ve (b) tamamlandı; sırada (c). Her parçaya başlamadan kullanıcı onayı alınır.
+(9-0), (a)+(b) ve kamp düzeltmesi commit edildi (`cf60f59`, `f23b938`, `3202855`; kayıtlar `1b52b52`). Adım 9 tamamlandı; (c)–(e) commit edildi (`5c0b12a`, `4a01b7c`). Adım 10 (rakip analizi, 9B) tamamlandı (`189ea96`, `22b1de5`). Adım 11 (bildirimler) tamamlandı. Sırada adım 12 (ana sayfalar ve raporlar, `docs/prompts/dashboard-reporting.md`). Her parçaya başlamadan kullanıcı onayı alınır.
 
 ## Adım 4 parçaları
 `docs/prompts/user-management.md` — takım, davet, profil (S05, S07, S08, S10–S12). **Parçalara bölündü** (karar 15.12.2026). Her parça (a, b, c, d) bitince commit + push (karar 16.12.2026):

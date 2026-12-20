@@ -9,5 +9,5 @@ Görev: S09 ve zil sayacını geliştir.
 ```
 
 ## Kabul kriterleri
-- [ ] Sekiz olay doğru alıcılara gidiyor
+- [x] Sekiz olay doğru alıcılara gidiyor (SEC-34; `rls_test.sql` Supabase'de 191/191)
 - [x] Sayaç canlı güncelleniyor (emülatörde elle denendi, 20.12.2026)

@@ -18,6 +18,7 @@ Her çalıştırmadan sonra bir satır ekle. Prompt metni değişirse sürümün
 | 2026-12-20 | 09B opponent-analysis (b) dövüşçü görünümü | v3 | Claude Code / Sonnet 5.5 | 257 test, analyze temiz; `rls_test.sql` yerelde ve Supabase'de 160/160, emülatörde denendi | - | 08 (SEC-33) | `189ea96`, `22b1de5` |
 | 2026-12-20 | 10 notification (a) liste ve sayaç | v2 | Claude Code / Sonnet 5.5 | 268 test, analyze temiz; emülatörde denendi | - | 07, modules/notification | `c7df023` |
 | 2026-12-20 | 10 notification (b) ekrana yönlendirme ve S31 sayfası | v2 | Claude Code / Sonnet 5.5 | 282 test, analyze temiz; emülatörde denendi | - | 07, modules/notification | `89c6d4e` |
+| 2026-12-20 | 10 notification (c) olay testleri | v2 | Claude Code / Sonnet 5.5 | `rls_test.sql` yerelde ve Supabase'de 191/191 | - | 07, 08 (SEC-34) | `a060c30` |
 
 ## Çalıştırma notları
 Her prompt'un etkisi, sonradan istenenler ve düzeltmeler.
@@ -133,6 +134,7 @@ Parçalar: (a) antrenman S22/S23, (b) sparring S24/S25.
 - Tetikleyiciler: sekiz olayın tetikleyicisi `0003` ve `0012`'de mevcut; testleri (c) parçasında.
 - (b) Üretilen: `notification_route.dart`, `NotificationOpener`, hedef kaydı bulan sorgular, S31 sayfası (`analysis_screen.dart`), 14 test. Yeni migration veya paket yok.
 - Kararlar: önce kayıt aranır, bulunamazsa takım değişmez; takım değişirken yeni rolün izinleri önceden yüklenir (yoksa uygulama yükleme ekranına düşüp hedefi kaybeder); açılan bölümün listesi yeniden çekilir.
+- (c) Üretilen: `rls_test.sql` SEC-34 (31 kontrol): sekiz olayın alıcı listesi ayrı bir deneme takımında tam eşleşmeyle denetlenir; okuma, okundu ve Realtime yayını kontrolleri. Eksik tetikleyici çıkmadı, yeni migration yazılmadı.
 
 ## Doküman değişiklikleri
 | Tarih | Değişiklik |

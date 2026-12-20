@@ -63,6 +63,7 @@ Takım A: baş, branş, fizyo, dövüşçü1, dövüşçü2. Takım B: baş, dö
 | SEC-31 | Dövüşçünün biten kampıyla çakışan kamp açılır veya kamp tarihi çakışacak şekilde değiştirilir; iptal edilen kampla çakışan kamp açılır | Ret (`23P01`); başarılı |
 | SEC-32 | Aynı dövüşçüde kesişen tarihlerde aynı seviyede ikinci bayrak açılır veya eskisi uzatılır; farklı seviye açılır; yetkisiz kullanıcı dener; eski çift bayrak bitirilir | Ret (`23P01`); başarılı; ret (`42501`); başarılı |
 | SEC-33 | Branş antrenörü analizi düzenler ve yayınlar; eski sürümle kayıt, aynı raunt veya maça ikinci analiz; fizyo, başka takım ve başka dövüşçü okur; maçın dövüşçüsü taslağı ve yayını okur, yazmayı dener | Başarılı; ret (`PT409`, `23505`); 0 satır; taslak 0 satır, yayın görünür ve bildirim gider, yazma ret |
+| SEC-34 | Sekiz bildirim olayı ayrı bir deneme takımında üretilir; kullanıcı başkasının bildirimini okur veya okundu yapar, başlığı değiştirir | Her olayda alıcı listesi tam tutar (işlemi yapana, başka dövüşçüye, çıkarılan üyeye gitmez; sakatlık metninde teşhis yok; taslak analizde bildirim yok); 0 satır; ret (`42501`) |
 | SEC-30 | Baş Antrenör sakatlık kaydı açar, günceller veya güncelleme notu yazar; sakatlığı okur; bayrak koyar | Ret / 0 satır / ret; 1 satır; başarılı |
 | SEC-29 | Güreş antrenörü vuruş, striking antrenörü güreş antrenmanı yazar | Ret; kendi türünde kayıt açılır |
 
