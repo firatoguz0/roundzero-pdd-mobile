@@ -76,8 +76,7 @@ class _DailyFormState extends ConsumerState<_DailyForm> {
 
   String _savedKg(String period) => _number(widget.entry.weights[period]);
 
-  static String _number(double? value) =>
-      value == null ? '' : formatKg(value);
+  static String _number(double? value) => value == null ? '' : formatKg(value);
 
   @override
   void dispose() {
@@ -95,6 +94,10 @@ class _DailyFormState extends ConsumerState<_DailyForm> {
         ? '0 ile $max arasında olmalı.'
         : null;
   }
+
+  /// Kamp yokken kilo boş bırakılabilir; yazılırsa aralık denetlenir.
+  static String? _optionalKg(String? value) =>
+      (value ?? '').trim().isEmpty ? null : validateKg(value);
 
   Future<void> _save() async {
     if (_busy) return;
@@ -114,7 +117,7 @@ class _DailyFormState extends ConsumerState<_DailyForm> {
             key: widget.fighter,
             date: widget.entry.date,
             period: _period,
-            kg: parseKg(_kg.text)!,
+            kg: parseKg(_kg.text),
             checkin: DailyCheckin(
               fatigue: _fatigue!,
               sleepH: parseKg(_sleep.text),
@@ -165,9 +168,11 @@ class _DailyFormState extends ConsumerState<_DailyForm> {
               controller: _kg,
               enabled: !_busy,
               keyboardType: decimal,
-              validator: validateKg,
+              validator: widget.entry.hasCamp ? validateKg : _optionalKg,
               decoration: InputDecoration(
-                labelText: 'Kilo (kg)',
+                labelText: widget.entry.hasCamp
+                    ? 'Kilo (kg)'
+                    : 'Kilo (kg, isteğe bağlı)',
                 helperText: saved
                     ? 'Bu tartı girilmiş; kaydedersen güncellenir.'
                     : null,

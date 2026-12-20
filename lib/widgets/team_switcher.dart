@@ -3,10 +3,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../models/membership.dart';
+import '../providers/profile_provider.dart';
 import '../providers/team_provider.dart';
 
-/// Takım seçici: aktif takımın adı ve rolü. Dokununca alttan panel açılır;
-/// panelde üyelikler ve "Takım ekle" vardır (docs/05, "Takım seçici").
+/// Takım seçici: ana sayfa üst çubuğunda aktif takımın adı (büyük, vurgulu) ve
+/// aşağı ok. Dokununca alttan panel açılır; panelde üyelikler ve "Takım ekle"
+/// vardır (docs/05, "Ana sayfa üst başlığı" ve "Takım seçici").
 ///
 /// Seçici yalnız görünümdür. Veritabanı her satırda üyeliği ayrıca denetler.
 class TeamSwitcher extends ConsumerWidget {
@@ -18,35 +20,27 @@ class TeamSwitcher extends ConsumerWidget {
     if (active == null) return const SizedBox.shrink();
     final text = Theme.of(context).textTheme;
 
-    return Card(
-      margin: EdgeInsets.zero,
+    return Semantics(
+      button: true,
+      hint: 'Takım seç',
       child: InkWell(
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(8),
         onTap: () => _openSheet(context),
         child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 56),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        active.teamName,
-                        style: text.titleMedium,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                      Text(active.role.label, style: text.bodySmall),
-                    ],
-                  ),
+          constraints: const BoxConstraints(minHeight: 48),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Flexible(
+                child: Text(
+                  active.teamName,
+                  style: text.titleLarge?.copyWith(fontWeight: FontWeight.bold),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                 ),
-                const Icon(Icons.unfold_more),
-              ],
-            ),
+              ),
+              const Icon(Icons.keyboard_arrow_down),
+            ],
           ),
         ),
       ),
@@ -117,6 +111,66 @@ class _TeamSheet extends ConsumerWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+/// Giriş yapan kişi: baş harfleri yuvarlak içinde, adı ve rolü (kırmızı etiket).
+/// Ad henüz yüklenmediyse yalnız rol görünür.
+class UserBadge extends ConsumerWidget {
+  const UserBadge({super.key});
+
+  /// "Emre Kaya" → "EK"; tek kelimede ilk harf.
+  static String initials(String fullName) {
+    final words = fullName
+        .trim()
+        .split(RegExp(r'\s+'))
+        .where((w) => w.isNotEmpty);
+    if (words.isEmpty) return '';
+    final first = words.first;
+    final last = words.length > 1 ? words.last : '';
+    return '${first[0]}${last.isEmpty ? '' : last[0]}'.toUpperCase();
+  }
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final role = ref.watch(activeTeamProvider).value?.role;
+    if (role == null) return const SizedBox.shrink();
+    final name = ref.watch(currentProfileProvider).value?.fullName;
+    final colors = Theme.of(context).colorScheme;
+    final text = Theme.of(context).textTheme;
+
+    return Row(
+      children: [
+        if (name != null) ...[
+          CircleAvatar(
+            radius: 16,
+            backgroundColor: colors.surfaceContainerHighest,
+            child: Text(initials(name), style: text.labelMedium),
+          ),
+          const SizedBox(width: 10),
+          Flexible(
+            child: Text(
+              name,
+              style: text.titleMedium,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
+          const SizedBox(width: 8),
+        ],
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 2),
+          decoration: BoxDecoration(
+            color: colors.primary.withValues(alpha: 0.18),
+            borderRadius: BorderRadius.circular(12),
+          ),
+          child: Text(
+            role.label,
+            style: text.labelMedium?.copyWith(color: colors.primary),
+          ),
+        ),
+      ],
     );
   }
 }

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:roundzero/screens/home_screen.dart';
 import 'package:roundzero/core/constants/team_role.dart';
 import 'package:roundzero/core/errors/app_failure.dart';
 import 'package:roundzero/core/router/app_router.dart';
@@ -44,7 +45,7 @@ void main() {
     testWidgets('${role.label}: yalnız erişebildiği ekranlar açılıyor', (tester) async {
       final app = TestApp(userId: 'u1', memberships: [membership(role)]);
       await app.pump(tester);
-      expect(find.text('S06 · Yapım aşamasında'), findsOneWidget);
+      expect(find.byType(HomeScreen), findsOneWidget);
 
       for (final screen in screens) {
         app.container.read(routerProvider).go(screen.example);
@@ -55,10 +56,10 @@ void main() {
 
         if (screen.id == 'S05') {
           expect(find.text('Davet kodun var mı?'), findsOneWidget);
-        } else if (isAuthPage || !allowed) {
+        } else if (screen.id == 'S06' || isAuthPage || !allowed) {
           // Giriş ekranları ve yetkisiz ekranlar ana sayfaya döner.
           expect(
-            find.text('S06 · Yapım aşamasında'),
+            find.byType(HomeScreen),
             findsOneWidget,
             reason: '${screen.id} ${screen.example}',
           );
@@ -118,7 +119,7 @@ void main() {
     app.profiles.failure = null;
     await tester.tap(find.text('Tekrar dene'));
     await tester.pumpAndSettle();
-    expect(find.text('S06 · Yapım aşamasında'), findsOneWidget);
+    expect(find.byType(HomeScreen), findsOneWidget);
   });
 
   testWidgets('üyelikler yüklenemezse S01 hata verir (S05\'e düşmez), "Tekrar dene" düzeltir', (tester) async {
@@ -133,7 +134,7 @@ void main() {
     app.teams.failure = null;
     await tester.tap(find.text('Tekrar dene'));
     await tester.pumpAndSettle();
-    expect(find.text('S06 · Yapım aşamasında'), findsOneWidget);
+    expect(find.byType(HomeScreen), findsOneWidget);
   });
 
   testWidgets('yükleme sürerken S01 gösterilir', (tester) async {
@@ -149,14 +150,14 @@ void main() {
     expect(find.byType(CircularProgressIndicator), findsOneWidget);
     expect(find.text('RoundZero'), findsOneWidget);
     await tester.pumpAndSettle();
-    expect(find.text('S06 · Yapım aşamasında'), findsOneWidget);
+    expect(find.byType(HomeScreen), findsOneWidget);
   });
 
   group('oturum önbelleği', () {
     testWidgets('çıkıp tekrar girişte ağ hatası eski veriyi taşımaz', (tester) async {
       final app = TestApp(userId: 'u1', memberships: [membership(TeamRole.headCoach)]);
       await app.pump(tester);
-      expect(find.text('S06 · Yapım aşamasında'), findsOneWidget);
+      expect(find.byType(HomeScreen), findsOneWidget);
 
       await app.auth.signOut();
       await tester.pumpAndSettle();
@@ -173,7 +174,7 @@ void main() {
       app.teams.failure = null;
       await tester.tap(find.text('Tekrar dene'));
       await tester.pumpAndSettle();
-      expect(find.text('S06 · Yapım aşamasında'), findsOneWidget);
+      expect(find.byType(HomeScreen), findsOneWidget);
     });
 
     testWidgets('çıkıp başka rolle girince menü yeni role göre kurulur', (tester) async {
@@ -220,12 +221,12 @@ void main() {
       final before = app.teams.fetchCount;
       await backgroundAndBack();
       expect(app.teams.fetchCount, greaterThan(before));
-      expect(find.text('S06 · Yapım aşamasında'), findsOneWidget);
+      expect(find.byType(HomeScreen), findsOneWidget);
 
       // Ağ yokken öne gelme: son bilinen veriyle çalışmaya devam eder.
       app.teams.failure = const AppFailure('Bağlantı yok. İnternetini kontrol et.');
       await backgroundAndBack();
-      expect(find.text('S06 · Yapım aşamasında'), findsOneWidget);
+      expect(find.byType(HomeScreen), findsOneWidget);
       expect(find.text('Tekrar dene'), findsNothing);
     });
   });

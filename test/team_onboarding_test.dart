@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:roundzero/screens/home_screen.dart';
 import 'package:roundzero/core/constants/team_role.dart';
 import 'package:roundzero/core/errors/app_failure.dart';
 import 'package:roundzero/repositories/team_repository.dart';
@@ -58,7 +59,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(app.teams.joinedCodes, ['ABCDE12345']);
-      expect(find.text('S06 · Yapım aşamasında'), findsOneWidget);
+      expect(find.byType(HomeScreen), findsOneWidget);
       expect(app.store.saved['u1'], 'joined-1');
     });
 
@@ -180,7 +181,7 @@ void main() {
 
       await tester.tap(find.byType(BackButton));
       await tester.pumpAndSettle();
-      expect(find.text('S06 · Yapım aşamasında'), findsOneWidget);
+      expect(find.byType(HomeScreen), findsOneWidget);
     });
 
     testWidgets('takımı olan kullanıcı ikinci takım kurunca o aktif olur', (tester) async {

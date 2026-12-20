@@ -4,22 +4,34 @@ import '../models/daily_entry.dart';
 import '../models/weight_log.dart';
 import 'auth_provider.dart';
 import 'camp_provider.dart';
+import 'dashboard_provider.dart';
 import 'repository_providers.dart';
 
-/// S20: dövüşçünün bugünkü tartıları ve günlük durumu.
+/// S20: dövüşçünün bugünkü tartıları, günlük durumu ve aktif kampı olup olmadığı.
 final todayEntryProvider = FutureProvider.autoDispose
     .family<TodayEntry, FighterKey>((ref, key) async {
       ref.watch(authUserIdProvider);
       final now = DateTime.now();
       final date = DateTime(now.year, now.month, now.day);
-      final weights = ref
-          .watch(weightRepositoryProvider)
-          .fetchDay(key.teamId, key.fighterId, date);
-      final checkin = ref
-          .watch(checkinRepositoryProvider)
-          .fetchDay(key.teamId, key.fighterId, date);
-      final (w, c) = await (weights, checkin).wait;
-      return TodayEntry(date: date, weights: w, checkin: c);
+      // Üçü birlikte başlar; ayrı ayrı beklenir ki hata mesajı bozulmasın
+      // (`.wait` hatayı ParallelWaitError'a sarar).
+      final weights =
+          ref
+              .watch(weightRepositoryProvider)
+              .fetchDay(key.teamId, key.fighterId, date)
+            ..ignore();
+      final checkin =
+          ref
+              .watch(checkinRepositoryProvider)
+              .fetchDay(key.teamId, key.fighterId, date)
+            ..ignore();
+      final camp = ref.watch(activeCampProvider(key).future)..ignore();
+      return TodayEntry(
+        date: date,
+        weights: await weights,
+        checkin: await checkin,
+        hasCamp: await camp != null,
+      );
     });
 
 /// S19: dövüşçünün tartıları.
@@ -36,30 +48,34 @@ class DailyActions {
 
   final Ref _ref;
 
-  /// Tartıyı ve günlük durumu kaydeder. Aktif kamp varsa tartı ona bağlanır.
+  /// Tartıyı (varsa) ve günlük durumu kaydeder. Aktif kamp varsa tartı ona
+  /// bağlanır. Kaydedince ana sayfadaki "Son 7 gün" kartı yenilenir.
   /// İkisi de "varsa güncelle" olduğu için yarıda kalırsa tekrar denenebilir.
   Future<void> save({
     required FighterKey key,
     required DateTime date,
-    required String period,
-    required double kg,
     required DailyCheckin checkin,
+    required String period,
+    double? kg,
   }) async {
-    final camp = await _ref
-        .read(campRepositoryProvider)
-        .fetchActive(key.teamId, key.fighterId);
-    await _ref
-        .read(weightRepositoryProvider)
-        .save(
-          teamId: key.teamId,
-          fighterId: key.fighterId,
-          campId: camp?.id,
-          date: date,
-          period: period,
-          kg: kg,
-        );
-    // Tartı kaydedildiyse grafik yenilenir (günlük durum sonradan hata verse de).
-    _ref.invalidate(weightLogsProvider);
+    // Kamp yokken kilo isteğe bağlıdır: boşsa yalnız günlük durum kaydedilir.
+    if (kg != null) {
+      final camp = await _ref
+          .read(campRepositoryProvider)
+          .fetchActive(key.teamId, key.fighterId);
+      await _ref
+          .read(weightRepositoryProvider)
+          .save(
+            teamId: key.teamId,
+            fighterId: key.fighterId,
+            campId: camp?.id,
+            date: date,
+            period: period,
+            kg: kg,
+          );
+      // Tartı kaydedildiyse grafik yenilenir (günlük durum sonradan hata verse de).
+      _ref.invalidate(weightLogsProvider);
+    }
     await _ref
         .read(checkinRepositoryProvider)
         .save(
@@ -68,6 +84,7 @@ class DailyActions {
           date: date,
           checkin: checkin,
         );
+    _ref.invalidate(fighterWellnessProvider);
   }
 
   /// S19: Baş Antrenörün kilo düzeltmesi.

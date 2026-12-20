@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' show PostgrestException;
+import 'package:roundzero/screens/home_screen.dart';
 import 'package:roundzero/core/constants/team_role.dart';
 import 'package:roundzero/core/errors/app_failure.dart';
 import 'package:roundzero/core/router/app_router.dart';
@@ -121,7 +122,7 @@ void main() {
     ) async {
       await _open(tester, TeamRole.physio, '/pain/new');
       expect(find.text('Gönder'), findsNothing);
-      expect(find.text('S06 · Yapım aşamasında'), findsOneWidget);
+      expect(find.byType(HomeScreen), findsOneWidget);
     });
   });
 
@@ -270,7 +271,7 @@ void main() {
 
     testWidgets('Baş Antrenör forma giremez', (tester) async {
       await _open(tester, TeamRole.headCoach, '/health/injuries/new', userId: 'u1');
-      expect(find.text('S06 · Yapım aşamasında'), findsOneWidget);
+      expect(find.byType(HomeScreen), findsOneWidget);
     });
   });
 
@@ -487,7 +488,7 @@ void main() {
       // Geri dönüş Sağlık ekranına değil ana sayfaya olur.
       await tester.pageBack();
       await tester.pumpAndSettle();
-      expect(find.text('S06 · Yapım aşamasında'), findsOneWidget);
+      expect(find.byType(HomeScreen), findsOneWidget);
     });
 
     testWidgets('dövüşçü ana sayfasında aktif bayrağı görür', (tester) async {

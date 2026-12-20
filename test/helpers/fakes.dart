@@ -536,9 +536,16 @@ class FakeWeightRepository implements WeightRepository {
   List<WeightLog> logs = [];
   final corrected = <({String id, double kg})>[];
 
+  /// `fetchLogs` çağrı sayısı ve (verilirse) fırlattığı hata.
+  var logFetches = 0;
+  AppFailure? fetchFailure;
+
   @override
-  Future<List<WeightLog>> fetchLogs(String teamId, String fighterId) async =>
-      logs;
+  Future<List<WeightLog>> fetchLogs(String teamId, String fighterId) async {
+    logFetches++;
+    if (fetchFailure != null) throw fetchFailure!;
+    return logs;
+  }
 
   @override
   Future<void> updateKg(String id, double kg) async {
@@ -573,6 +580,17 @@ class FakeWeightRepository implements WeightRepository {
 class FakeCheckinRepository implements CheckinRepository {
   DailyCheckin? today;
   final saved = <DailyCheckin>[];
+
+  /// `fetchRange`in döndürdüğü kayıtlar (ana sayfa "Son 7 gün" kartı).
+  List<DatedCheckin> range = [];
+
+  @override
+  Future<List<DatedCheckin>> fetchRange(
+    String teamId,
+    String fighterId,
+    DateTime from,
+    DateTime to,
+  ) async => range;
 
   @override
   Future<DailyCheckin?> fetchDay(

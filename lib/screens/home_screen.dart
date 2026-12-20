@@ -4,31 +4,37 @@ import 'package:go_router/go_router.dart';
 
 import '../core/constants/team_role.dart';
 import '../core/router/route_access.dart';
-import '../models/sparring.dart';
 import '../providers/active_role_provider.dart';
-import '../providers/health_provider.dart';
+import '../providers/auth_provider.dart';
 import '../providers/team_provider.dart';
 import '../widgets/notification_bell.dart';
-import '../widgets/restriction_banner.dart';
 import '../widgets/team_switcher.dart';
+import 'home/fighter_dashboard.dart';
 
-/// S06 — Ana sayfa. Şimdilik bildirim zili, takım seçici, rolün alt menüde
-/// olmayan ekranlarına düğmeler ve dövüşçünün aktif kısıtlama uyarısı var; rol
-/// ana sayfaları (dashboard-reporting adımı) sonra eklenecek.
+/// S06 — Ana sayfa. Dövüşçü varyantı kartlarla (`FighterDashboard`) çalışır;
+/// diğer rollerin kartları sonraki parçada eklenecek, onlarda şimdilik
+/// bildirim zili, takım seçici ve rolün alt menüde olmayan ekranlarına
+/// düğmeler var.
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final role = ref.watch(activeRoleProvider);
+    final team = ref.watch(activeTeamProvider).value;
+    final userId = ref.watch(authUserIdProvider);
+    final isFighter = role == TeamRole.fighter;
+
     // Rakiplere girebilen ama alt menüsünde sekmesi olmayan rol (Baş Antrenör).
     final showOpponents =
         role != null &&
         canAccess(role, AppTab.opponents.path) &&
         !role.tabs.contains(AppTab.opponents);
 
-    // Sağlığa girebilen ama alt menüsünde sekmesi olmayan roller (Baş Antrenör, dövüşçü).
+    // Sağlığa girebilen ama alt menüsünde sekmesi olmayan rol (Baş Antrenör).
+    // Dövüşçünün "Sağlığım" düğmesi kendi kart listesindedir.
     final showHealth =
+        !isFighter &&
         role != null &&
         canAccess(role, AppTab.health.path) &&
         !role.tabs.contains(AppTab.health);
@@ -38,7 +44,7 @@ class HomeScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('RoundZero'),
+        title: const TeamSwitcher(),
         actions: const [NotificationBell()],
       ),
       body: SafeArea(
@@ -47,30 +53,40 @@ class HomeScreen extends ConsumerWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const TeamSwitcher(),
-              if (role == TeamRole.fighter) const _FighterFlag(),
-              const Expanded(
-                child: Center(child: Text('S06 · Yapım aşamasında')),
+              const UserBadge(),
+              const Divider(height: 24),
+              Expanded(
+                child: isFighter && team != null && userId != null
+                    ? FighterDashboard(
+                        fighter: (teamId: team.teamId, fighterId: userId),
+                      )
+                    : const Center(child: Text('S06 · Yapım aşamasında')),
               ),
-              if (role == TeamRole.fighter)
-                FilledButton.icon(
-                  onPressed: () => context.push('/daily'),
-                  icon: const Icon(Icons.edit_calendar_outlined),
-                  label: const Text('Günlük giriş'),
-                ),
-              if (role == TeamRole.fighter)
-                OutlinedButton.icon(
-                  onPressed: () => context.push('/pain/new'),
-                  icon: const Icon(Icons.personal_injury_outlined),
-                  label: const Text('Ağrı bildir'),
+              if (isFighter)
+                Row(
+                  children: [
+                    Expanded(
+                      child: FilledButton.icon(
+                        onPressed: () => context.push('/daily'),
+                        icon: const Icon(Icons.edit_calendar_outlined),
+                        label: const Text('Günlük giriş'),
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: OutlinedButton.icon(
+                        onPressed: () => context.push('/pain/new'),
+                        icon: const Icon(Icons.personal_injury_outlined),
+                        label: const Text('Ağrı bildir'),
+                      ),
+                    ),
+                  ],
                 ),
               if (showHealth)
                 OutlinedButton.icon(
                   onPressed: () => context.go(AppTab.health.path),
                   icon: Icon(AppTab.health.icon),
-                  label: Text(
-                    role == TeamRole.fighter ? 'Sağlığım' : AppTab.health.label,
-                  ),
+                  label: Text(AppTab.health.label),
                 ),
               if (showFlags)
                 OutlinedButton.icon(
@@ -89,39 +105,5 @@ class HomeScreen extends ConsumerWidget {
         ),
       ),
     );
-  }
-}
-
-/// Dövüşçünün bugün geçerli en ağır bayrağı; yoksa hiçbir şey göstermez.
-class _FighterFlag extends ConsumerWidget {
-  const _FighterFlag();
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final team = ref.watch(activeTeamProvider).value;
-    if (team == null) return const SizedBox.shrink();
-    final restrictions = restrictionsProvider(team.teamId);
-
-    return ref
-        .watch(restrictions)
-        .when(
-          loading: () => const SizedBox.shrink(),
-          // Uyarı sessizce kaybolmasın: yüklenemediği söylenir.
-          error: (_, _) => TextButton(
-            onPressed: () => ref.invalidate(restrictions),
-            child: const Text('Kısıtlamalar yüklenemedi · Tekrar dene'),
-          ),
-          data: (list) {
-            final active = restrictionOn(list, DateTime.now());
-            if (active == null) return const SizedBox.shrink();
-            return RestrictionBanner(
-              active,
-              title: active.level == noSparring
-                  ? 'Sparring yapman yasak'
-                  : 'Hafif temas: yalnız hafif sparring',
-              onTap: () => context.push('/health/restrictions'),
-            );
-          },
-        );
   }
 }

@@ -28,6 +28,34 @@ class CheckinRepository {
     }
   }
 
+  /// [from]–[to] günleri (uçlar dahil) arasındaki kayıtlar, eskiden yeniye.
+  Future<List<DatedCheckin>> fetchRange(
+    String teamId,
+    String fighterId,
+    DateTime from,
+    DateTime to,
+  ) async {
+    try {
+      final rows = await _service.client
+          .from('daily_checkins')
+          .select('checkin_date, sleep_h, fatigue, water_l, note')
+          .eq('team_id', teamId)
+          .eq('fighter_id', fighterId)
+          .gte('checkin_date', isoDate(from))
+          .lte('checkin_date', isoDate(to))
+          .order('checkin_date');
+      return [
+        for (final row in rows)
+          DatedCheckin(
+            DateTime.parse(row['checkin_date'] as String),
+            DailyCheckin.fromJson(row),
+          ),
+      ];
+    } catch (error) {
+      throw WeightRepository.failure(error);
+    }
+  }
+
   /// Günde tek kayıt: varsa güncellenir.
   Future<void> save({
     required String teamId,

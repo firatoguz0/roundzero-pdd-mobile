@@ -26,11 +26,27 @@ class DailyCheckin {
   );
 }
 
-/// S20 açılırken o günün daha önce girilmiş kayıtları.
-class TodayEntry {
-  const TodayEntry({required this.date, this.weights = const {}, this.checkin});
+/// Tarihiyle birlikte günlük durum (ana sayfadaki "Son 7 gün" kartı).
+class DatedCheckin {
+  const DatedCheckin(this.date, this.checkin);
 
   final DateTime date;
+  final DailyCheckin checkin;
+}
+
+/// S20 açılırken o günün daha önce girilmiş kayıtları.
+class TodayEntry {
+  const TodayEntry({
+    required this.date,
+    this.weights = const {},
+    this.checkin,
+    this.hasCamp = false,
+  });
+
+  final DateTime date;
+
+  /// Aktif kampı varsa kilo zorunludur; yoksa isteğe bağlıdır.
+  final bool hasCamp;
 
   /// Dönem → kilo.
   final Map<String, double> weights;

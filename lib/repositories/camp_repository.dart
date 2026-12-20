@@ -36,12 +36,12 @@ class CampRepository {
     }
   }
 
-  /// Dövüşçünün aktif kampı; yoksa `null`.
+  /// Dövüşçünün aktif kampı (kilo hedefleriyle, ana sayfa için); yoksa `null`.
   Future<FightCamp?> fetchActive(String teamId, String fighterId) async {
     try {
       final row = await _service.client
           .from('fight_camps')
-          .select(_columns)
+          .select('$_columns, weight_targets(*)')
           .eq('team_id', teamId)
           .eq('fighter_id', fighterId)
           .eq('status', 'active')
