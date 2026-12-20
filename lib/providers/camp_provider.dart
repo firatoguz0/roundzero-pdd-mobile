@@ -97,6 +97,13 @@ final campProvider = FutureProvider.autoDispose.family<FightCamp?, CampKey>((
   return ref.watch(campRepositoryProvider).fetchById(key.teamId, key.id);
 });
 
+/// S31: maçın kampı. Anahtardaki `id` maç kimliğidir.
+final campByFightProvider = FutureProvider.autoDispose
+    .family<FightCamp?, CampKey>((ref, key) {
+      ref.watch(authUserIdProvider);
+      return ref.watch(campRepositoryProvider).fetchByFight(key.teamId, key.id);
+    });
+
 /// S18'in rakip seçimi için takımın tüm rakipleri (sayfa sayfa okunur).
 final opponentChoicesProvider = FutureProvider.autoDispose
     .family<List<Opponent>, String>((ref, teamId) async {

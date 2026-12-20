@@ -63,5 +63,84 @@ class NotificationRepository {
     }
   }
 
+  /// Bildirimin açacağı ekran için gereken kimlik. İlgili kayıt silinmiş veya
+  /// artık görülemiyorsa (RLS) `null`.
+  Future<String?> findTargetId(AppNotification n) async {
+    final team = n.teamId;
+    final id = n.relatedId;
+    if (team == null) return null;
+    // Üye listesi (S10) her zaman açılır.
+    if (n.type == 'team') return team;
+    if (id == null) return null;
+    try {
+      return await switch (n.type) {
+        'camp' => _findInTeam('fight_camps', team, id),
+        'training' => _findInTeam('training_sessions', team, id),
+        'pain' => _findInTeam('pain_reports', team, id),
+        'injury' => _findInTeam('injuries', team, id),
+        'restriction' => _findInTeam('training_restrictions', team, id),
+        'weight' => _campOfWeightLog(team, id),
+        'analysis' => _fightOfAnalysis(id),
+        _ => Future<String?>.value(),
+      };
+    } catch (error) {
+      throw AppFailure.from(error);
+    }
+  }
+
+  Future<String?> _findInTeam(String table, String teamId, String id) async {
+    final row = await _service.client
+        .from(table)
+        .select('id')
+        .eq('team_id', teamId)
+        .eq('id', id)
+        .maybeSingle();
+    return row?['id'] as String?;
+  }
+
+  /// Kilo uyarısı tartı kaydını gösterir; açılacak ekran o günün kampıdır.
+  Future<String?> _campOfWeightLog(String teamId, String logId) async {
+    final log = await _service.client
+        .from('weight_logs')
+        .select('fighter_id, log_date, camp_id')
+        .eq('team_id', teamId)
+        .eq('id', logId)
+        .maybeSingle();
+    if (log == null) return null;
+    final campId = log['camp_id'] as String?;
+    if (campId != null) return campId;
+    final camps = await _service.client
+        .from('fight_camps')
+        .select('id, status, start_date, end_date')
+        .eq('team_id', teamId)
+        .eq('fighter_id', log['fighter_id'] as String)
+        .neq('status', 'cancelled');
+    return campForDate(camps, log['log_date'] as String);
+  }
+
+  Future<String?> _fightOfAnalysis(String id) async {
+    final row = await _service.client
+        .from('opponent_analyses')
+        .select('fight_id')
+        .eq('id', id)
+        .maybeSingle();
+    return row?['fight_id'] as String?;
+  }
+
   String _now() => DateTime.now().toUtc().toIso8601String();
+}
+
+/// Tarihi (`yyyy-MM-dd`) içine alan kamp; yoksa aktif kamp (bildirimi üreten
+/// tetikleyici aktif kampın hedefine bakar). Kamplar zamanda çakışmaz.
+String? campForDate(List<Map<String, dynamic>> camps, String date) {
+  for (final camp in camps) {
+    if ((camp['start_date'] as String).compareTo(date) <= 0 &&
+        (camp['end_date'] as String).compareTo(date) >= 0) {
+      return camp['id'] as String;
+    }
+  }
+  for (final camp in camps) {
+    if (camp['status'] == 'active') return camp['id'] as String;
+  }
+  return null;
 }

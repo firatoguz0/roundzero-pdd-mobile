@@ -21,6 +21,7 @@ import '../../screens/health/restriction_form_screen.dart';
 import '../../screens/health/restrictions_screen.dart';
 import '../../screens/home_screen.dart';
 import '../../screens/notifications/notifications_screen.dart';
+import '../../screens/opponents/analysis_screen.dart';
 import '../../screens/opponents/opponent_detail_screen.dart';
 import '../../screens/opponents/opponent_list_screen.dart';
 import '../../screens/placeholder_screen.dart';
@@ -245,7 +246,11 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(path: '/daily', builder: (_, _) => const DailyEntryScreen()),
       GoRoute(path: '/pain/new', builder: (_, _) => const PainFormScreen()),
-      _page('/fights/:id/analysis', 'S31', 'Raunt analizi'),
+      GoRoute(
+        path: '/fights/:id/analysis',
+        builder: (_, state) =>
+            AnalysisScreen(fightId: state.pathParameters['id']!),
+      ),
       _page('/reports', 'S32', 'Raporlar'),
       StatefulShellRoute.indexedStack(
         builder: (_, _, shell) => AppShell(shell: shell),

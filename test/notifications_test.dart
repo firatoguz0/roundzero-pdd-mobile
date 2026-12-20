@@ -2,7 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:roundzero/core/constants/team_role.dart';
 import 'package:roundzero/core/errors/app_failure.dart';
+import 'package:roundzero/core/router/notification_route.dart';
+import 'package:roundzero/models/analysis.dart';
 import 'package:roundzero/models/app_notification.dart';
+import 'package:roundzero/models/fight_camp.dart';
+import 'package:roundzero/repositories/notification_repository.dart';
 import 'package:roundzero/widgets/notification_bell.dart';
 
 import 'helpers/fakes.dart';
@@ -12,12 +16,15 @@ AppNotification _note(
   String title = 'Yeni antrenman',
   String? body = 'Güç',
   String team = 't1',
+  String type = 'training',
+  String? relatedId,
   bool read = false,
 }) => AppNotification(
   id: id,
   userId: 'u1',
   teamId: team,
-  type: 'training',
+  type: type,
+  relatedId: relatedId,
   title: title,
   body: body,
   createdAt: DateTime(2026, 12, 20, 9, 30),
@@ -75,6 +82,143 @@ void main() {
     expect(n.isUnread, isTrue);
     expect(n.relatedId, 'p1');
     expect(n.markedRead(DateTime(2026)).isUnread, isFalse);
+  });
+
+  test('her tür kendi ekranına gider; bilinmeyen tür hiçbir yere', () {
+    expect(notificationRoute('team', 't1'), '/team');
+    expect(notificationRoute('camp', 'c1'), '/camps/c1');
+    expect(notificationRoute('training', 's1'), '/training/s1');
+    expect(notificationRoute('weight', 'c1'), '/camps/c1/weight');
+    expect(notificationRoute('pain', 'p1'), '/health');
+    expect(notificationRoute('injury', 'i1'), '/health/injuries/i1');
+    expect(notificationRoute('restriction', 'r1'), '/health/restrictions');
+    expect(notificationRoute('analysis', 'f1'), '/fights/f1/analysis');
+    expect(notificationRoute('başka', 'x'), isNull);
+  });
+
+  test('kilo uyarısında tartı gününün kampı, yoksa aktif kamp seçilir', () {
+    Map<String, dynamic> camp(String id, String status, String a, String b) => {
+      'id': id,
+      'status': status,
+      'start_date': a,
+      'end_date': b,
+    };
+    final camps = [
+      camp('yeni', 'active', '2026-12-01', '2026-12-31'),
+      camp('eski', 'completed', '2026-10-01', '2026-10-31'),
+    ];
+    expect(campForDate(camps, '2026-10-15'), 'eski');
+    expect(campForDate(camps, '2026-12-31'), 'yeni');
+    expect(campForDate(camps, '2026-11-15'), 'yeni');
+    expect(campForDate([camps.last], '2026-11-15'), isNull);
+  });
+
+  group('dokununca ilgili ekran', () {
+    for (final (type, role, title) in const [
+      ('team', TeamRole.headCoach, 'Takım ve üyeler'),
+      ('camp', TeamRole.fighter, 'Kamp detayı'),
+      ('training', TeamRole.fighter, 'Antrenman detayı'),
+      ('weight', TeamRole.physio, 'Kilo takibi (kamp)'),
+      ('pain', TeamRole.physio, 'Sağlık'),
+      ('injury', TeamRole.headCoach, 'Sakatlık detayı'),
+      ('restriction', TeamRole.assistantCoach, 'Kısıtlama bayrakları'),
+      ('analysis', TeamRole.fighter, 'Raunt analizi'),
+    ]) {
+      testWidgets('$type → $title', (tester) async {
+        useTallScreen(tester);
+        final app = TestApp(userId: 'u1', memberships: [membership(role)]);
+        app.notifications.items = [_note('1', type: type, relatedId: 'x1')];
+        await app.pump(tester);
+        await _openList(tester);
+        await _tap(tester, 'Yeni antrenman');
+
+        expect(find.widgetWithText(AppBar, title), findsOneWidget);
+        expect(app.notifications.items.single.isUnread, isFalse);
+      });
+    }
+
+    testWidgets('başka takımın bildirimi o takımı aktif yapar', (tester) async {
+      final app = await _home(
+        tester,
+        items: [_note('1', team: 't2', type: 'pain', relatedId: 'p1')],
+      );
+      await _openList(tester);
+      await _tap(tester, 'Yeni antrenman');
+
+      // t2'deki rol Fizyo: Sağlık açılır, ana sayfaya veya S01'e düşülmez.
+      expect(find.widgetWithText(AppBar, 'Sağlık'), findsOneWidget);
+      expect(app.store.saved['u1'], 't2');
+    });
+
+    testWidgets('silinmiş kayıt: uyarı, takım değişmez', (tester) async {
+      final app = await _home(
+        tester,
+        items: [_note('1', team: 't2', type: 'pain', relatedId: 'p1')],
+      );
+      app.notifications.missing.add('p1');
+      await _openList(tester);
+      await _tap(tester, 'Yeni antrenman');
+
+      expect(find.text('Bu kayıt artık görüntülenemiyor'), findsOneWidget);
+      expect(find.widgetWithText(AppBar, 'Bildirimler'), findsOneWidget);
+      expect(app.store.saved['u1'], isNot('t2'));
+    });
+
+    testWidgets('rolün giremediği ekran açılmaz', (tester) async {
+      // Branş Antrenörü Sağlık'a giremez (rol sonradan değişmiş olabilir).
+      useTallScreen(tester);
+      final app = TestApp(
+        userId: 'u1',
+        memberships: [membership(TeamRole.assistantCoach)],
+      );
+      app.notifications.items = [_note('1', type: 'pain', relatedId: 'p1')];
+      await app.pump(tester);
+      await _openList(tester);
+      await _tap(tester, 'Yeni antrenman');
+
+      expect(find.text('Bu kayıt artık görüntülenemiyor'), findsOneWidget);
+    });
+
+    testWidgets('maç planı: yayınlanmış analiz görünür, geri S09a döner', (
+      tester,
+    ) async {
+      useTallScreen(tester);
+      final app = TestApp(
+        userId: 'u1',
+        memberships: [membership(TeamRole.fighter)],
+      );
+      app.notifications.items = [_note('1', type: 'analysis', relatedId: 'f1')];
+      app.camps.camps = [
+        FightCamp(
+          id: 'c1',
+          fighterId: 'u1',
+          fightId: 'f1',
+          status: 'active',
+          startDate: DateTime(2026, 12, 1),
+          endDate: DateTime(2027, 1, 20),
+          eventName: 'Kafes 12',
+          fightDate: DateTime(2027, 1, 20),
+          opponentName: 'Kerem Aydın',
+        ),
+      ];
+      app.analyses.analysis = const OpponentAnalysis(
+        fightId: 'f1',
+        id: 'a1',
+        summary: 'Güreşçi',
+        isPublished: true,
+      );
+      await app.pump(tester);
+      await _openList(tester);
+      await _tap(tester, 'Yeni antrenman');
+
+      expect(find.text('Kafes 12'), findsOneWidget);
+      expect(find.text('vs. Kerem Aydın · 20.01.2027'), findsOneWidget);
+      expect(find.text('Güreşçi'), findsOneWidget);
+
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+      expect(find.widgetWithText(AppBar, 'Bildirimler'), findsOneWidget);
+    });
   });
 
   group('zil', () {

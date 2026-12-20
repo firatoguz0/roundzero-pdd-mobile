@@ -1,20 +1,62 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
 import '../../core/errors/app_failure.dart';
+import '../../core/router/notification_route.dart';
 import '../../models/app_notification.dart';
 import '../../providers/notification_provider.dart';
 import '../../providers/team_provider.dart';
 import '../../widgets/async_view.dart';
 
 /// S09 — Bildirimler: yeniden eskiye liste, okunmamışlar vurgulu. Satıra
-/// dokununca okundu sayılır.
-class NotificationsScreen extends ConsumerWidget {
+/// dokununca okundu sayılır ve ilgili ekran açılır.
+class NotificationsScreen extends ConsumerStatefulWidget {
   const NotificationsScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<NotificationsScreen> createState() =>
+      _NotificationsScreenState();
+}
+
+class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
+  /// Kayıt aranırken ikinci dokunuş ekranı iki kez açmasın.
+  bool _opening = false;
+
+  Future<void> _open(AppNotification n) async {
+    if (_opening) return;
+    _opening = true;
+    final router = GoRouter.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      if (n.isUnread) {
+        await ref.read(notificationsProvider.notifier).markRead(n.id);
+      }
+      if (!mounted) return;
+      final route = await ref.read(notificationOpenerProvider).prepare(n);
+      // Beklerken geri tuşuna basıldıysa kullanıcıyı başka yere götürme.
+      if (!mounted) return;
+      if (route == null) {
+        messenger.showSnackBar(
+          const SnackBar(content: Text('Bu kayıt artık görüntülenemiyor')),
+        );
+      } else if (opensOnTop(route)) {
+        router.push(route);
+      } else {
+        router.go(route);
+      }
+    } catch (error) {
+      messenger.showSnackBar(
+        SnackBar(content: Text(AppFailure.from(error).message)),
+      );
+    } finally {
+      _opening = false;
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final feed = ref.watch(notificationsProvider);
     // Her bildirim satırında takımın adı yazar.
     final teamNames = {
@@ -54,12 +96,7 @@ class NotificationsScreen extends ConsumerWidget {
                 _NotificationTile(
                   notification: n,
                   teamName: teamNames[n.teamId],
-                  onTap: () => _run(context, () async {
-                    if (!n.isUnread) return;
-                    await ref
-                        .read(notificationsProvider.notifier)
-                        .markRead(n.id);
-                  }),
+                  onTap: () => _open(n),
                 ),
               if (f.hasMore)
                 Padding(

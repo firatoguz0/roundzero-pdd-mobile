@@ -71,6 +71,22 @@ class CampRepository {
     }
   }
 
+  /// Maçın kampı (S31 için raunt sayısı ve durum). Yoksa veya görme yetkisi
+  /// yoksa `null`.
+  Future<FightCamp?> fetchByFight(String teamId, String fightId) async {
+    try {
+      final row = await _service.client
+          .from('fight_camps')
+          .select(_columns)
+          .eq('team_id', teamId)
+          .eq('fight_id', fightId)
+          .maybeSingle();
+      return row == null ? null : FightCamp.fromJson(row);
+    } catch (error) {
+      throw failure(error);
+    }
+  }
+
   /// Resmi tartı: kampın bitiş (tartı) gününe yazılır (yalnız Baş Antrenör).
   Future<void> saveWeighIn(String teamId, FightCamp camp, double kg) async {
     try {

@@ -505,6 +505,10 @@ class FakeCampRepository implements CampRepository {
   }
 
   @override
+  Future<FightCamp?> fetchByFight(String teamId, String fightId) async =>
+      camps.where((c) => c.fightId == fightId).firstOrNull;
+
+  @override
   Future<List<FightCamp>> fetchPage(
     String teamId, {
     String? status,
@@ -954,6 +958,13 @@ class FakeNotificationRepository implements NotificationRepository {
   final _counts = StreamController<int>.broadcast();
 
   int get _unread => items.where((n) => n.isUnread).length;
+
+  /// Silinmiş veya görülemeyen kayıtların kimlikleri.
+  final missing = <String>{};
+
+  @override
+  Future<String?> findTargetId(AppNotification n) async =>
+      missing.contains(n.relatedId) ? null : n.relatedId;
 
   /// Sunucuda yeni bildirim oluşmuş gibi: listeye ekler, sayacı günceller.
   void push(AppNotification notification) {
