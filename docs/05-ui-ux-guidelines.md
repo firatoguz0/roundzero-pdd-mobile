@@ -12,7 +12,7 @@
 - Ana sayfada tek büyük öğe: maça kalan gün (dövüşçü).
 - Uyarı bayrağı en üstte, kırmızı çerçeveli şerit; her zaman ikon + yazı.
 - Ana işlem dolu kırmızı buton, ikincil işlem çerçeveli buton.
-- Grafikler (`fl_chart`) yalnız S19 ve S32'de. Ana sayfada (karar 21.12.2026) grafik kütüphanesi kullanılmaz; basit çizimler vardır: kilo kartında hedefe ilerleme çubuğu, "Son 7 gün" kartında uyku çubukları ve yorgunluk noktaları, "Bu hafta" kartında antrenman şeridi. Günlük kilo dalgalanması ana sayfada gösterilmez; kart hedefe ilerlemeyi ve haftalık hedefi anlatır.
+- Grafikler (`fl_chart`) yalnız S19 ve S32'de. Ana sayfada (karar 21.12.2026) grafik kütüphanesi kullanılmaz; basit çizimler vardır: kilo kartında hedefe ilerleme çubuğu, "Son 7 gün" kartında uyku çubukları ve yorgunluk noktaları, "Bu hafta" kartında antrenman şeridi. Günlük kilo dalgalanması ana sayfada gösterilmez; kart yalnız hedefe ilerlemeyi gösterir; hedef eğrisi ve fark Kilo sekmesindedir.
 - Renk tek başına anlam taşımaz: çizimlerin altında kısa açıklama satırı bulunur, ekran okuyucu her günü yazıyla okur.
 - Renkler koda sabit yazılmaz, temadan alınır (açık tema da çalışsın).
 
@@ -145,11 +145,9 @@ flowchart TD
 │ (EK) Emre Kaya  [Dövüşçü]    │
 │ ⛔ SPARRING YASAK (diz)       │
 │ MAÇA 34 GÜN · vs. K. Aydın   │
-│ Kilo · bugün sabah    75 kg  │
-│ [■■■■■■○─────────]           │
-│ Başlangıç 80        Hedef 70 │
-│ Tartıya kalan 5 kg · 30 gün  │
-│ Haftalık hedef 74 kg (+1)    │
+│ 75 kg              5 kg kaldı│
+│ [■■■■■■◉─────────]           │
+│ 80 kg                  70 kg │
 │ Bu hafta · antrenman  3/5    │
 │ [■][■][■][■][□][ ][ ]        │
 │ [ GÜNLÜK GİRİŞ ] [ Ağrı bildir ]│

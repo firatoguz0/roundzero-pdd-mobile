@@ -19,7 +19,7 @@ Yeni tablo modeli yoktur; diğer modüllerin modelleri kullanılır.
 | Baş Antrenör | Dövüşçü durum listesi (bayrak ve uyarılılar üstte), bugünkü antrenmanlar, yeni ağrı bildirimi | Davet kodu, kamp aç |
 | Branş Antrenörü | Aktif bayraklar, bugünkü antrenmanlar, son sparringler, taslak analizler | Sparring ekle |
 | Fizyo/Kondisyoner | Yeni ağrı bildirimi, aktif sakatlık ve bayraklar, yüksek yorgunluk (≥4), kilo uyarıları | Bayrak ekle |
-| Dövüşçü (kampı var) | Bayrak, maça kalan gün, kilo (son sabah kilosu, hedefe ilerleme çubuğu, tartıya kalan kg ve gün, haftalık hedef), bu haftanın antrenman şeridi ve bugünkü antrenman | Günlük giriş, ağrı bildir |
+| Dövüşçü (kampı var) | Bayrak, maça kalan gün, kilo (son sabah kilosu, hedefe ilerleme çubuğu, kalan kg), bu haftanın antrenman şeridi ve bugünkü antrenman | Günlük giriş, ağrı bildir |
 | Dövüşçü (kampı yok) | Bayrak, "Şu an kampın yok", son 7 gün (uyku, yorgunluk, ağrı bildirimi), bu haftanın antrenman şeridi ve bugünkü antrenman | Günlük giriş, ağrı bildir |
 
 Her kart bağımsız yüklenir: iskelet, "kayıt yok" metni veya hata + Tekrar dene. Aşağı çekince yenilenir.
@@ -27,8 +27,7 @@ Her kart bağımsız yüklenir: iskelet, "kayıt yok" metni veya hata + Tekrar d
 ## 5. Kullanıcı işlemleri ve iş kuralları
 - Karta dokununca ilgili ekran açılır.
 - Kartlar yalnız aktif takımın verisini gösterir.
-- "Haftalık hedef": bugüne eşit veya sonraki ilk `weight_targets` satırı (tarihiyle birlikte yazılır), yoksa `target_weight_kg`. Günlük hedef gösterilmez (karar 21.12.2026: gerçekçi değil).
-- Kilo kartı yalnız aktif kampı olan dövüşçüde vardır. İlerleme = (başlangıç kilosu − son sabah kilosu) / (başlangıç − hedef), 0–%100 arasına sıkıştırılır. "Tartıya kalan": son sabah kilosu − kampın hedef kilosu (hedefteyse "Hedefte") ve kamp bitişine (resmi tartı günü) kalan gün.
+- Kilo kartı yalnız aktif kampı olan dövüşçüde vardır ve sade tutulur (karar 21.12.2026): son sabah kilosu, "N kg kaldı" ve kampın başlangıç kilosundan hedef kilosuna ilerleme çubuğu (üzerinde mevcut kiloyu gösteren işaret). İlerleme = (başlangıç kilosu − son sabah kilosu) / (başlangıç − hedef), 0–%100 arasına sıkıştırılır; hedefteyse "Hedefte". Hedef eğrisi, fark ve uyarı ayrıntıları karta dokununca açılan Kilo sekmesindedir; ana sayfada günlük veya haftalık hedef yazılmaz.
 - "Bu hafta" şeridi (pazartesi–pazar, iptal edilmeyen antrenmanlar): gün kutusu; kaçırılan varsa kırmızı, planlı varsa gri, hepsi tamamsa yeşil, antrenmansız gün kesikli, bugün çerçeveli. Sayaç: tamamlanan / iptal edilmeyen toplam.
 - "Son 7 gün" kartı (bugün dahil): `daily_checkins` uyku (çubuk) ve yorgunluk (nokta), `pain_reports` olan günde ağrı simgesi; ağrı bildirimlerinin ayrıntısı yalnız Sağlığım'dadır.
 - Aktif bayrak: `starts_on ≤ bugün` ve (`ends_on` boş veya `≥ bugün`).
