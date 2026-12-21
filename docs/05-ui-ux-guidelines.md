@@ -12,7 +12,7 @@
 - Ana sayfada tek büyük öğe: maça kalan gün (dövüşçü).
 - Uyarı bayrağı en üstte, kırmızı çerçeveli şerit; her zaman ikon + yazı.
 - Ana işlem dolu kırmızı buton, ikincil işlem çerçeveli buton.
-- Grafikler (`fl_chart`) yalnız S19 ve S32'de. Ana sayfada (karar 21.12.2026) grafik kütüphanesi kullanılmaz; basit çizimler vardır: kilo kartında hedefe ilerleme çubuğu, "Son 7 gün" kartında uyku çubukları ve yorgunluk noktaları, "Bu hafta" kartında antrenman şeridi. Günlük kilo dalgalanması ana sayfada gösterilmez; kart yalnız hedefe ilerlemeyi gösterir; hedef eğrisi ve fark Kilo sekmesindedir.
+- Grafikler (`fl_chart`) yalnız S19 ve S32'de. Ana sayfada (karar 21.12.2026) grafik kütüphanesi kullanılmaz; basit çizimler vardır: kilo kartında hedefe ilerleme çubuğu, "Son 7 gün" kartında uyku çubukları ve yorgunluk noktaları, "Bu hafta" kartında antrenman şeridi, Fizyo ana sayfasında takım durumu halkası, vücut haritası ve kilo çizgisi (karar 22.12.2026). Günlük kilo dalgalanması ana sayfada gösterilmez; kart yalnız hedefe ilerlemeyi gösterir; hedef eğrisi ve fark Kilo sekmesindedir.
 - Renk tek başına anlam taşımaz: çizimlerin altında kısa açıklama satırı bulunur, ekran okuyucu her günü yazıyla okur.
 - Renkler koda sabit yazılmaz, temadan alınır (açık tema da çalışsın).
 
@@ -176,13 +176,49 @@ flowchart TD
 ```
 Durum etiketi yazılıdır (renk tek başına anlam taşımaz).
 
-**Fizyoterapist ana sayfa**
+**Fizyoterapist ana sayfa** (karar 22.12.2026)
 ```
 ┌──────────────────────────────┐
-│ Yeni ağrı bildirimi (1)      │
-│  Emre · sol diz · 6/10       │
-│ Aktif bayraklar (2)          │
-│ Yorgunluk ≥4: Can            │
-│ Kilo uyarısı: Emre           │
+│ Kafes Gym ˅              🔔  │
+│ (AY) Ayşe Yılmaz [Fizyo]     │
+│ Bugün kim sparringe hazır    │
+│   ◜◝   [✓ Hazır · 3]         │
+│  (3/6) [Hafif temas · 2]     │
+│   ◟◞   [Sparring yasak · 1]  │
+│ Ağrı ve sakatlık haritası    │
+│   O    [Diz · 2]             │
+│  /█\   Emre, yeni ağrı 6/10  │
+│   ║    [Omuz · 1]            │
+│  ② ║   Berk, iyileşiyor      │
+│ Aktif bayraklar              │
+│ (CA) Can Ak    [Sparring yasak]│
+│      3 gün kaldı             │
+│ Kilo uyarıları               │
+│ (EK) Emre Kaya          ╲_•  │
+│ [ BAYRAK EKLE ] [ Sakatlık ekle ]│
+│ Ana · Dövüşçüler · Sağlık · Antrenman · Profil│
 └──────────────────────────────┘
 ```
+Renkler: kırmızı = sparring yasak veya incelenmemiş yeni ağrı, sarı = hafif temas, aktif veya iyileşen sakatlık, kilo uyarısı, yeşil = hazır. Renk tek başına anlam taşımaz: her etikette yazı ve simge vardır. Ağrı ve sakatlık yoksa vücut yeşil çizilir ve "Temiz" yazar; bayrak ve kilo kartları kayıt yokken gizlenir.
+
+**Branş Antrenörü ana sayfa** (karar 22.12.2026)
+```
+┌──────────────────────────────┐
+│ Kafes Gym ˅              🔔  │
+│ (CK) Cem Kara [Branş Antrenörü]│
+│ Bugün kim sparringe hazır    │
+│  (4/6) [Hazır · 4] ...       │
+│  (CA) Can Ak   [Sparring yasak]│
+│ Bugünün programı             │
+│  09:00 ● Güreş · Emre Kaya   │
+│  16:30 ○ Sparring · Okan Tan │
+│ Son sparringler        Tümü ›│
+│  Emre Kaya  vs K. Aydın  +13 │
+│  ■■■■■■ | ■■■■■■■■  21 / 34  │
+│ Bitmeyen maç planları        │
+│  [12 gün] Emre Kaya ▬▬▭ 2/3  │
+│ [ SPARRING EKLE ] [ Bayraklar ]│
+│ Ana · Dövüşçüler · Sparring · Rakipler · Profil│
+└──────────────────────────────┘
+```
+Halka Fizyo ana sayfasındakiyle aynıdır; altında en çok 5 bayraklı dövüşçü (kalan gün, "Tümü" S28) vardır. Sparring çubuklarında solda yenilen vuruş (kırmızı), sağda atılan vuruş (yeşil) ve fark yazılır; çubuklar üç kaydın en büyük sayısına göre ölçeklenir. Branş Antrenörü kilo ve tanı ayrıntısı görmez; bayraklarda yalnız seviye ve herkese açık not vardır.
