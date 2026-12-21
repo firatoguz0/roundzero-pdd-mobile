@@ -16,7 +16,7 @@ Yeni tablo modeli yoktur; diğer modüllerin modelleri kullanılır.
 
 | Rol | Kartlar | Hızlı işlem |
 |---|---|---|
-| Baş Antrenör | Dövüşçü durum listesi (bayrak ve uyarılılar üstte), bugünkü antrenmanlar, yeni ağrı bildirimi | Davet kodu, kamp aç |
+| Baş Antrenör | Dövüşçü durum listesi (bayrak ve uyarılılar üstte), bugünkü antrenmanlar | Kamp aç, davet kodu (altında Sağlık, Rakipler) |
 | Branş Antrenörü | Aktif bayraklar, bugünkü antrenmanlar, son sparringler, taslak analizler | Sparring ekle |
 | Fizyo/Kondisyoner | Yeni ağrı bildirimi, aktif sakatlık ve bayraklar, yüksek yorgunluk (≥4), kilo uyarıları | Bayrak ekle |
 | Dövüşçü (kampı var) | Bayrak, maça kalan gün, kilo (son sabah kilosu, hedefe ilerleme çubuğu, kalan kg), bu haftanın antrenman şeridi ve bugünkü antrenman | Günlük giriş, ağrı bildir |
@@ -33,6 +33,8 @@ Her kart bağımsız yüklenir: iskelet, "kayıt yok" metni veya hata + Tekrar d
 - Aktif bayrak: `starts_on ≤ bugün` ve (`ends_on` boş veya `≥ bugün`).
 - Yüksek yorgunluk: bugünün (cihazın yerel günü) `daily_checkins` kaydında `fatigue ≥ 4`. Bugün giriş yapmayan dövüşçü kartta görünmez (karar 20.12.2026).
 - Son sparringler: en yeni 3 kayıt ve S24'e giden "Tümü" bağlantısı (karar 20.12.2026).
+- Baş Antrenör durum listesi (karar 21.12.2026): en çok 5 dövüşçü ve S14'e giden "Tümü (N)" bağlantısı; satıra dokununca S15 açılır. Satırda ad, "Maça N gün" veya "Kampı yok" ve tek bir durum etiketi bulunur. Birden çok sorun varsa en ağırı yazılır: bayrak ("Sparring yasak" veya "Hafif temas"), "Yeni ağrı" (`status = 'new'` bildirimi), "Kilo planın dışında" (BR-07 uyarısı), sorun yoksa "Sorun yok". Sıra: bayrak, yeni ağrı, kilo uyarısı, sorunsuzlar; kendi içinde ada göre. Ayrı bir "yeni ağrı bildirimi" kartı yoktur; ağrı ayrıntısı Sağlık'tadır.
+- Kilo uyarısı için takımın aktif kampları (hedeflerle) ve son 8 günün sabah tartıları dövüşçü başına değil tek sorguyla okunur.
 - Kamp yoksa boş durum; dövüşçüsü olmayan takımda "Davet kodu üret" yönlendirmesi.
 
 ## 6. Backend iletişimi
