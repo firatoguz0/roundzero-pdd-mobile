@@ -87,8 +87,7 @@ class _SparringListViewState extends ConsumerState<SparringListView> {
       from: dates?.start,
       to: dates?.end,
     ));
-    final filtered =
-        _query.isNotEmpty || _intensity != null || _range != null;
+    final filtered = _query.isNotEmpty || _intensity != null || _range != null;
     // Dövüşçü yalnız kendini görür; adlara gerek yok.
     final names = widget.role == TeamRole.fighter
         ? const <String, String>{}
@@ -104,6 +103,7 @@ class _SparringListViewState extends ConsumerState<SparringListView> {
     return Scaffold(
       floatingActionButton: canEdit
           ? FloatingActionButton.extended(
+              heroTag: null,
               onPressed: () => context.go(
                 fighter == null
                     ? '/sparring/new'

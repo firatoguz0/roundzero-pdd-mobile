@@ -4,6 +4,8 @@ import '../models/dashboard.dart';
 import '../models/training_session.dart';
 import 'auth_provider.dart';
 import 'camp_provider.dart';
+import 'fighter_provider.dart';
+import 'health_provider.dart';
 import 'repository_providers.dart';
 import 'training_provider.dart';
 import 'weight_provider.dart';
@@ -65,4 +67,55 @@ final fighterWellnessProvider = FutureProvider.autoDispose
             ),
       );
       return wellnessWeek(checkins, pains, now);
+    });
+
+/// Baş Antrenör ana sayfası: dövüşçü durum listesi. Beş sorgu birlikte
+/// başlar (kilo ve kamp dövüşçü başına değil takım için tek sorgu), ayrı ayrı
+/// beklenir ki hata mesajı bozulmasın.
+final teamStatusProvider = FutureProvider.autoDispose
+    .family<List<FighterStatus>, String>((ref, teamId) async {
+      ref.watch(authUserIdProvider);
+      final now = DateTime.now();
+      // Uyarı son sabah tartısına ve önceki 7 güne bakar.
+      final from = DateTime(now.year, now.month, now.day - 8);
+      final fighters = ref.watch(teamFightersProvider(teamId).future)..ignore();
+      final restrictions = ref.watch(restrictionsProvider(teamId).future)
+        ..ignore();
+      final pains = ref.watch(painReportsProvider(teamId).future)..ignore();
+      final camps = ref.watch(campRepositoryProvider).fetchActiveCamps(teamId)
+        ..ignore();
+      final mornings =
+          ref.watch(weightRepositoryProvider).fetchMornings(teamId, from)
+            ..ignore();
+      return fighterStatuses(
+        fighters: await fighters,
+        restrictions: await restrictions,
+        pains: await pains,
+        camps: await camps,
+        mornings: await mornings,
+        today: now,
+      );
+    });
+
+/// Baş Antrenör ana sayfası: takımın bugünkü antrenmanları.
+final teamTodayTrainingProvider = FutureProvider.autoDispose
+    .family<List<TeamTraining>, String>((ref, teamId) async {
+      final now = DateTime.now();
+      final week = ref.watch(
+        trainingWeekProvider((
+          teamId: teamId,
+          fighterId: null,
+          start: weekStart(now),
+        )).future,
+      )..ignore();
+      final fighters = ref.watch(teamFightersProvider(teamId).future)..ignore();
+      // Adlar gelmezse antrenmanlar yine görünür ("Dövüşçü" yazar); kartlar
+      // birbirinin hatasından etkilenmez.
+      Map<String, String> names;
+      try {
+        names = {for (final f in await fighters) f.userId: f.fullName};
+      } catch (_) {
+        names = const {};
+      }
+      return teamTodaysTrainings(await week, names, now);
     });

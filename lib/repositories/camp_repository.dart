@@ -52,6 +52,21 @@ class CampRepository {
     }
   }
 
+  /// Takımın tüm aktif kampları, kilo hedefleriyle (Baş Antrenör ana sayfası:
+  /// dövüşçü başına sorgu yerine tek sorgu).
+  Future<List<FightCamp>> fetchActiveCamps(String teamId) async {
+    try {
+      final rows = await _service.client
+          .from('fight_camps')
+          .select('$_columns, weight_targets(*)')
+          .eq('team_id', teamId)
+          .eq('status', 'active');
+      return [for (final row in rows) FightCamp.fromJson(row)];
+    } catch (error) {
+      throw failure(error);
+    }
+  }
+
   /// Kamp detayı (hedefleriyle). Yoksa veya görme yetkisi yoksa `null`.
   Future<FightCamp?> fetchById(String teamId, String id) async {
     try {

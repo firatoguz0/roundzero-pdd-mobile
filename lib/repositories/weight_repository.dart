@@ -49,6 +49,33 @@ class WeightRepository {
     }
   }
 
+  /// Takımın [from] gününden bu yana (dahil) sabah tartıları, dövüşçüye göre
+  /// gruplu (ana sayfa kilo uyarıları: dövüşçü başına sorgu yerine tek sorgu).
+  Future<Map<String, List<WeightLog>>> fetchMornings(
+    String teamId,
+    DateTime from,
+  ) async {
+    try {
+      final rows = await _service.client
+          .from('weight_logs')
+          .select('id, fighter_id, log_date, period, weight_kg')
+          .eq('team_id', teamId)
+          .eq('period', 'morning')
+          .gte('log_date', isoDate(from))
+          .order('log_date', ascending: false)
+          .limit(2000);
+      final byFighter = <String, List<WeightLog>>{};
+      for (final row in rows) {
+        byFighter
+            .putIfAbsent(row['fighter_id'] as String, () => [])
+            .add(WeightLog.fromJson(row));
+      }
+      return byFighter;
+    } catch (error) {
+      throw failure(error);
+    }
+  }
+
   /// Var olan tartının yalnız kilosunu değiştirir (Baş Antrenör). Yetki yoksa
   /// veritabanı satır güncellemez.
   Future<void> updateKg(String id, double kg) async {

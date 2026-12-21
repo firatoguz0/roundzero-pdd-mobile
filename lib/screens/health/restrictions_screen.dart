@@ -37,6 +37,7 @@ class RestrictionsScreen extends ConsumerWidget {
       appBar: appBar,
       floatingActionButton: canWrite
           ? FloatingActionButton.extended(
+              heroTag: null,
               onPressed: () => context.push('/health/restrictions/new'),
               icon: const Icon(Icons.add),
               label: const Text('Bayrak ekle'),

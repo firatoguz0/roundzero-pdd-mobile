@@ -1,6 +1,8 @@
 import 'daily_entry.dart';
 import 'fight_camp.dart';
+import 'fighter.dart';
 import 'pain_report.dart';
+import 'sparring.dart';
 import 'training_session.dart';
 import 'weight_log.dart';
 
@@ -182,3 +184,109 @@ Wellness wellnessWeek(
   }
   return Wellness(days, painCount);
 }
+
+/// Baş Antrenör durum listesindeki etiket. Sıra önceliktir: önce bayrak, sonra
+/// yeni ağrı, sonra kilo uyarısı, sorunsuzlar en sonda.
+enum FighterAlert { restriction, newPain, weight, none }
+
+/// Durum listesindeki bir dövüşçü.
+class FighterStatus {
+  const FighterStatus({
+    required this.fighter,
+    required this.alert,
+    this.camp,
+    this.restriction,
+  });
+
+  final Fighter fighter;
+
+  /// En ağır sorun; sorun yoksa [FighterAlert.none].
+  final FighterAlert alert;
+  final FightCamp? camp;
+
+  /// [alert] bayrak ise geçerli bayrak ("Sparring yasak" veya "Hafif temas").
+  final Restriction? restriction;
+
+  String get label => switch (alert) {
+    FighterAlert.restriction =>
+      restriction?.level == noSparring ? 'Sparring yasak' : 'Hafif temas',
+    FighterAlert.newPain => 'Yeni ağrı',
+    FighterAlert.weight => 'Kilo planın dışında',
+    FighterAlert.none => 'Sorun yok',
+  };
+
+  /// "Maça 12 gün", "Maç bugün" veya "Kampı yok".
+  String campLine(DateTime today) {
+    final c = camp;
+    if (c == null) return 'Kampı yok';
+    final days = daysUntil(c.fightDate, today);
+    return days > 0
+        ? 'Maça $days gün'
+        : days == 0
+        ? 'Maç bugün'
+        : 'Maç tarihi geçti';
+  }
+}
+
+/// Dövüşçülerin durumu, dikkat gerekenler üstte (aynı grupta [fighters]
+/// sırası, yani ada göre, korunur). Kilo uyarısı yalnız verilen sabah
+/// tartılarından ve aktif kamptan hesaplanır (BR-07, BR-12).
+List<FighterStatus> fighterStatuses({
+  required List<Fighter> fighters,
+  required List<Restriction> restrictions,
+  required List<PainReport> pains,
+  required List<FightCamp> camps,
+  required Map<String, List<WeightLog>> mornings,
+  required DateTime today,
+}) {
+  final list = <FighterStatus>[];
+  for (final fighter in fighters) {
+    final id = fighter.userId;
+    final camp = camps.where((c) => c.fighterId == id).firstOrNull;
+    final restriction = restrictionOn([
+      for (final r in restrictions)
+        if (r.fighterId == id) r,
+    ], today);
+    final alert = restriction != null
+        ? FighterAlert.restriction
+        : pains.any((p) => p.fighterId == id && p.isNew)
+        ? FighterAlert.newPain
+        : weightWarning(camp, mornings[id] ?? const []) != null
+        ? FighterAlert.weight
+        : FighterAlert.none;
+    list.add(
+      FighterStatus(
+        fighter: fighter,
+        alert: alert,
+        camp: camp,
+        restriction: restriction,
+      ),
+    );
+  }
+  // Dart'ın sıralaması kararlı değildir; aynı öncelikte sırayı elle koru.
+  final order = {for (var i = 0; i < list.length; i++) list[i]: i};
+  list.sort((a, b) {
+    final byAlert = a.alert.index.compareTo(b.alert.index);
+    return byAlert != 0 ? byAlert : order[a]!.compareTo(order[b]!);
+  });
+  return list;
+}
+
+/// Takımın bugünkü bir antrenmanı, dövüşçünün adıyla.
+class TeamTraining {
+  const TeamTraining(this.session, this.fighterName);
+
+  final TrainingSession session;
+  final String fighterName;
+}
+
+/// Bugünün (yerel gün) iptal edilmemiş antrenmanları, saate göre; dövüşçü adı
+/// [names] içinden (bulunamazsa "Dövüşçü").
+List<TeamTraining> teamTodaysTrainings(
+  Iterable<TrainingSession> week,
+  Map<String, String> names,
+  DateTime today,
+) => [
+  for (final s in todaysTrainings(week, today))
+    TeamTraining(s, names[s.fighterId] ?? 'Dövüşçü'),
+];

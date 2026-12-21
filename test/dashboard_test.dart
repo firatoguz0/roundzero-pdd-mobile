@@ -5,6 +5,8 @@ import 'package:roundzero/core/errors/app_failure.dart';
 import 'package:roundzero/models/daily_entry.dart';
 import 'package:roundzero/models/dashboard.dart';
 import 'package:roundzero/models/fight_camp.dart';
+import 'package:roundzero/models/fighter.dart';
+import 'package:roundzero/models/fighter_profile.dart';
 import 'package:roundzero/models/pain_report.dart';
 import 'package:roundzero/models/sparring.dart';
 import 'package:roundzero/models/training_session.dart';
@@ -23,13 +25,14 @@ WeightLog _log(int day, double kg, [String period = 'morning']) => WeightLog(
 );
 
 FightCamp _camp({
+  String fighterId = 'u1',
   List<WeightTarget>? targets,
   DateTime? fightDate,
   DateTime? endDate,
   String? opponent = 'K. Aydın',
 }) => FightCamp(
-  id: 'c1',
-  fighterId: 'u1',
+  id: 'c-$fighterId',
+  fighterId: fighterId,
   status: 'active',
   startDate: DateTime(2026, 12, 1),
   endDate: endDate ?? DateTime(2027, 1, 20),
@@ -52,16 +55,36 @@ TrainingSession _session(
   DateTime at, {
   String status = 'planned',
   String title = 'Sabah koşusu',
+  String fighterId = 'u1',
 }) => TrainingSession(
   id: id,
   version: 1,
-  fighterId: 'u1',
+  fighterId: fighterId,
   type: 'conditioning',
   title: title,
   scheduledAt: at,
   durationMin: 45,
   status: status,
 );
+
+Fighter _fighter(String id, String name) => Fighter(
+  fullName: name,
+  profile: FighterProfile(userId: id),
+);
+
+PainReport _pain(String fighterId, {bool isNew = true}) => PainReport(
+  id: 'p-$fighterId',
+  fighterId: fighterId,
+  categoryName: 'Diz',
+  painLevel: 6,
+  isNew: isNew,
+  createdAt: DateTime.now(),
+);
+
+/// Hedefin %2'sinden fazla üstünde sabah tartısı (BR-07 uyarısı).
+Map<String, List<WeightLog>> _overTarget(String fighterId) => {
+  fighterId: [_morningToday(79)],
+};
 
 /// Bugünün tarihli sabah tartısı (ana sayfa gerçek saati kullanır).
 WeightLog _morningToday(double kg) {
@@ -193,6 +216,127 @@ void main() {
       expect(UserBadge.initials('Ayşe Nur Yılmaz'), 'AY');
       expect(UserBadge.initials('Emre'), 'E');
       expect(UserBadge.initials('  '), '');
+    });
+  });
+
+  group('Baş Antrenör durum listesi', () {
+    final fighters = [
+      _fighter('u1', 'Ayşe Kara'),
+      _fighter('u2', 'Berk Demir'),
+      _fighter('u3', 'Can Ak'),
+      _fighter('u4', 'Deniz Er'),
+      _fighter('u5', 'Efe Tan'),
+    ];
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+
+    List<FighterStatus> statuses({
+      List<Restriction> restrictions = const [],
+      List<PainReport> pains = const [],
+      List<FightCamp>? camps,
+      Map<String, List<WeightLog>> mornings = const {},
+    }) => fighterStatuses(
+      fighters: fighters,
+      restrictions: restrictions,
+      pains: pains,
+      camps: camps ?? const [],
+      mornings: mornings,
+      today: now,
+    );
+
+    test(
+      'dikkat gerekenler üstte: bayrak, yeni ağrı, kilo; sonra ada göre',
+      () {
+        final list = statuses(
+          restrictions: [
+            Restriction(fighterId: 'u3', level: noSparring, startsOn: today),
+          ],
+          pains: [_pain('u2')],
+          camps: [_camp(fighterId: 'u4')],
+          mornings: _overTarget('u4'),
+        );
+        expect(
+          [for (final s in list) s.fighter.userId],
+          ['u3', 'u2', 'u4', 'u1', 'u5'],
+        );
+        expect(
+          [for (final s in list) s.alert],
+          [
+            FighterAlert.restriction,
+            FighterAlert.newPain,
+            FighterAlert.weight,
+            FighterAlert.none,
+            FighterAlert.none,
+          ],
+        );
+        expect(
+          [for (final s in list) s.label],
+          [
+            'Sparring yasak',
+            'Yeni ağrı',
+            'Kilo planın dışında',
+            'Sorun yok',
+            'Sorun yok',
+          ],
+        );
+      },
+    );
+
+    test('birden çok sorunda en ağırı yazılır; bitmiş bayrak ve incelenmiş ağrı sayılmaz', () {
+      final list = statuses(
+        restrictions: [
+          Restriction(fighterId: 'u1', level: lightContact, startsOn: today),
+          // Dün bitti.
+          Restriction(
+            fighterId: 'u2',
+            level: noSparring,
+            startsOn: DateTime(2020),
+            endsOn: today.subtract(const Duration(days: 1)),
+          ),
+        ],
+        pains: [_pain('u1'), _pain('u2', isNew: false)],
+      );
+      final byId = {for (final s in list) s.fighter.userId: s};
+      expect(byId['u1']!.alert, FighterAlert.restriction);
+      expect(byId['u1']!.label, 'Hafif temas');
+      expect(byId['u2']!.alert, FighterAlert.none);
+    });
+
+    test('kampı olmayanda kilo uyarısı yok; maça kalan gün yazısı', () {
+      final list = statuses(
+        camps: [
+          _camp(
+            fighterId: 'u1',
+            fightDate: DateTime(now.year, now.month, now.day + 12),
+          ),
+        ],
+        mornings: {
+          ..._overTarget('u1'),
+          // u2'nin kampı yok: tartı yüksek olsa da uyarı çıkmaz.
+          ..._overTarget('u2'),
+        },
+      );
+      final byId = {for (final s in list) s.fighter.userId: s};
+      expect(byId['u1']!.campLine(now), 'Maça 12 gün');
+      expect(byId['u2']!.campLine(now), 'Kampı yok');
+      expect(byId['u2']!.alert, FighterAlert.none);
+    });
+
+    test('bugünkü takım antrenmanları dövüşçü adıyla, iptaller dışarıda', () {
+      final list = teamTodaysTrainings(
+        [
+          _session('b', DateTime(2026, 12, 21, 18), fighterId: 'u2'),
+          _session('a', DateTime(2026, 12, 21, 8)),
+          _session('x', DateTime(2026, 12, 21, 9), status: 'cancelled'),
+          _session('z', DateTime(2026, 12, 21, 10), fighterId: 'bilinmeyen'),
+        ],
+        {'u1': 'Ayşe Kara', 'u2': 'Berk Demir'},
+        _today,
+      );
+      expect(
+        [for (final t in list) t.fighterName],
+        ['Ayşe Kara', 'Dövüşçü', 'Berk Demir'],
+      );
     });
   });
 
@@ -420,5 +564,147 @@ void main() {
         },
       );
     }
+  });
+
+  group('S06 Baş Antrenör', () {
+    Future<TestApp> open(
+      WidgetTester tester, {
+      void Function(TestApp app)? arrange,
+      Size? size,
+    }) async {
+      if (size == null) {
+        useTallScreen(tester);
+      } else {
+        tester.view.physicalSize = size;
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+      }
+      final app = TestApp(
+        userId: 'h1',
+        memberships: [membership(TeamRole.headCoach)],
+      );
+      app.fighters.fighters = [
+        _fighter('u1', 'Ayşe Kara'),
+        _fighter('u2', 'Berk Demir'),
+        _fighter('u3', 'Can Ak'),
+      ];
+      arrange?.call(app);
+      await app.pump(tester);
+      return app;
+    }
+
+    testWidgets('durum listesi, antrenmanlar ve hızlı işlemler görünür', (
+      tester,
+    ) async {
+      final now = DateTime.now();
+      await open(
+        tester,
+        arrange: (app) {
+          app.health.restrictions = [
+            Restriction(
+              fighterId: 'u3',
+              level: noSparring,
+              startsOn: DateTime(2020),
+            ),
+          ];
+          app.health.reports = [_pain('u2')];
+          app.camps.camps = [
+            _camp(
+              fighterId: 'u1',
+              fightDate: DateTime(now.year, now.month, now.day + 12),
+            ),
+          ];
+          app.weights.mornings = _overTarget('u1');
+          app.trainings.sessions = [
+            _session('s1', _todayAt(18), fighterId: 'u2', title: 'Pad'),
+          ];
+        },
+      );
+
+      expect(find.text('Baş Antrenör'), findsOneWidget);
+      expect(find.text('Dövüşçüler · dikkat gerekenler'), findsOneWidget);
+      expect(find.text('Sparring yasak'), findsOneWidget);
+      expect(find.text('Yeni ağrı'), findsOneWidget);
+      expect(find.text('Kilo planın dışında'), findsOneWidget);
+      expect(find.text('Maça 12 gün'), findsOneWidget);
+      expect(find.text('Kampı yok'), findsNWidgets(2));
+      // Yeni ağrı için ayrı kart yok.
+      expect(find.text('Yeni ağrı bildirimleri'), findsNothing);
+      // Bayraklı dövüşçü listenin başında.
+      expect(
+        tester.getTopLeft(find.text('Can Ak')).dy,
+        lessThan(tester.getTopLeft(find.text('Berk Demir')).dy),
+      );
+      expect(find.text('Bugünkü antrenmanlar'), findsOneWidget);
+      expect(find.text('Kondisyon · Berk Demir'), findsOneWidget);
+      expect(find.text('Kamp aç'), findsOneWidget);
+      expect(find.text('Davet kodu'), findsOneWidget);
+    });
+
+    testWidgets('en çok 5 satır ve "Tümü (N)" bağlantısı', (tester) async {
+      await open(
+        tester,
+        arrange: (app) => app.fighters.fighters = [
+          for (var i = 1; i <= 7; i++) _fighter('u$i', 'Dövüşçü $i'),
+        ],
+      );
+      expect(find.text('Sorun yok'), findsNWidgets(5));
+      expect(find.text('Tümü (7) ›'), findsOneWidget);
+    });
+
+    testWidgets('dövüşçü yoksa yönlendirme, antrenman yoksa boş metin', (
+      tester,
+    ) async {
+      await open(tester, arrange: (app) => app.fighters.fighters = []);
+      expect(
+        find.text('Takımda dövüşçü yok. Davet koduyla dövüşçü ekle.'),
+        findsOneWidget,
+      );
+      expect(find.text('Bugün antrenman yok.'), findsOneWidget);
+    });
+
+    testWidgets(
+      'dövüşçüler yüklenemezse liste hata verir, antrenmanlar çalışır',
+      (tester) async {
+        final app = await open(
+          tester,
+          arrange: (app) {
+            app.fighters.failure = const AppFailure('Bağlantı yok.');
+            app.trainings.sessions = [_session('s1', _todayAt(18))];
+          },
+        );
+        expect(find.text('Bağlantı yok.'), findsOneWidget);
+        expect(find.text('Tekrar dene'), findsOneWidget);
+        expect(find.text('Kondisyon · Dövüşçü'), findsOneWidget);
+
+        app.fighters
+          ..failure = null
+          ..fighters = [_fighter('u1', 'Ayşe Kara')];
+        await tester.tap(find.text('Tekrar dene'));
+        await tester.pumpAndSettle();
+        expect(find.text('Ayşe Kara'), findsOneWidget);
+        expect(find.text('Tekrar dene'), findsNothing);
+      },
+    );
+
+    testWidgets('360 dp genişlikte taşma olmaz', (tester) async {
+      await open(
+        tester,
+        size: const Size(360, 740),
+        arrange: (app) {
+          app.fighters.fighters = [
+            _fighter('u1', 'Çok uzun isimli bir dövüşçü adı soyadı'),
+          ];
+          app.health.restrictions = [
+            Restriction(
+              fighterId: 'u1',
+              level: noSparring,
+              startsOn: DateTime(2020),
+            ),
+          ];
+        },
+      );
+      expect(tester.takeException(), isNull);
+    });
   });
 }

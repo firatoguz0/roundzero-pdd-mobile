@@ -10,6 +10,7 @@ import '../providers/team_provider.dart';
 import '../widgets/notification_bell.dart';
 import '../widgets/team_switcher.dart';
 import 'home/fighter_dashboard.dart';
+import 'home/head_coach_dashboard.dart';
 
 /// S06 — Ana sayfa. Dövüşçü varyantı kartlarla (`FighterDashboard`) çalışır;
 /// diğer rollerin kartları sonraki parçada eklenecek, onlarda şimdilik
@@ -60,6 +61,8 @@ class HomeScreen extends ConsumerWidget {
                     ? FighterDashboard(
                         fighter: (teamId: team.teamId, fighterId: userId),
                       )
+                    : role == TeamRole.headCoach && team != null
+                    ? HeadCoachDashboard(teamId: team.teamId)
                     : const Center(child: Text('S06 · Yapım aşamasında')),
               ),
               if (isFighter)
@@ -82,7 +85,50 @@ class HomeScreen extends ConsumerWidget {
                     ),
                   ],
                 ),
-              if (showHealth)
+              if (role == TeamRole.headCoach) ...[
+                Row(
+                  children: [
+                    Expanded(
+                      child: FilledButton.icon(
+                        onPressed: () => context.go('/camps/edit'),
+                        icon: const Icon(Icons.add),
+                        label: const Text('Kamp aç'),
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: OutlinedButton.icon(
+                        onPressed: () => context.go('/team/invites'),
+                        icon: const Icon(Icons.vpn_key_outlined),
+                        label: const Text('Davet kodu'),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 8),
+                Row(
+                  children: [
+                    if (showHealth)
+                      Expanded(
+                        child: OutlinedButton.icon(
+                          onPressed: () => context.go(AppTab.health.path),
+                          icon: Icon(AppTab.health.icon),
+                          label: Text(AppTab.health.label),
+                        ),
+                      ),
+                    if (showHealth && showOpponents) const SizedBox(width: 12),
+                    if (showOpponents)
+                      Expanded(
+                        child: OutlinedButton.icon(
+                          onPressed: () => context.go(AppTab.opponents.path),
+                          icon: Icon(AppTab.opponents.icon),
+                          label: Text(AppTab.opponents.label),
+                        ),
+                      ),
+                  ],
+                ),
+              ],
+              if (showHealth && role != TeamRole.headCoach)
                 OutlinedButton.icon(
                   onPressed: () => context.go(AppTab.health.path),
                   icon: Icon(AppTab.health.icon),
@@ -94,7 +140,7 @@ class HomeScreen extends ConsumerWidget {
                   icon: const Icon(Icons.flag_circle_outlined),
                   label: const Text('Kısıtlama bayrakları'),
                 ),
-              if (showOpponents)
+              if (showOpponents && role != TeamRole.headCoach)
                 OutlinedButton.icon(
                   onPressed: () => context.go(AppTab.opponents.path),
                   icon: Icon(AppTab.opponents.icon),

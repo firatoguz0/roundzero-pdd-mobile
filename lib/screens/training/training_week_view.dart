@@ -39,7 +39,8 @@ const _dayNames = [
 ];
 
 /// [day] günü [range] içine çeker (ilk veya son güne).
-DateTime clampDay(DateTime day, DateTimeRange range) => day.isBefore(range.start)
+DateTime clampDay(DateTime day, DateTimeRange range) =>
+    day.isBefore(range.start)
     ? range.start
     : day.isAfter(range.end)
     ? range.end
@@ -116,6 +117,7 @@ class _TrainingWeekViewState extends ConsumerState<TrainingWeekView> {
     return Scaffold(
       floatingActionButton: canPlan
           ? FloatingActionButton.extended(
+              heroTag: null,
               onPressed: () => context.go(
                 fighter == null
                     ? '/training/new'
@@ -235,9 +237,7 @@ class _Summary extends StatelessWidget {
     final rate = adherence(list);
     return Card(
       child: ListTile(
-        title: Text(
-          'Uyum: ${rate == null ? '–' : '%${(rate * 100).round()}'}',
-        ),
+        title: Text('Uyum: ${rate == null ? '–' : '%${(rate * 100).round()}'}'),
         subtitle: Text('Haftalık yük (RPE × dk): ${trainingLoad(list)}'),
       ),
     );

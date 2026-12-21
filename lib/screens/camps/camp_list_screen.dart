@@ -41,6 +41,7 @@ class _CampListScreenState extends ConsumerState<CampListScreen> {
       appBar: AppBar(title: const Text('Dövüş kampları')),
       floatingActionButton: canCreate
           ? FloatingActionButton.extended(
+              heroTag: null,
               onPressed: () => context.go('/camps/edit'),
               icon: const Icon(Icons.add),
               label: const Text('Kamp aç'),

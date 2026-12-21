@@ -33,6 +33,7 @@ class OpponentListScreen extends ConsumerWidget {
       ),
       floatingActionButton: canCreate
           ? FloatingActionButton.extended(
+              heroTag: null,
               onPressed: () => context.go('/opponents/new'),
               icon: const Icon(Icons.add),
               label: const Text('Rakip ekle'),

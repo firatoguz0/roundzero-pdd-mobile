@@ -520,6 +520,12 @@ class FakeCampRepository implements CampRepository {
       .toList();
 
   @override
+  Future<List<FightCamp>> fetchActiveCamps(String teamId) async => [
+    for (final c in camps)
+      if (c.status == 'active') c,
+  ];
+
+  @override
   Future<FightCamp?> fetchActive(String teamId, String fighterId) async => camps
       .where((c) => c.fighterId == fighterId && c.status == 'active')
       .firstOrNull;
@@ -535,6 +541,15 @@ class FakeWeightRepository implements WeightRepository {
   Map<String, double> today = {};
   List<WeightLog> logs = [];
   final corrected = <({String id, double kg})>[];
+
+  /// `fetchMornings`in döndürdüğü: dövüşçü → sabah tartıları.
+  Map<String, List<WeightLog>> mornings = {};
+
+  @override
+  Future<Map<String, List<WeightLog>>> fetchMornings(
+    String teamId,
+    DateTime from,
+  ) async => mornings;
 
   /// `fetchLogs` çağrı sayısı ve (verilirse) fırlattığı hata.
   var logFetches = 0;

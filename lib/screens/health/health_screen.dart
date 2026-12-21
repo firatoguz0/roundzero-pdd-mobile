@@ -55,12 +55,14 @@ class HealthScreen extends ConsumerWidget {
       appBar: appBar,
       floatingActionButton: isFighter
           ? FloatingActionButton.extended(
+              heroTag: null,
               onPressed: () => context.push('/pain/new'),
               icon: const Icon(Icons.add),
               label: const Text('Ağrı bildir'),
             )
           : canWriteInjury(team.role)
           ? FloatingActionButton.extended(
+              heroTag: null,
               onPressed: () => context.push('/health/injuries/new'),
               icon: const Icon(Icons.add),
               label: const Text('Sakatlık ekle'),
@@ -133,7 +135,10 @@ class _HealthList extends StatelessWidget {
             InjuryCard(injury: injury, name: names[injury.fighterId]),
         ],
         const SizedBox(height: 24),
-        Text(isFighter ? 'Ağrı bildirimlerim' : 'Ağrı bildirimleri', style: titles),
+        Text(
+          isFighter ? 'Ağrı bildirimlerim' : 'Ağrı bildirimleri',
+          style: titles,
+        ),
         const SizedBox(height: 8),
         if (data.reports.isEmpty)
           Text(isFighter ? 'Henüz ağrı bildirmedin.' : 'Ağrı bildirimi yok.'),
