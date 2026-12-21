@@ -3,9 +3,8 @@ import 'package:flutter/material.dart';
 import '../../../models/dashboard.dart';
 import '../../../models/fight_camp.dart';
 
-/// Kilo kartının içi: son sabah kilosu, başlangıçtan tartı hedefine ilerleme
-/// çubuğu, tartıya kalan kg ve gün, haftalık hedef. Günlük dalgalanma
-/// gösterilmez (docs/05, karar 21.12.2026).
+/// Kilo kartının içi: son sabah kilosu ve başlangıçtan tartı hedefine ilerleme
+/// çubuğu. Ayrıntılar Kilo sekmesindedir (karta dokununca açılır).
 class WeightProgress extends StatelessWidget {
   const WeightProgress({super.key, required this.summary});
 
@@ -14,20 +13,9 @@ class WeightProgress extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
-    final colors = Theme.of(context).colorScheme;
-    final now = DateTime.now();
     final latest = summary.latest;
-    final isToday = daysUntil(latest.date, now) == 0;
-    final progress = summary.progress;
-    final change = summary.change;
-    final daysLeft = daysUntil(summary.weighInDate, now);
+    final isToday = daysUntil(latest.date, DateTime.now()) == 0;
     final left = summary.remainingKg;
-    final diff = summary.diff;
-
-    final remaining = [
-      left == 0 ? 'Hedefte' : '${formatKg(left)} kg',
-      if (daysLeft > 0) '$daysLeft gün' else if (daysLeft == 0) 'bugün',
-    ].join(' · ');
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -41,52 +29,33 @@ class WeightProgress extends StatelessWidget {
             ),
             const SizedBox(width: 12),
             Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    isToday
-                        ? 'Bugünün tartısı'
-                        : 'Son tartı: ${formatDate(latest.date)}',
-                    style: text.bodySmall,
-                  ),
-                  if (change != null)
-                    Text(
-                      'Son 7 günde ${signedKg(change)}',
-                      style: text.bodySmall,
-                    ),
-                ],
+              child: Text(
+                left == 0 ? 'Hedefte' : '${formatKg(left)} kg kaldı',
+                style: text.titleSmall,
+                textAlign: TextAlign.end,
               ),
             ),
           ],
         ),
-        if (progress != null) ...[
-          const SizedBox(height: 12),
-          Semantics(
-            label: 'Hedefe ilerleme yüzde ${(progress * 100).round()}',
-            child: ExcludeSemantics(
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(5),
-                child: LinearProgressIndicator(
-                  value: progress,
-                  minHeight: 10,
-                  backgroundColor: colors.surfaceContainerHighest,
-                ),
-              ),
-            ),
-          ),
-          const SizedBox(height: 4),
+        Text(
+          isToday ? 'Bugünün tartısı' : 'Son tartı: ${formatDate(latest.date)}',
+          style: text.bodySmall,
+        ),
+        if (summary.progress != null) ...[
+          const SizedBox(height: 16),
+          _ProgressBar(progress: summary.progress!),
+          const SizedBox(height: 6),
           Row(
             children: [
               Expanded(
                 child: Text(
-                  'Başlangıç ${formatKg(summary.startKg)}',
+                  '${formatKg(summary.startKg)} kg',
                   style: text.bodySmall,
                 ),
               ),
               Expanded(
                 child: Text(
-                  'Tartı hedefi ${formatKg(summary.goalKg)}',
+                  '${formatKg(summary.goalKg)} kg',
                   style: text.bodySmall,
                   textAlign: TextAlign.end,
                 ),
@@ -94,54 +63,71 @@ class WeightProgress extends StatelessWidget {
             ],
           ),
         ],
-        const SizedBox(height: 12),
-        Row(
-          children: [
-            Expanded(
-              child: _InfoBox(label: 'Tartıya kalan', value: remaining),
-            ),
-            const SizedBox(width: 8),
-            Expanded(
-              child: _InfoBox(
-                label: 'Haftalık hedef',
-                value: diff == null
-                    ? '–'
-                    : '${formatKg(summary.target!)} kg (${signedNumber(diff)})',
-              ),
-            ),
-          ],
-        ),
       ],
     );
   }
 }
 
-class _InfoBox extends StatelessWidget {
-  const _InfoBox({required this.label, required this.value});
+/// Dolgulu çubuk ve üzerinde mevcut kiloyu gösteren yuvarlak işaret.
+class _ProgressBar extends StatelessWidget {
+  const _ProgressBar({required this.progress});
 
-  final String label;
-  final String value;
+  final double progress;
+
+  static const _height = 12.0;
+  static const _thumb = 22.0;
 
   @override
   Widget build(BuildContext context) {
-    final text = Theme.of(context).textTheme;
-    return Container(
-      padding: const EdgeInsets.all(8),
-      decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surfaceContainerHighest,
-        borderRadius: BorderRadius.circular(8),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(label, style: text.bodySmall),
-          Text(
-            value,
-            style: text.titleSmall,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-          ),
-        ],
+    final colors = Theme.of(context).colorScheme;
+
+    return Semantics(
+      label: 'Hedefe ilerleme yüzde ${(progress * 100).round()}',
+      child: ExcludeSemantics(
+        child: LayoutBuilder(
+          builder: (context, box) {
+            final width = box.maxWidth;
+            final fill = (width * progress).clamp(_height, width);
+            return SizedBox(
+              height: _thumb,
+              child: Stack(
+                alignment: Alignment.centerLeft,
+                children: [
+                  Container(
+                    height: _height,
+                    decoration: BoxDecoration(
+                      color: colors.surfaceContainerHighest,
+                      borderRadius: BorderRadius.circular(_height / 2),
+                    ),
+                  ),
+                  Container(
+                    width: fill,
+                    height: _height,
+                    decoration: BoxDecoration(
+                      color: colors.primary,
+                      borderRadius: BorderRadius.circular(_height / 2),
+                    ),
+                  ),
+                  Positioned(
+                    left: (fill - _thumb / 2 - _height / 2).clamp(
+                      0.0,
+                      width - _thumb,
+                    ),
+                    child: Container(
+                      width: _thumb,
+                      height: _thumb,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: colors.surface,
+                        border: Border.all(color: colors.primary, width: 4),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            );
+          },
+        ),
       ),
     );
   }

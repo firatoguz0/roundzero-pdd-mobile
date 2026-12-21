@@ -81,62 +81,29 @@ DateTime _todayAt(int hour) {
 
 void main() {
   group('ana sayfa hesapları', () {
-    test('haftalık hedef: bugüne eşit veya sonraki ilk satır, yoksa null', () {
-      final camp = _camp();
-      expect(nextTarget(camp, DateTime(2026, 12, 18))!.kg, 76);
-      expect(nextTarget(camp, DateTime(2026, 12, 19))!.kg, 74);
-      expect(nextTarget(camp, DateTime(2026, 12, 25))!.kg, 74);
-      // Tüm satırlar geçmişte: hedef yok (kart kampın hedef kilosunu kullanır).
-      expect(
-        nextTarget(
-          _camp(targets: [WeightTarget(DateTime(2026, 12, 1), 75)]),
-          _today,
-        ),
-        isNull,
-      );
-    });
-
-    test('kilo özeti: son sabah kilosu, ilerleme, kalan, haftalık hedef', () {
+    test('kilo özeti: son sabah tartısı, ilerleme ve kalan kg', () {
       final logs = [
         for (var day = 1; day <= 9; day++) _log(day, 80 - day.toDouble()),
         _log(9, 99, 'evening'),
         _log(10, 98, 'weigh_in'),
       ];
-      final summary = weightSummary(_camp(), logs, _today)!;
+      final summary = weightSummary(_camp(), logs)!;
       expect(summary.latest.kg, 71);
-      expect(summary.target, 74);
-      expect(summary.targetDate, DateTime(2026, 12, 25));
-      // 71 − 74 (kayan nokta hatası görünmesin diye bir ondalığa yuvarlanır)
-      expect(signedKg(summary.diff!), '-3 kg');
-      // Son tartıdan 7 gün önceki sabah tartısı 78 idi.
-      expect(summary.change, -7);
       expect(summary.progress, closeTo(0.9, 1e-9));
       expect(summary.remainingKg, 1);
     });
 
-    test('kilo özeti: sabah tartısı yoksa null; hedef satırı kalmadıysa kamp hedefi', () {
-      expect(weightSummary(_camp(), [_log(3, 70, 'evening')], _today), isNull);
-      final summary = weightSummary(_camp(targets: const []), [
-        _log(3, 75),
-      ], _today)!;
-      expect(summary.target, 70);
-      expect(summary.targetDate, isNull);
-      expect(summary.change, isNull);
+    test('kilo özeti: sabah tartısı yoksa null', () {
+      expect(weightSummary(_camp(), [_log(3, 70, 'evening')]), isNull);
+      expect(weightSummary(_camp(), const []), isNull);
     });
 
     test('ilerleme 0–1 arasında kalır; hedefte kalan kg sıfırdır', () {
-      final below = weightSummary(_camp(), [_log(3, 69)], _today)!;
+      final below = weightSummary(_camp(), [_log(3, 69)])!;
       expect(below.progress, 1);
       expect(below.remainingKg, 0);
-      final above = weightSummary(_camp(), [_log(3, 82)], _today)!;
+      final above = weightSummary(_camp(), [_log(3, 82)])!;
       expect(above.progress, 0);
-    });
-
-    test('işaretli kilo yazımı', () {
-      expect(signedKg(1.2), '+1.2 kg');
-      expect(signedKg(4.299999), '+4.3 kg');
-      expect(signedKg(-0.44), '-0.4 kg');
-      expect(signedKg(0), '0 kg');
     });
 
     test('maça kalan gün takvim gününe göre sayılır', () {
@@ -259,6 +226,7 @@ void main() {
     testWidgets('kampı olan: maça kalan gün, kilo ilerlemesi, hafta şeridi', (
       tester,
     ) async {
+      final semantics = tester.ensureSemantics();
       final now = DateTime.now();
       final fightDay = DateTime(now.year, now.month, now.day + 34);
       await open(
@@ -286,15 +254,16 @@ void main() {
       expect(find.text('vs. K. Aydın · Kafes 12'), findsOneWidget);
       expect(find.text('75 kg'), findsOneWidget);
       expect(find.text('Bugünün tartısı'), findsOneWidget);
-      expect(find.text('Son 7 günde -1.5 kg'), findsOneWidget);
-      expect(find.byType(LinearProgressIndicator), findsOneWidget);
-      expect(find.text('Başlangıç 80'), findsOneWidget);
-      expect(find.text('Tartı hedefi 70'), findsOneWidget);
-      expect(find.text('5 kg · 30 gün'), findsOneWidget);
-      // Günlük değil haftalık hedef.
-      expect(find.text('Haftalık hedef'), findsOneWidget);
-      expect(find.text('74 kg (+1)'), findsOneWidget);
-      expect(find.text('Günün hedefi'), findsNothing);
+      expect(find.text('5 kg kaldı'), findsOneWidget);
+      expect(
+        find.bySemanticsLabel(RegExp('Hedefe ilerleme yüzde 50')),
+        findsOneWidget,
+      );
+      expect(find.text('80 kg'), findsOneWidget);
+      expect(find.text('70 kg'), findsOneWidget);
+      // Ayrıntılar ana sayfada değil, Kilo sekmesinde.
+      expect(find.text('Haftalık hedef'), findsNothing);
+      expect(find.text('Tartıya kalan'), findsNothing);
       expect(find.text('Bu hafta · antrenman'), findsOneWidget);
       expect(find.text('0/1 tamamlandı'), findsOneWidget);
       expect(find.text('18:00'), findsOneWidget);
@@ -308,6 +277,7 @@ void main() {
       expect(find.text('Ağrı bildir'), findsOneWidget);
       await tester.scrollUntilVisible(find.text('Sağlığım'), 200);
       expect(find.text('Sağlığım'), findsOneWidget);
+      semantics.dispose();
     });
 
     testWidgets('kampı olmayan: kilo yok, "Son 7 gün" kartı ve hafta şeridi', (
@@ -344,7 +314,6 @@ void main() {
       expect(find.text('Son 7 günde 1 ağrı bildirimi.'), findsOneWidget);
       expect(find.byIcon(Icons.healing), findsOneWidget);
       expect(find.text('Son sabah kilosu'), findsNothing);
-      expect(find.byType(LinearProgressIndicator), findsNothing);
       expect(find.text('1/2 tamamlandı'), findsOneWidget);
     });
 

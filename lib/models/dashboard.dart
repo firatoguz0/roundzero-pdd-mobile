@@ -11,34 +11,13 @@ int daysUntil(DateTime to, DateTime from) => DateTime.utc(
   to.day,
 ).difference(DateTime.utc(from.year, from.month, from.day)).inDays;
 
-/// Haftalık hedef: bugüne eşit veya sonraki ilk hedef satırı; yoksa `null`
-/// (çağıran kampın hedef kilosuna döner). docs/modules/dashboard.md, bölüm 5.
-WeightTarget? nextTarget(FightCamp camp, DateTime today) {
-  for (final target in camp.targets) {
-    if (daysUntil(target.date, today) >= 0) return target;
-  }
-  return null;
-}
-
-/// "+1.2" / "-0.4" / "0" (bir ondalık).
-String signedNumber(double kg) {
-  final rounded = (kg * 10).round() / 10;
-  return '${rounded > 0 ? '+' : ''}${formatKg(rounded)}';
-}
-
-/// "+1.2 kg" / "-0.4 kg" / "0 kg".
-String signedKg(double kg) => '${signedNumber(kg)} kg';
-
 /// Dövüşçü ana sayfasındaki kilo kartı (yalnız aktif kampı olan dövüşçü).
+/// Ayrıntı (hedef eğrisi, fark, uyarı) Kilo sekmesindedir.
 class WeightSummary {
   const WeightSummary({
     required this.latest,
     required this.startKg,
     required this.goalKg,
-    required this.weighInDate,
-    this.target,
-    this.targetDate,
-    this.change,
   });
 
   /// Son sabah tartısı.
@@ -47,20 +26,6 @@ class WeightSummary {
   /// Kampın başlangıç ve hedef (resmi tartı) kilosu.
   final double startKg;
   final double goalKg;
-
-  /// Resmi tartı günü (kampın bitişi).
-  final DateTime weighInDate;
-
-  /// Haftalık hedef ve tarihi; hedef satırı kalmadıysa tarih `null`.
-  final double? target;
-  final DateTime? targetDate;
-
-  /// Son 7 günde sabah kilosunun değişimi (eksi = verdi). Karşılaştıracak
-  /// ikinci bir tartı yoksa `null`.
-  final double? change;
-
-  /// Son tartı haftalık hedefin kaç kg üstünde (altındaysa eksi).
-  double? get diff => target == null ? null : latest.kg - target!;
 
   /// Başlangıçtan hedefe ilerleme, 0–1. Başlangıç hedefin üstünde değilse `null`.
   double? get progress => startKg > goalKg
@@ -75,30 +40,17 @@ class WeightSummary {
 }
 
 /// Sabah tartısı yoksa `null`.
-WeightSummary? weightSummary(
-  FightCamp camp,
-  List<WeightLog> logs,
-  DateTime today,
-) {
-  final mornings = [
-    for (final log in logs)
-      if (log.period == 'morning') log,
-  ]..sort((a, b) => a.date.compareTo(b.date));
-  if (mornings.isEmpty) return null;
-  final latest = mornings.last;
-  // Son tartıdan en çok 7 gün önceki en eski sabah tartısı.
-  final before = mornings
-      .where((log) => log != latest && daysUntil(latest.date, log.date) <= 7)
-      .firstOrNull;
-  final next = nextTarget(camp, today);
+WeightSummary? weightSummary(FightCamp camp, List<WeightLog> logs) {
+  WeightLog? latest;
+  for (final log in logs) {
+    if (log.period != 'morning') continue;
+    if (latest == null || log.date.isAfter(latest.date)) latest = log;
+  }
+  if (latest == null) return null;
   return WeightSummary(
     latest: latest,
     startKg: camp.startKg,
     goalKg: camp.targetKg,
-    weighInDate: camp.endDate,
-    target: next?.kg ?? camp.targetKg,
-    targetDate: next?.date,
-    change: before == null ? null : latest.kg - before.kg,
   );
 }
 

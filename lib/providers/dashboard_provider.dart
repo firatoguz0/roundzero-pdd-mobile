@@ -28,7 +28,7 @@ final fighterWeightProvider = FutureProvider.autoDispose
         ref.watch(weightLogsProvider(key).future),
       );
       if (camp == null) return null;
-      return weightSummary(camp, logs, DateTime.now());
+      return weightSummary(camp, logs);
     });
 
 /// Dövüşçü ana sayfası: bu haftanın şeridi ve bugünün antrenmanları.
