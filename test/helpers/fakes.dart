@@ -395,6 +395,15 @@ class FakeAnalysisRepository implements AnalysisRepository {
   @override
   Future<OpponentAnalysis?> fetch(String fightId) async => analysis;
 
+  /// `fetchDrafts`in döndürdüğü taslaklar (Branş ana sayfası).
+  List<DraftAnalysis> drafts = [];
+
+  @override
+  Future<List<DraftAnalysis>> fetchDrafts(
+    String teamId,
+    DateTime today,
+  ) async => drafts;
+
   void _check(int version) {
     if (version != analysis!.version) {
       throw const AppFailure(AnalysisRepository.stale);

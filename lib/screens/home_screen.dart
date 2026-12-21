@@ -9,13 +9,14 @@ import '../providers/auth_provider.dart';
 import '../providers/team_provider.dart';
 import '../widgets/notification_bell.dart';
 import '../widgets/team_switcher.dart';
+import 'home/assistant_coach_dashboard.dart';
 import 'home/fighter_dashboard.dart';
 import 'home/head_coach_dashboard.dart';
+import 'home/physio_dashboard.dart';
 
-/// S06 — Ana sayfa. Dövüşçü varyantı kartlarla (`FighterDashboard`) çalışır;
-/// diğer rollerin kartları sonraki parçada eklenecek, onlarda şimdilik
-/// bildirim zili, takım seçici ve rolün alt menüde olmayan ekranlarına
-/// düğmeler var.
+/// S06 — Ana sayfa. Her rolün kendi kartları vardır (`FighterDashboard`,
+/// `HeadCoachDashboard`, `PhysioDashboard`, `AssistantCoachDashboard`); altta
+/// rolün hızlı işlemleri ve alt menüde olmayan ekranlarına düğmeler bulunur.
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
 
@@ -63,7 +64,11 @@ class HomeScreen extends ConsumerWidget {
                       )
                     : role == TeamRole.headCoach && team != null
                     ? HeadCoachDashboard(teamId: team.teamId)
-                    : const Center(child: Text('S06 · Yapım aşamasında')),
+                    : role == TeamRole.physio && team != null
+                    ? PhysioDashboard(teamId: team.teamId)
+                    : role == TeamRole.assistantCoach && team != null
+                    ? AssistantCoachDashboard(teamId: team.teamId)
+                    : const Center(child: CircularProgressIndicator()),
               ),
               if (isFighter)
                 Row(
@@ -128,13 +133,54 @@ class HomeScreen extends ConsumerWidget {
                   ],
                 ),
               ],
+              if (role == TeamRole.physio)
+                Row(
+                  children: [
+                    Expanded(
+                      child: FilledButton.icon(
+                        onPressed: () =>
+                            context.push('/health/restrictions/new'),
+                        icon: const Icon(Icons.flag_circle_outlined),
+                        label: const Text('Bayrak ekle'),
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: OutlinedButton.icon(
+                        onPressed: () => context.go('/health/injuries/new'),
+                        icon: const Icon(Icons.healing),
+                        label: const Text('Sakatlık ekle'),
+                      ),
+                    ),
+                  ],
+                ),
+              if (role == TeamRole.assistantCoach)
+                Row(
+                  children: [
+                    Expanded(
+                      child: FilledButton.icon(
+                        onPressed: () => context.go('/sparring/new'),
+                        icon: const Icon(Icons.add),
+                        label: const Text('Sparring ekle'),
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: OutlinedButton.icon(
+                        onPressed: () => context.push('/health/restrictions'),
+                        icon: const Icon(Icons.flag_circle_outlined),
+                        label: const Text('Bayraklar'),
+                      ),
+                    ),
+                  ],
+                ),
               if (showHealth && role != TeamRole.headCoach)
                 OutlinedButton.icon(
                   onPressed: () => context.go(AppTab.health.path),
                   icon: Icon(AppTab.health.icon),
                   label: Text(AppTab.health.label),
                 ),
-              if (showFlags)
+              if (showFlags && role != TeamRole.assistantCoach)
                 OutlinedButton.icon(
                   onPressed: () => context.push('/health/restrictions'),
                   icon: const Icon(Icons.flag_circle_outlined),

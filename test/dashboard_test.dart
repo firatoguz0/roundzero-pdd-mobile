@@ -1,7 +1,10 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:roundzero/core/constants/team_role.dart';
 import 'package:roundzero/core/errors/app_failure.dart';
+import 'package:roundzero/models/analysis.dart';
 import 'package:roundzero/models/daily_entry.dart';
 import 'package:roundzero/models/dashboard.dart';
 import 'package:roundzero/models/fight_camp.dart';
@@ -11,6 +14,7 @@ import 'package:roundzero/models/pain_report.dart';
 import 'package:roundzero/models/sparring.dart';
 import 'package:roundzero/models/training_session.dart';
 import 'package:roundzero/models/weight_log.dart';
+import 'package:roundzero/screens/home/widgets/body_map.dart';
 import 'package:roundzero/widgets/team_switcher.dart';
 
 import 'helpers/fakes.dart';
@@ -703,6 +707,676 @@ void main() {
             ),
           ];
         },
+      );
+      expect(tester.takeException(), isNull);
+    });
+  });
+
+  group('Fizyo ve Branş listeleri', () {
+    final names = {'u1': 'Ayşe Kara', 'u2': 'Berk Demir', 'u3': 'Can Ak'};
+
+    test(
+      'activeFlags: yalnız geçerli bayraklar, yasak önce, sonra ada göre',
+      () {
+        final list = activeFlags(
+          [
+            Restriction(
+              fighterId: 'u1',
+              level: lightContact,
+              startsOn: DateTime(2020),
+            ),
+            Restriction(
+              fighterId: 'u2',
+              level: noSparring,
+              startsOn: DateTime(2020),
+              endsOn: DateTime(2026, 12, 20), // dün bitti
+            ),
+            Restriction(
+              fighterId: 'u3',
+              level: noSparring,
+              startsOn: DateTime(2020),
+            ),
+            Restriction(
+              fighterId: 'u9',
+              level: lightContact,
+              startsOn: DateTime(2027), // başlamadı
+            ),
+          ],
+          names,
+          _today,
+        );
+        expect(list.map((f) => f.fighterName), ['Can Ak', 'Ayşe Kara']);
+      },
+    );
+
+    test('activeFlags: adı bilinmeyen dövüşçü "Dövüşçü" yazılır', () {
+      final list = activeFlags(
+        [
+          Restriction(
+            fighterId: 'u9',
+            level: noSparring,
+            startsOn: DateTime(2020),
+          ),
+        ],
+        names,
+        _today,
+      );
+      expect(list.single.fighterName, unknownFighterName);
+    });
+
+    test('activeFlags: iki bayrağı olan dövüşçü bir kez, en ağırıyla', () {
+      final list = activeFlags(
+        [
+          for (final level in [lightContact, noSparring])
+            Restriction(
+              fighterId: 'u1',
+              level: level,
+              startsOn: DateTime(2020),
+            ),
+        ],
+        names,
+        _today,
+      );
+      expect(list.single.restriction.level, noSparring);
+    });
+
+    test('flagRemaining: kalan gün, son gün ve bitişsiz', () {
+      Restriction flag(DateTime? end) =>
+          Restriction(level: noSparring, startsOn: DateTime(2020), endsOn: end);
+      expect(
+        flagRemaining(flag(DateTime(2026, 12, 24)), _today),
+        '3 gün kaldı',
+      );
+      expect(flagRemaining(flag(_today), _today), 'Bugün bitiyor');
+      expect(flagRemaining(flag(null), _today), 'Bitiş günü yok');
+    });
+
+    test('teamReadiness: herkes en ağır bayrağına göre bir kez', () {
+      Restriction flag(String id, String level, [DateTime? end]) => Restriction(
+        fighterId: id,
+        level: level,
+        startsOn: DateTime(2020),
+        endsOn: end,
+      );
+      final r = teamReadiness(
+        [for (var i = 1; i <= 4; i++) _fighter('u$i', 'Dövüşçü $i')],
+        [
+          flag('u1', lightContact),
+          flag('u1', noSparring),
+          flag('u2', lightContact),
+          flag('u3', noSparring, DateTime(2026, 12, 20)), // dün bitti
+        ],
+        _today,
+      );
+      expect((r.ready, r.light, r.banned, r.total), (2, 1, 1, 4));
+    });
+
+    test('bodyRegions: yeni ağrı ve iyileşmemiş sakatlık, bölgeye göre', () {
+      Injury injury(String id, String area, String status) => Injury(
+        id: 'i-$id-$area',
+        fighterId: id,
+        categoryName: area,
+        severity: 3,
+        status: status,
+        occurredOn: DateTime(2026, 12, 10),
+      );
+      final regions = bodyRegions(
+        [_pain('u1'), _pain('u2', isNew: false)],
+        [
+          injury('u2', 'Omuz', injuryRecovering),
+          injury('u3', 'Omuz', injuryActive),
+          injury('u3', 'Diz', injuryActive),
+          injury('u3', 'Boyun', injuryHealed),
+        ],
+        names,
+      );
+      // Yeni ağrı olan bölge önce; incelenen ağrı ve iyileşen sakatlık yok.
+      expect(regions.map((r) => r.name), ['Diz', 'Omuz']);
+      expect(regions.map((r) => r.hasNewPain), [true, false]);
+      expect(
+        regions
+            .expand((r) => r.marks)
+            .map((m) => '${m.fighterName}, ${m.detail}'),
+        [
+          'Ayşe Kara, yeni ağrı 6/10',
+          'Can Ak, aktif sakatlık',
+          'Berk Demir, iyileşiyor',
+          'Can Ak, aktif sakatlık',
+        ],
+      );
+    });
+
+    test('vücut haritası "Diğer" dışında her sakatlık bölgesini tanır', () {
+      final seed = File('supabase/seed.sql').readAsStringSync();
+      final block = RegExp(r'injury_categories \(name\) values([^;]+);')
+          .firstMatch(seed)!
+          .group(1)!;
+      final all = {
+        for (final m in RegExp(r"\('([^']+)'\)").allMatches(block)) m.group(1)!,
+      };
+      expect(mappedBodyRegions.toSet(), all.difference({'Diğer'}));
+    });
+
+    test('weightAlerts: kampı ve uyarısı olan dövüşçü, etiketle', () {
+      final list = weightAlerts(
+        fighters: [
+          _fighter('u1', 'Ayşe Kara'),
+          _fighter('u2', 'Berk Demir'),
+          _fighter('u3', 'Can Ak'),
+        ],
+        camps: [
+          _camp(fighterId: 'u1'),
+          _camp(fighterId: 'u2'),
+        ],
+        mornings: {
+          ..._overTarget('u1'),
+          // Hedefte: uyarı yok.
+          'u2': [_morningToday(75)],
+          // Kampı yok: uyarı hesaplanmaz.
+          ..._overTarget('u3'),
+        },
+      );
+      expect(list.map((a) => a.fighter.fullName), ['Ayşe Kara']);
+      expect(list.single.label, 'Hedefin üstünde');
+      expect(list.single.recentKg, [79]);
+    });
+
+    test('weightAlerts: hızlı düşüşte son 7 gün ve düşen kg', () {
+      WeightLog daysAgo(int days, double kg) {
+        final t = _morningToday(kg).date;
+        return WeightLog(
+          id: '$days',
+          date: DateTime(t.year, t.month, t.day - days),
+          period: 'morning',
+          kg: kg,
+        );
+      }
+
+      final alert = weightAlerts(
+        fighters: [_fighter('u1', 'Ayşe Kara')],
+        camps: [_camp()],
+        // Sıra karışık; 8 gün önceki tartı pencerenin dışında.
+        mornings: {
+          'u1': [daysAgo(0, 74), daysAgo(8, 90), daysAgo(5, 75.8)],
+        },
+      ).single;
+      expect(alert.recentKg, [75.8, 74]);
+      expect(alert.label, '7 günde 1.8 kg düşüş');
+    });
+  });
+
+  group('Branş sparring ve plan hesapları', () {
+    SparringRound round(int landed, int absorbed) => SparringRound(
+      id: 'r$landed',
+      version: 1,
+      roundNo: landed,
+      strikesLanded: landed,
+      strikesAbsorbed: absorbed,
+    );
+    NamedSparring sparring(List<SparringRound> rounds) => NamedSparring(
+      'Ayşe Kara',
+      SparringSession(
+        id: 's',
+        version: 1,
+        fighterId: 'u1',
+        date: _today,
+        partnerName: 'Partner',
+        intensity: 'medium',
+        rounds: rounds,
+      ),
+    );
+
+    test('NamedSparring: toplamlar ve fark tüm rauntlardan', () {
+      final item = sparring([round(10, 4), round(5, 8)]);
+      expect((item.landed, item.absorbed, item.diff), (15, 12, 3));
+      expect(item.hasRounds, isTrue);
+      expect(sparring(const []).hasRounds, isFalse);
+    });
+
+    test('maxStrikes: en büyük sayı, en az 1', () {
+      expect(
+        maxStrikes([
+          sparring([round(10, 4)]),
+          sparring([round(3, 30)]),
+        ]),
+        30,
+      );
+      expect(maxStrikes([sparring(const [])]), 1);
+    });
+
+    test('NamedDraft: 14 gün ve altı acil', () {
+      NamedDraft draft(int days) => NamedDraft(
+        'Ayşe Kara',
+        DraftAnalysis(
+          fightId: 'f',
+          fighterId: 'u1',
+          eventName: 'Kafes',
+          fightDate: DateTime(2026, 12, 21 + days),
+        ),
+      );
+      expect(draft(14).isUrgent(_today), isTrue);
+      expect(draft(15).isUrgent(_today), isFalse);
+    });
+
+    test(
+      'DraftAnalysis.fromJson: yazılmış raunt sayısı ve planlanan raunt',
+      () {
+        Map<String, dynamic> row(List<Map<String, dynamic>> rounds) => {
+          'fight_id': 'f1',
+          'round_analyses': rounds,
+          'fights': {
+            'fighter_id': 'u1',
+            'event_name': 'Kafes 12',
+            'fight_date': '2027-01-21',
+            'scheduled_rounds': 5,
+            'opponents': {'full_name': 'K. Aydın'},
+          },
+        };
+        final two = DraftAnalysis.fromJson(
+          row([
+            {'count': 2},
+          ]),
+        );
+        expect((two.writtenRounds, two.scheduledRounds), (2, 5));
+        expect(two.opponentName, 'K. Aydın');
+        expect(DraftAnalysis.fromJson(row([])).writtenRounds, 0);
+      },
+    );
+  });
+
+  group('S06 Fizyo', () {
+    Future<TestApp> open(
+      WidgetTester tester, {
+      void Function(TestApp app)? arrange,
+      Size? size,
+    }) async {
+      if (size == null) {
+        useTallScreen(tester);
+      } else {
+        tester.view.physicalSize = size;
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+      }
+      final app = TestApp(
+        userId: 'p1',
+        memberships: [membership(TeamRole.physio)],
+      );
+      app.fighters.fighters = [
+        _fighter('u1', 'Ayşe Kara'),
+        _fighter('u2', 'Berk Demir'),
+        _fighter('u3', 'Can Ak'),
+      ];
+      arrange?.call(app);
+      await app.pump(tester);
+      return app;
+    }
+
+    Restriction flag(String id, String level, {DateTime? end}) => Restriction(
+      fighterId: id,
+      level: level,
+      startsOn: DateTime(2020),
+      endsOn: end,
+      publicNote: 'Diz',
+    );
+
+    testWidgets('halka, harita, bayraklar ve kilo uyarısı görünür', (
+      tester,
+    ) async {
+      final now = DateTime.now();
+      final semantics = tester.ensureSemantics();
+      await open(
+        tester,
+        arrange: (app) {
+          app.health.reports = [_pain('u2')];
+          app.health.injuries = [
+            Injury(
+              id: 'i1',
+              fighterId: 'u2',
+              categoryName: 'Omuz',
+              severity: 3,
+              status: injuryRecovering,
+              occurredOn: DateTime(2026, 12, 10),
+            ),
+          ];
+          // Aynı dövüşçünün iki bayrağı tek satırdır.
+          app.health.restrictions = [
+            flag('u3', lightContact),
+            flag(
+              'u3',
+              noSparring,
+              end: DateTime(now.year, now.month, now.day + 3),
+            ),
+          ];
+          app.camps.camps = [_camp(fighterId: 'u1')];
+          app.weights.mornings = _overTarget('u1');
+        },
+      );
+
+      expect(find.text('Fizyo/Kondisyoner'), findsOneWidget);
+      expect(find.text('2/3'), findsOneWidget);
+      expect(
+        find.bySemanticsLabel(RegExp('3 dövüşçünün 2 tanesi sparringe hazır')),
+        findsOneWidget,
+      );
+      expect(find.text('Hazır · 2'), findsOneWidget);
+      expect(find.text('Sparring yasak · 1'), findsOneWidget);
+      expect(find.textContaining('Hafif temas'), findsNothing);
+      expect(find.text('Diz · 1'), findsOneWidget);
+      expect(find.text('Berk Demir, yeni ağrı 6/10'), findsOneWidget);
+      expect(find.text('Omuz · 1'), findsOneWidget);
+      expect(find.text('Berk Demir, iyileşiyor'), findsOneWidget);
+      expect(find.text('Can Ak'), findsOneWidget);
+      expect(find.text('3 gün kaldı'), findsOneWidget);
+      expect(find.text('Kilo uyarıları'), findsOneWidget);
+      expect(find.text('Hedefin üstünde'), findsOneWidget);
+      expect(find.textContaining('orgunluk'), findsNothing);
+      expect(find.text('Bayrak ekle'), findsOneWidget);
+      expect(find.text('Sakatlık ekle'), findsOneWidget);
+      // Fizyo kamp açamaz; Baş Antrenör düğmeleri yoktur.
+      expect(find.text('Kamp aç'), findsNothing);
+      semantics.dispose();
+    });
+
+    testWidgets('sorun yoksa "Temiz"; bayrak ve kilo kartları gizli', (
+      tester,
+    ) async {
+      await open(tester);
+      expect(find.text('3/3'), findsOneWidget);
+      expect(find.text('Aktif bayrak yok.'), findsOneWidget);
+      expect(find.text('Temiz'), findsOneWidget);
+      expect(find.text('Aktif bayraklar'), findsNothing);
+      expect(find.text('Kilo uyarıları'), findsNothing);
+    });
+
+    testWidgets('dövüşçüsüz takım boş metin gösterir', (tester) async {
+      await open(tester, arrange: (app) => app.fighters.fighters = []);
+      expect(find.text('Takımda dövüşçü yok.'), findsOneWidget);
+    });
+
+    testWidgets('en çok 5 bayrak, 4 bölge ve bölgede 3 kişi', (tester) async {
+      await open(
+        tester,
+        arrange: (app) {
+          app.fighters.fighters = [
+            for (var i = 1; i <= 7; i++) _fighter('u$i', 'Dövüşçü $i'),
+          ];
+          app.health.reports = [for (var i = 1; i <= 7; i++) _pain('u$i')];
+          app.health.injuries = [
+            for (final area in ['Omuz', 'Boyun', 'Dirsek', 'Diğer'])
+              Injury(
+                id: area,
+                fighterId: 'u1',
+                categoryName: area,
+                severity: 3,
+                status: injuryActive,
+                occurredOn: DateTime(2026, 12, 10),
+              ),
+          ];
+          app.health.restrictions = [
+            for (var i = 1; i <= 7; i++) flag('u$i', noSparring),
+          ];
+        },
+      );
+      expect(find.text('Bitiş günü yok'), findsNWidgets(5));
+      expect(find.text('Tümü (7) ›'), findsOneWidget);
+      expect(find.textContaining('yeni ağrı'), findsNWidgets(3));
+      expect(find.text('+4 kayıt'), findsOneWidget);
+      expect(find.text('+1 bölge daha'), findsOneWidget);
+    });
+
+    testWidgets('dokununca ve düğmelerle ilgili ekran açılır', (tester) async {
+      await open(
+        tester,
+        arrange: (app) => app.health.restrictions = [flag('u3', noSparring)],
+      );
+      await tester.tap(find.text('Can Ak'));
+      await tester.pumpAndSettle();
+      expect(find.text('Kısıtlama bayrakları'), findsOneWidget);
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Temiz'));
+      await tester.pumpAndSettle();
+      expect(find.text('Aktif sakatlık yok'), findsOneWidget);
+      await tester.tap(find.text('Ana Sayfa'));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Sakatlık ekle').last);
+      await tester.pumpAndSettle();
+      expect(find.text('Yeni sakatlık'), findsOneWidget);
+    });
+
+    testWidgets('dövüşçüler yüklenemezse kartlar hata verir, sonra düzelir', (
+      tester,
+    ) async {
+      final app = await open(
+        tester,
+        arrange: (app) =>
+            app.fighters.failure = const AppFailure('Bağlantı yok.'),
+      );
+      expect(find.text('Tekrar dene'), findsWidgets);
+
+      app.fighters
+        ..failure = null
+        ..fighters = [_fighter('u1', 'Ayşe Kara')];
+      await tester.tap(find.text('Tekrar dene').first);
+      await tester.pumpAndSettle();
+      expect(find.text('1/1'), findsOneWidget);
+      expect(find.text('Tekrar dene'), findsNothing);
+    });
+
+    testWidgets('360 dp genişlikte taşma olmaz', (tester) async {
+      await open(
+        tester,
+        size: const Size(360, 740),
+        arrange: (app) {
+          app.fighters.fighters = [
+            _fighter('u1', 'Çok uzun isimli bir dövüşçü adı soyadı'),
+            _fighter('u2', 'Berk Demir'),
+          ];
+          app.health.reports = [_pain('u1')];
+          app.health.restrictions = [
+            flag('u1', noSparring),
+            flag('u2', lightContact),
+          ];
+          app.camps.camps = [_camp(fighterId: 'u1')];
+          app.weights.mornings = _overTarget('u1');
+        },
+      );
+      await tester.scrollUntilVisible(
+        find.text('Kilo uyarıları'),
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
+      expect(tester.takeException(), isNull);
+    });
+  });
+
+  group('S06 Branş Antrenörü', () {
+    Future<TestApp> open(
+      WidgetTester tester, {
+      void Function(TestApp app)? arrange,
+      Size? size,
+    }) async {
+      if (size == null) {
+        useTallScreen(tester);
+      } else {
+        tester.view.physicalSize = size;
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+      }
+      final app = TestApp(
+        userId: 'a1',
+        memberships: [membership(TeamRole.assistantCoach)],
+      );
+      app.fighters.fighters = [
+        _fighter('u1', 'Ayşe Kara'),
+        _fighter('u2', 'Berk Demir'),
+      ];
+      arrange?.call(app);
+      await app.pump(tester);
+      return app;
+    }
+
+    SparringSession sparring(String id, int day, {bool rounds = true}) =>
+        SparringSession(
+          id: id,
+          version: 1,
+          fighterId: 'u1',
+          date: DateTime(2026, 12, day),
+          partnerName: 'Partner $id',
+          intensity: 'medium',
+          rounds: [
+            if (rounds)
+              SparringRound(
+                id: 'r$id',
+                version: 1,
+                roundNo: 1,
+                strikesLanded: 30,
+                strikesAbsorbed: 10,
+              ),
+          ],
+        );
+
+    testWidgets('halka, bayrak, program, sparring ve plan görünür', (
+      tester,
+    ) async {
+      final now = DateTime.now();
+      await open(
+        tester,
+        arrange: (app) {
+          app.health.restrictions = [
+            Restriction(
+              fighterId: 'u2',
+              level: lightContact,
+              startsOn: DateTime(2020),
+              endsOn: DateTime(now.year, now.month, now.day + 5),
+            ),
+          ];
+          app.trainings.sessions = [
+            _session('s1', _todayAt(9), fighterId: 'u1', status: 'completed'),
+            _session('s2', _todayAt(18), fighterId: 'u2', title: 'Pad'),
+          ];
+          // Son 3 gösterilir (listeyi yeniden eskiye sıralı verir).
+          app.sparrings.sessions = [
+            for (var i = 4; i >= 1; i--) sparring('sp$i', i),
+          ];
+          app.analyses.drafts = [
+            DraftAnalysis(
+              fightId: 'f1',
+              fighterId: 'u1',
+              eventName: 'Kafes 12',
+              fightDate: DateTime(now.year, now.month, now.day + 12),
+              opponentName: 'K. Aydın',
+              writtenRounds: 2,
+            ),
+          ];
+        },
+      );
+
+      expect(find.text('Branş Antrenörü'), findsOneWidget);
+      expect(find.text('1/2'), findsOneWidget);
+      expect(find.text('Hafif temas · 1'), findsOneWidget);
+      expect(find.text('Berk Demir'), findsWidgets);
+      expect(find.text('5 gün kaldı'), findsOneWidget);
+      expect(find.text('Bugünün programı'), findsOneWidget);
+      expect(find.text('Güreş · Ayşe Kara'), findsNothing);
+      expect(find.text('Kondisyon · Ayşe Kara'), findsOneWidget);
+      expect(find.text('Tamamlandı'), findsOneWidget);
+      expect(find.text('Son sparringler'), findsOneWidget);
+      expect(find.textContaining('vs Partner sp'), findsNWidgets(3));
+      expect(find.textContaining('vs Partner sp1'), findsNothing);
+      expect(find.text('+20'), findsNWidgets(3));
+      expect(find.text('Yediği vuruş'), findsOneWidget);
+      expect(find.text('Tümü ›'), findsOneWidget);
+      await tester.scrollUntilVisible(
+        find.text('Bitmeyen maç planları'),
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
+      expect(find.text('Bitmeyen maç planları'), findsOneWidget);
+      expect(find.text('12'), findsOneWidget);
+      expect(find.text('2/3 raunt yazıldı'), findsOneWidget);
+      expect(find.text('Sparring ekle'), findsOneWidget);
+      expect(find.text('Bayraklar'), findsOneWidget);
+      // Branş kilo ve sakatlık görmez.
+      expect(find.text('Kilo uyarıları'), findsNothing);
+      expect(find.text('Ağrı ve sakatlık haritası'), findsNothing);
+    });
+
+    testWidgets('kayıt azsa: plan kartı gizli, rauntsuz sparring yazılı', (
+      tester,
+    ) async {
+      await open(
+        tester,
+        arrange: (app) =>
+            app.sparrings.sessions = [sparring('sp1', 1, rounds: false)],
+      );
+      expect(find.text('2/2'), findsOneWidget);
+      expect(find.text('Aktif bayrak yok.'), findsOneWidget);
+      expect(find.text('Bugün antrenman yok.'), findsOneWidget);
+      expect(find.text('Raunt girilmemiş.'), findsOneWidget);
+      expect(find.text('Bitmeyen maç planları'), findsNothing);
+    });
+
+    testWidgets('sparring yoksa boş metin', (tester) async {
+      await open(tester);
+      expect(find.text('Henüz sparring kaydı yok.'), findsOneWidget);
+    });
+
+    testWidgets('dokununca ve düğmelerle ilgili ekran açılır', (tester) async {
+      await open(
+        tester,
+        arrange: (app) {
+          app.sparrings.sessions = [sparring('sp1', 1)];
+          app.trainings.sessions = [_session('s1', _todayAt(9))];
+        },
+      );
+      await tester.tap(find.text('Bayraklar'));
+      await tester.pumpAndSettle();
+      expect(find.text('Kısıtlama bayrakları'), findsOneWidget);
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Sparring ekle'));
+      await tester.pumpAndSettle();
+      expect(find.text('Yeni sparring'), findsOneWidget);
+    });
+
+    testWidgets('360 dp genişlikte taşma olmaz', (tester) async {
+      final now = DateTime.now();
+      await open(
+        tester,
+        size: const Size(360, 740),
+        arrange: (app) {
+          app.fighters.fighters = [
+            _fighter('u1', 'Çok uzun isimli bir dövüşçü adı soyadı'),
+          ];
+          app.health.restrictions = [
+            Restriction(
+              fighterId: 'u1',
+              level: noSparring,
+              startsOn: DateTime(2020),
+            ),
+          ];
+          app.trainings.sessions = [_session('s1', _todayAt(9))];
+          app.sparrings.sessions = [sparring('sp1', 1)];
+          app.analyses.drafts = [
+            DraftAnalysis(
+              fightId: 'f1',
+              fighterId: 'u1',
+              eventName: 'Kafes 12',
+              fightDate: DateTime(now.year, now.month, now.day + 3),
+              opponentName: 'Çok uzun isimli bir rakip adı soyadı',
+              scheduledRounds: 5,
+            ),
+          ];
+        },
+      );
+      await tester.scrollUntilVisible(
+        find.text('Bitmeyen maç planları'),
+        200,
+        scrollable: find.byType(Scrollable).first,
       );
       expect(tester.takeException(), isNull);
     });

@@ -482,7 +482,7 @@ void main() {
         restrictions: [flag('r1')],
         injuries: [_injury('i1')],
       );
-      await _tap(tester, 'Kısıtlama bayrakları');
+      await _tap(tester, 'Bayraklar');
       expect(find.textContaining('Kontak yok'), findsOneWidget);
       expect(find.textContaining('Bağ zorlanması'), findsNothing);
       // Geri dönüş Sağlık ekranına değil ana sayfaya olur.

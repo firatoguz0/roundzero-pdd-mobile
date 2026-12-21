@@ -1,3 +1,4 @@
+import 'analysis.dart';
 import 'daily_entry.dart';
 import 'fight_camp.dart';
 import 'fighter.dart';
@@ -288,5 +289,253 @@ List<TeamTraining> teamTodaysTrainings(
   DateTime today,
 ) => [
   for (final s in todaysTrainings(week, today))
-    TeamTraining(s, names[s.fighterId] ?? 'Dövüşçü'),
+    TeamTraining(s, names[s.fighterId] ?? unknownFighterName),
 ];
+
+/// Ana sayfa listelerinde dövüşçü adı bulunamazsa yazılan ad.
+const unknownFighterName = 'Dövüşçü';
+
+/// Bayrak satırı: dövüşçünün adı ve geçerli bayrağı.
+class NamedFlag {
+  const NamedFlag(this.fighterName, this.restriction);
+
+  final String fighterName;
+  final Restriction restriction;
+}
+
+/// [today] günü geçerli bayraklar, dövüşçü başına yalnız en ağırı: "Sparring
+/// yasak" önce, kendi içinde ada göre.
+List<NamedFlag> activeFlags(
+  Iterable<Restriction> restrictions,
+  Map<String, String> names,
+  DateTime today,
+) {
+  final byFighter = <String, List<Restriction>>{};
+  for (final r in restrictions) {
+    (byFighter[r.fighterId] ??= []).add(r);
+  }
+  final list = <NamedFlag>[];
+  for (final MapEntry(key: id, value: own) in byFighter.entries) {
+    final worst = restrictionOn(own, today);
+    if (worst != null) {
+      list.add(NamedFlag(names[id] ?? unknownFighterName, worst));
+    }
+  }
+  int rank(NamedFlag f) => f.restriction.level == noSparring ? 0 : 1;
+  list.sort((a, b) {
+    final byLevel = rank(a).compareTo(rank(b));
+    return byLevel != 0
+        ? byLevel
+        : a.fighterName.toLowerCase().compareTo(b.fighterName.toLowerCase());
+  });
+  return list;
+}
+
+/// Bayrağın bitmesine kalan: "3 gün kaldı", "Bugün bitiyor", "Bitiş günü yok".
+String flagRemaining(Restriction flag, DateTime today) {
+  final end = flag.endsOn;
+  if (end == null) return 'Bitiş günü yok';
+  final days = daysUntil(end, today);
+  return days > 0 ? '$days gün kaldı' : 'Bugün bitiyor';
+}
+
+/// Fizyo ana sayfasındaki halka: dövüşçülerin bugünkü bayrak durumu.
+class TeamReadiness {
+  const TeamReadiness({
+    required this.ready,
+    required this.light,
+    required this.banned,
+  });
+
+  /// Bugün geçerli bayrağı olmayanlar (ağrısı olabilir).
+  final int ready;
+
+  /// En ağır bayrağı "Hafif temas" olanlar.
+  final int light;
+
+  /// "Sparring yasak" bayrağı olanlar.
+  final int banned;
+
+  int get total => ready + light + banned;
+}
+
+/// Her dövüşçü, bugünkü en ağır bayrağına göre bir kez sayılır.
+TeamReadiness teamReadiness(
+  List<Fighter> fighters,
+  List<Restriction> restrictions,
+  DateTime today,
+) {
+  var ready = 0, light = 0, banned = 0;
+  for (final fighter in fighters) {
+    final flag = restrictionOn([
+      for (final r in restrictions)
+        if (r.fighterId == fighter.userId) r,
+    ], today);
+    if (flag == null) {
+      ready++;
+    } else if (flag.level == noSparring) {
+      banned++;
+    } else {
+      light++;
+    }
+  }
+  return TeamReadiness(ready: ready, light: light, banned: banned);
+}
+
+/// Vücut haritasındaki bir kayıt: "Emre Kaya, yeni ağrı 6/10".
+class BodyMark {
+  const BodyMark(this.fighterName, this.detail, {required this.isNewPain});
+
+  final String fighterName;
+  final String detail;
+  final bool isNewPain;
+}
+
+/// Vücut haritasındaki bir bölge (`injury_categories` adı) ve kayıtları.
+class BodyRegion {
+  const BodyRegion(this.name, this.marks);
+
+  final String name;
+
+  /// Yeni ağrılar önce.
+  final List<BodyMark> marks;
+
+  /// Bölgede incelenmemiş ağrı varsa kırmızı, yalnız sakatlık varsa sarı.
+  bool get hasNewPain => marks.any((m) => m.isNewPain);
+}
+
+/// İncelenmemiş ağrılar ve iyileşmemiş sakatlıklar, bölgeye göre. Yeni ağrı
+/// olan bölgeler önce, sonra kaydı çok olan, eşitlikte ada göre.
+List<BodyRegion> bodyRegions(
+  Iterable<PainReport> pains,
+  Iterable<Injury> injuries,
+  Map<String, String> names,
+) {
+  final marks = <String, List<BodyMark>>{};
+  for (final p in pains) {
+    if (!p.isNew) continue;
+    (marks[p.categoryName] ??= []).add(
+      BodyMark(
+        names[p.fighterId] ?? unknownFighterName,
+        'yeni ağrı ${p.painLevel}/$maxPain',
+        isNewPain: true,
+      ),
+    );
+  }
+  for (final i in injuries) {
+    if (i.isHealed) continue;
+    (marks[i.categoryName] ??= []).add(
+      BodyMark(
+        names[i.fighterId] ?? unknownFighterName,
+        i.status == injuryRecovering ? 'iyileşiyor' : 'aktif sakatlık',
+        isNewPain: false,
+      ),
+    );
+  }
+  int rank(BodyRegion r) => r.hasNewPain ? 0 : 1;
+  return [
+    for (final MapEntry(:key, :value) in marks.entries) BodyRegion(key, value),
+  ]..sort((a, b) {
+    final byPain = rank(a).compareTo(rank(b));
+    if (byPain != 0) return byPain;
+    final byCount = b.marks.length.compareTo(a.marks.length);
+    return byCount != 0 ? byCount : a.name.compareTo(b.name);
+  });
+}
+
+/// Kilo uyarısı satırı (BR-07).
+class WeightAlert {
+  const WeightAlert(this.fighter, this.camp, this.warning, this.recentKg);
+
+  final Fighter fighter;
+  final FightCamp camp;
+  final WeightWarning warning;
+
+  /// Son sabah tartısı ve önceki 7 günün sabah tartıları, eskiden yeniye.
+  final List<double> recentKg;
+
+  /// Son 7 günün en yüksek tartısından bugünküne düşüş (kg).
+  double get dropKg {
+    final highest = recentKg.reduce((a, b) => a > b ? a : b);
+    return ((highest - recentKg.last) * 10).round() / 10;
+  }
+
+  /// "Hedefin üstünde", "7 günde 1,8 kg düşüş" veya ikisi birden.
+  String get label => [
+    if (warning.overTarget) 'Hedefin üstünde',
+    if (warning.fastDrop) '7 günde ${formatKg(dropKg)} kg düşüş',
+  ].join(', ');
+}
+
+/// Son sabah tartısı ile ondan önceki 7 günün sabah tartıları (kg).
+List<double> _recentMornings(List<WeightLog> logs) {
+  final mornings = [
+    for (final l in logs)
+      if (l.period == 'morning') l,
+  ]..sort((a, b) => a.date.compareTo(b.date));
+  return [
+    for (final l in mornings)
+      if (daysUntil(mornings.last.date, l.date) <= 7) l.kg,
+  ];
+}
+
+/// Aktif kampı olup kilosu uyarı veren dövüşçüler, [fighters] sırasıyla.
+List<WeightAlert> weightAlerts({
+  required List<Fighter> fighters,
+  required List<FightCamp> camps,
+  required Map<String, List<WeightLog>> mornings,
+}) {
+  final list = <WeightAlert>[];
+  for (final fighter in fighters) {
+    final camp = camps.where((c) => c.fighterId == fighter.userId).firstOrNull;
+    final logs = mornings[fighter.userId] ?? const <WeightLog>[];
+    final warning = weightWarning(camp, logs);
+    if (camp != null && warning != null) {
+      list.add(WeightAlert(fighter, camp, warning, _recentMornings(logs)));
+    }
+  }
+  return list;
+}
+
+/// Son sparring satırı.
+class NamedSparring {
+  const NamedSparring(this.fighterName, this.session);
+
+  final String fighterName;
+  final SparringSession session;
+
+  /// Raunt girilmemişse çubuk çizilmez.
+  bool get hasRounds => session.rounds.isNotEmpty;
+
+  /// Tüm rauntlarda atılan ve yenilen vuruş.
+  int get landed => session.rounds.fold(0, (sum, r) => sum + r.strikesLanded);
+  int get absorbed =>
+      session.rounds.fold(0, (sum, r) => sum + r.strikesAbsorbed);
+
+  /// Atılan − yenilen.
+  int get diff => strikeDiff(session.rounds);
+}
+
+/// Çubukların ölçeği: verilen kayıtlardaki en büyük vuruş sayısı (en az 1).
+int maxStrikes(Iterable<NamedSparring> list) {
+  var max = 1;
+  for (final s in list) {
+    if (s.landed > max) max = s.landed;
+    if (s.absorbed > max) max = s.absorbed;
+  }
+  return max;
+}
+
+/// Bitmeyen maç planı satırı: taslak analiz ve dövüşçünün adı.
+class NamedDraft {
+  const NamedDraft(this.fighterName, this.draft);
+
+  final String fighterName;
+  final DraftAnalysis draft;
+
+  /// Maça kalan gün bu sayı veya altındaysa satır kırmızı yazılır.
+  static const urgentDays = 14;
+
+  bool isUrgent(DateTime today) =>
+      daysUntil(draft.fightDate, today) <= urgentDays;
+}

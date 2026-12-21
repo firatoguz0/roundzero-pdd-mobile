@@ -2,6 +2,7 @@ import 'package:supabase_flutter/supabase_flutter.dart' show PostgrestException;
 
 import '../core/errors/app_failure.dart';
 import '../models/analysis.dart';
+import '../models/fight_camp.dart' show isoDate;
 import '../services/supabase_service.dart';
 
 /// Rakip ve raunt analizi (`opponent_analyses`, `round_analyses`).
@@ -19,6 +20,28 @@ class AnalysisRepository {
           .eq('fight_id', fightId)
           .maybeSingle();
       return row == null ? null : OpponentAnalysis.fromJson(row);
+    } catch (error) {
+      throw failure(error);
+    }
+  }
+
+  /// Takımın taslak (yayınlanmamış) analizleri; yalnız planlı ve [today] veya
+  /// sonrası maçlar, en yakın maç üstte. Ana sayfa kartı için.
+  Future<List<DraftAnalysis>> fetchDrafts(String teamId, DateTime today) async {
+    try {
+      final rows = await _service.client
+          .from('opponent_analyses')
+          .select(
+            'fight_id, round_analyses(count), '
+            'fights!inner(team_id, fighter_id, event_name, fight_date, '
+            'scheduled_rounds, status, opponents(full_name))',
+          )
+          .eq('is_published', false)
+          .eq('fights.team_id', teamId)
+          .eq('fights.status', 'scheduled')
+          .gte('fights.fight_date', isoDate(today));
+      return [for (final row in rows) DraftAnalysis.fromJson(row)]
+        ..sort((a, b) => a.fightDate.compareTo(b.fightDate));
     } catch (error) {
       throw failure(error);
     }

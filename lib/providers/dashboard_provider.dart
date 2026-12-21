@@ -7,6 +7,7 @@ import 'camp_provider.dart';
 import 'fighter_provider.dart';
 import 'health_provider.dart';
 import 'repository_providers.dart';
+import 'sparring_provider.dart';
 import 'training_provider.dart';
 import 'weight_provider.dart';
 
@@ -118,4 +119,97 @@ final teamTodayTrainingProvider = FutureProvider.autoDispose
         names = const {};
       }
       return teamTodaysTrainings(await week, names, now);
+    });
+
+/// Dövüşçü kimliği → ad. Fizyo ve Branş kartları satırlarda ad gösterir.
+Future<Map<String, String>> _names(Ref ref, String teamId) async => {
+  for (final f in await ref.watch(teamFightersProvider(teamId).future))
+    f.userId: f.fullName,
+};
+
+/// Bugün geçerli bayraklar (Fizyo ve Branş ana sayfası).
+final teamFlagsProvider = FutureProvider.autoDispose
+    .family<List<NamedFlag>, String>((ref, teamId) async {
+      final restrictions = ref.watch(restrictionsProvider(teamId).future)
+        ..ignore();
+      final names = _names(ref, teamId)..ignore();
+      return activeFlags(await restrictions, await names, DateTime.now());
+    });
+
+/// Fizyo ana sayfası: takım durumu halkası.
+final teamReadinessProvider = FutureProvider.autoDispose
+    .family<TeamReadiness, String>((ref, teamId) async {
+      final fighters = ref.watch(teamFightersProvider(teamId).future)..ignore();
+      final restrictions = ref.watch(restrictionsProvider(teamId).future)
+        ..ignore();
+      return teamReadiness(await fighters, await restrictions, DateTime.now());
+    });
+
+/// Fizyo ana sayfası: ağrı ve sakatlık haritası.
+final teamBodyMapProvider = FutureProvider.autoDispose
+    .family<List<BodyRegion>, String>((ref, teamId) async {
+      final pains = ref.watch(painReportsProvider(teamId).future)..ignore();
+      final injuries = ref.watch(injuriesProvider(teamId).future)..ignore();
+      final names = _names(ref, teamId)..ignore();
+      return bodyRegions(await pains, await injuries, await names);
+    });
+
+/// Fizyo ana sayfası: kilo uyarıları (takım için tek kamp ve tartı sorgusu).
+final teamWeightAlertsProvider = FutureProvider.autoDispose
+    .family<List<WeightAlert>, String>((ref, teamId) async {
+      ref.watch(authUserIdProvider);
+      final now = DateTime.now();
+      final from = DateTime(now.year, now.month, now.day - 8);
+      final fighters = ref.watch(teamFightersProvider(teamId).future)..ignore();
+      final camps = ref.watch(campRepositoryProvider).fetchActiveCamps(teamId)
+        ..ignore();
+      final mornings =
+          ref.watch(weightRepositoryProvider).fetchMornings(teamId, from)
+            ..ignore();
+      return weightAlerts(
+        fighters: await fighters,
+        camps: await camps,
+        mornings: await mornings,
+      );
+    });
+
+/// Ana sayfadaki "Son sparringler" sayısı.
+const homeSparringLimit = 3;
+
+/// Branş ana sayfası: S24'ün ilk sayfasından en yeni 3 kayıt.
+final teamRecentSparringProvider = FutureProvider.autoDispose
+    .family<List<NamedSparring>, String>((ref, teamId) async {
+      final page = ref.watch(
+        sparringListProvider((
+          teamId: teamId,
+          fighterId: null,
+          query: '',
+          intensity: null,
+          from: null,
+          to: null,
+        )).future,
+      )..ignore();
+      final names = _names(ref, teamId)..ignore();
+      final resolved = await names;
+      return [
+        for (final s in (await page).items.take(homeSparringLimit))
+          NamedSparring(resolved[s.fighterId] ?? unknownFighterName, s),
+      ];
+    });
+
+/// Branş ana sayfası: taslak (yayınlanmamış) analizler, dövüşçü adıyla.
+final teamDraftAnalysesProvider = FutureProvider.autoDispose
+    .family<List<NamedDraft>, String>((ref, teamId) async {
+      ref.watch(authUserIdProvider);
+      final drafts =
+          ref
+              .watch(analysisRepositoryProvider)
+              .fetchDrafts(teamId, DateTime.now())
+            ..ignore();
+      final names = _names(ref, teamId)..ignore();
+      final resolved = await names;
+      return [
+        for (final d in await drafts)
+          NamedDraft(resolved[d.fighterId] ?? unknownFighterName, d),
+      ];
     });

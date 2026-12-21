@@ -1,20 +1,20 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:intl/intl.dart';
 
 import '../../core/theme/app_theme.dart';
 import '../../models/dashboard.dart';
-import '../../models/training_session.dart';
 import '../../providers/dashboard_provider.dart';
 import '../../providers/fighter_provider.dart';
 import '../../providers/health_provider.dart';
 import '../../providers/training_provider.dart';
 import '../../widgets/team_switcher.dart';
 import 'widgets/dashboard_card.dart';
+import 'widgets/dashboard_list_card.dart' show homeListLimit;
+import 'widgets/team_today_card.dart';
 
 /// Ana sayfada gösterilen en çok dövüşçü sayısı; gerisi S14'te ("Tümü").
-const homeStatusLimit = 5;
+const homeStatusLimit = homeListLimit;
 
 /// S06, Baş Antrenör varyantı: dövüşçü durum listesi (dikkat gerekenler üstte)
 /// ve bugünkü antrenmanlar. Aşağı çekince ikisi de yenilenir.
@@ -48,7 +48,7 @@ class HeadCoachDashboard extends ConsumerWidget {
         children: [
           _StatusCard(teamId: teamId),
           const SizedBox(height: 12),
-          _TodayCard(teamId: teamId),
+          TeamTodayCard(teamId: teamId),
         ],
       ),
     );
@@ -174,62 +174,6 @@ class _AlertChip extends StatelessWidget {
           Icon(icon, size: 14, color: color),
           const SizedBox(width: 4),
           Text(status.label, style: text.labelSmall?.copyWith(color: color)),
-        ],
-      ),
-    );
-  }
-}
-
-class _TodayCard extends ConsumerWidget {
-  const _TodayCard({required this.teamId});
-
-  final String teamId;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final text = Theme.of(context).textTheme;
-
-    return DashboardCard<List<TeamTraining>>(
-      title: 'Bugünkü antrenmanlar',
-      value: ref.watch(teamTodayTrainingProvider(teamId)),
-      onRetry: () {
-        ref.invalidate(trainingWeekProvider);
-        ref.invalidate(teamFightersProvider(teamId));
-      },
-      isEmpty: (list) => list.isEmpty,
-      emptyMessage: 'Bugün antrenman yok.',
-      data: (list) => Column(
-        children: [
-          for (final item in list)
-            InkWell(
-              onTap: () => context.go('/training/${item.session.id}'),
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(minHeight: 48),
-                child: Row(
-                  children: [
-                    Text(
-                      DateFormat('HH:mm').format(item.session.scheduledAt),
-                      style: text.titleMedium,
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Text(
-                        '${trainingTypeLabels[item.session.type] ?? item.session.type}'
-                        ' · ${item.fighterName}',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    Text(
-                      trainingStatusLabels[item.session.status] ??
-                          item.session.status,
-                      style: text.labelMedium,
-                    ),
-                  ],
-                ),
-              ),
-            ),
         ],
       ),
     );

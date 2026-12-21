@@ -126,3 +126,46 @@ class OpponentAnalysis {
     );
   }
 }
+
+/// Yayınlanmamış (taslak) analizin ana sayfadaki özeti.
+class DraftAnalysis {
+  const DraftAnalysis({
+    required this.fightId,
+    required this.fighterId,
+    required this.eventName,
+    required this.fightDate,
+    this.opponentName,
+    this.scheduledRounds = 3,
+    this.writtenRounds = 0,
+  });
+
+  final String fightId;
+  final String fighterId;
+  final String eventName;
+  final DateTime fightDate;
+  final String? opponentName;
+
+  /// Maçın planlanan raunt sayısı (3 veya 5).
+  final int scheduledRounds;
+
+  /// Analizde yazılmış raunt sayısı.
+  final int writtenRounds;
+
+  /// `opponent_analyses` + `round_analyses(count)` + `fights(...)` satırı.
+  factory DraftAnalysis.fromJson(Map<String, dynamic> json) {
+    final fight = json['fights'] as Map<String, dynamic>;
+    final opponent = fight['opponents'] as Map<String, dynamic>?;
+    final rounds = json['round_analyses'] as List<dynamic>? ?? const [];
+    return DraftAnalysis(
+      fightId: json['fight_id'] as String,
+      fighterId: fight['fighter_id'] as String,
+      eventName: fight['event_name'] as String,
+      fightDate: DateTime.parse(fight['fight_date'] as String),
+      opponentName: opponent?['full_name'] as String?,
+      scheduledRounds: fight['scheduled_rounds'] as int? ?? 3,
+      writtenRounds: rounds.isEmpty
+          ? 0
+          : (rounds.first as Map<String, dynamic>)['count'] as int? ?? 0,
+    );
+  }
+}
