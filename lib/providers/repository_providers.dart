@@ -11,6 +11,7 @@ import '../repositories/invite_repository.dart';
 import '../repositories/notification_repository.dart';
 import '../repositories/opponent_repository.dart';
 import '../repositories/profile_repository.dart';
+import '../repositories/report_repository.dart';
 import '../repositories/sparring_repository.dart';
 import '../repositories/team_repository.dart';
 import '../repositories/training_repository.dart';
@@ -71,6 +72,10 @@ final sparringRepositoryProvider = Provider<SparringRepository>(
 
 final healthRepositoryProvider = Provider<HealthRepository>(
   (ref) => HealthRepository(ref.watch(supabaseServiceProvider)),
+);
+
+final reportRepositoryProvider = Provider<ReportRepository>(
+  (ref) => ReportRepository(ref.watch(supabaseServiceProvider)),
 );
 
 final notificationRepositoryProvider = Provider<NotificationRepository>(

@@ -34,6 +34,8 @@ import 'package:roundzero/repositories/opponent_repository.dart';
 import 'package:roundzero/repositories/profile_repository.dart';
 import 'package:roundzero/repositories/team_repository.dart';
 import 'package:roundzero/models/sparring.dart';
+import 'package:roundzero/models/report.dart';
+import 'package:roundzero/repositories/report_repository.dart';
 import 'package:roundzero/repositories/sparring_repository.dart';
 import 'package:roundzero/models/training_session.dart';
 import 'package:roundzero/repositories/training_repository.dart';
@@ -518,6 +520,17 @@ class FakeCampRepository implements CampRepository {
       camps.where((c) => c.fightId == fightId).firstOrNull;
 
   @override
+  Future<List<FightCamp>> fetchFighterCamps(
+    String teamId,
+    String fighterId,
+  ) async {
+    return [
+      for (final c in camps)
+        if (c.fighterId == fighterId) c,
+    ]..sort((a, b) => b.startDate.compareTo(a.startDate));
+  }
+
+  @override
   Future<List<FightCamp>> fetchPage(
     String teamId, {
     String? status,
@@ -992,6 +1005,23 @@ class FakeHealthRepository implements HealthRepository {
   }
 }
 
+class FakeReportRepository implements ReportRepository {
+  /// Kamp kimliğine göre; yoksa boş özet.
+  final training = <String, TrainingSummary>{};
+  final sparring = <String, SparringSummary>{};
+  AppFailure? trainingFailure;
+
+  @override
+  Future<TrainingSummary> fetchTraining(String teamId, String campId) async {
+    if (trainingFailure != null) throw trainingFailure!;
+    return training[campId] ?? const TrainingSummary([]);
+  }
+
+  @override
+  Future<SparringSummary?> fetchSparring(String teamId, String campId) async =>
+      sparring[campId];
+}
+
 class FakeNotificationRepository implements NotificationRepository {
   /// Yeniden eskiye sıralı bildirimler.
   List<AppNotification> items = [];
@@ -1078,7 +1108,8 @@ class TestApp {
       sparrings = FakeSparringRepository(),
       health = FakeHealthRepository(),
       analyses = FakeAnalysisRepository(),
-      notifications = FakeNotificationRepository();
+      notifications = FakeNotificationRepository(),
+      reports = FakeReportRepository();
 
   final FakeAuthRepository auth;
   final FakeProfileRepository profiles;
@@ -1088,6 +1119,7 @@ class TestApp {
   final FakeThemeStore theme;
   final FakeOpponentRepository opponents;
   final FakeFighterRepository fighters;
+  final FakeReportRepository reports;
   final FakeCampRepository camps;
   final FakeWeightRepository weights;
   final FakeCheckinRepository checkins;
@@ -1117,6 +1149,7 @@ class TestApp {
       healthRepositoryProvider.overrideWithValue(health),
       analysisRepositoryProvider.overrideWithValue(analyses),
       notificationRepositoryProvider.overrideWithValue(notifications),
+      reportRepositoryProvider.overrideWithValue(reports),
       shareTextProvider.overrideWithValue((text) async => shared.add(text)),
     ],
   );

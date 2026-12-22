@@ -24,9 +24,9 @@ import '../../screens/notifications/notifications_screen.dart';
 import '../../screens/opponents/analysis_screen.dart';
 import '../../screens/opponents/opponent_detail_screen.dart';
 import '../../screens/opponents/opponent_list_screen.dart';
-import '../../screens/placeholder_screen.dart';
 import '../../screens/profile/profile_screen.dart';
 import '../../screens/profile/settings_screen.dart';
+import '../../screens/reports/reports_screen.dart';
 import '../../screens/sparring/sparring_detail_screen.dart';
 import '../../screens/sparring/sparring_form.dart';
 import '../../screens/sparring/sparring_screen.dart';
@@ -42,20 +42,6 @@ import '../../screens/weight/weight_screen.dart';
 import '../constants/team_role.dart';
 import 'app_shell.dart';
 import 'redirect.dart';
-
-/// Yer tutucu ekrana giden bir rota üretir.
-GoRoute _page(
-  String path,
-  String id,
-  String title, [
-  List<RouteBase> routes = const [],
-]) {
-  return GoRoute(
-    path: path,
-    builder: (_, _) => PlaceholderScreen(id: id, title: title),
-    routes: routes,
-  );
-}
 
 /// Her sekmenin kendi gezinme geçmişi vardır.
 List<RouteBase> _branchRoutes(AppTab tab) => switch (tab) {
@@ -251,7 +237,11 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (_, state) =>
             AnalysisScreen(fightId: state.pathParameters['id']!),
       ),
-      _page('/reports', 'S32', 'Raporlar'),
+      GoRoute(
+        path: '/reports',
+        builder: (_, state) =>
+            ReportsScreen(fighterId: state.uri.queryParameters['fighter']),
+      ),
       StatefulShellRoute.indexedStack(
         builder: (_, _, shell) => AppShell(shell: shell),
         branches: [

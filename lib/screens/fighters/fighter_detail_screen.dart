@@ -82,6 +82,11 @@ class FighterDetailScreen extends ConsumerWidget {
           icon: const Icon(Icons.fitness_center),
           label: const Text('Antrenmanlar'),
         ),
+        OutlinedButton.icon(
+          onPressed: () => context.push('/reports?fighter=${fighter.userId}'),
+          icon: const Icon(Icons.assessment_outlined),
+          label: const Text('Raporlar'),
+        ),
         if (sparring)
           OutlinedButton.icon(
             onPressed: () => context.go('/sparring?fighter=${fighter.userId}'),
@@ -110,10 +115,7 @@ class _ActiveCamp extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final canCreate =
         ref.watch(permissionsProvider).value?.can('camps', 'create') ?? false;
-    final provider = activeCampProvider((
-      teamId: teamId,
-      fighterId: fighterId,
-    ));
+    final provider = activeCampProvider((teamId: teamId, fighterId: fighterId));
 
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 12),

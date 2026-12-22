@@ -47,7 +47,14 @@ class HomeScreen extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(
         title: const TeamSwitcher(),
-        actions: const [NotificationBell()],
+        actions: [
+          IconButton(
+            tooltip: 'Raporlar',
+            icon: const Icon(Icons.assessment_outlined),
+            onPressed: () => context.push('/reports'),
+          ),
+          const NotificationBell(),
+        ],
       ),
       body: SafeArea(
         child: Padding(

@@ -67,6 +67,25 @@ class CampRepository {
     }
   }
 
+  /// Dövüşçünün bütün kampları (rapor kamp seçimi), yeniden eskiye.
+  Future<List<FightCamp>> fetchFighterCamps(
+    String teamId,
+    String fighterId,
+  ) async {
+    try {
+      final rows = await _service.client
+          .from('fight_camps')
+          .select('$_columns, weight_targets(*)')
+          .eq('team_id', teamId)
+          .eq('fighter_id', fighterId)
+          .order('start_date', ascending: false)
+          .order('id', ascending: true);
+      return [for (final row in rows) FightCamp.fromJson(row)];
+    } catch (error) {
+      throw failure(error);
+    }
+  }
+
   /// Kamp detayı (hedefleriyle). Yoksa veya görme yetkisi yoksa `null`.
   Future<FightCamp?> fetchById(String teamId, String id) async {
     try {

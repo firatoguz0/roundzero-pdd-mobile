@@ -783,6 +783,51 @@ insert into tap (line) select is(
   (select count(*) from pg_publication_tables where pubname = 'supabase_realtime' and tablename = 'notifications'), 1::bigint,
   'SEC-34 canlı sayaç için tablo Realtime yayınında');
 
+-- ── SEC-35 Rapor view'ları kampın tarih aralığıyla sayar (0017) ────────
+-- Yalnız test takımının kayıtları silinip camp_id'siz yeniden eklenir.
+reset role;
+delete from public.sparring_sessions where team_id = 'aaaaaaaa-0000-4000-8000-000000000001';
+delete from public.training_sessions where team_id = 'aaaaaaaa-0000-4000-8000-000000000001';
+insert into public.training_sessions (team_id, fighter_id, type, title, scheduled_at, duration_min, status, rpe)
+select 'aaaaaaaa-0000-4000-8000-000000000001', '00000000-0000-4000-8000-000000000004',
+       'wrestling', 'Rapor', now() + v.shift, 60, v.status, v.rpe
+from (values (interval '0', 'completed', 5), (interval '0', 'missed', null),
+             (interval '-20 days', 'completed', 9)) v(shift, status, rpe);
+insert into public.sparring_sessions (id, team_id, fighter_id, session_date, partner_name, intensity)
+values ('70000000-0000-4000-8000-0000000000e1', 'aaaaaaaa-0000-4000-8000-000000000001',
+        '00000000-0000-4000-8000-000000000004', current_date, 'Aralık içi', 'light'),
+       ('70000000-0000-4000-8000-0000000000e2', 'aaaaaaaa-0000-4000-8000-000000000001',
+        '00000000-0000-4000-8000-000000000004', current_date - 20, 'Aralık dışı', 'light');
+insert into public.sparring_rounds (sparring_id, round_no, strikes_landed, strikes_absorbed)
+values ('70000000-0000-4000-8000-0000000000e1', 1, 10, 4),
+       ('70000000-0000-4000-8000-0000000000e1', 2, 5, 8),
+       ('70000000-0000-4000-8000-0000000000e2', 1, 50, 0);
+
+select pg_temp.login('00000000-0000-4000-8000-000000000004');
+insert into tap (line) select results_eq($q$
+  select sum(completed)::int, sum(missed)::int, sum(weekly_load)::int from public.v_training_summary
+  where camp_id = '30000000-0000-4000-8000-000000000004'
+$q$, $q$values (1, 1, 300)$q$, 'SEC-35 antrenman özeti yalnız kamp aralığını sayar (camp_id boş)');
+insert into tap (line) select results_eq($q$
+  select round_count::int, strike_diff::int from public.v_sparring_summary
+  where camp_id = '30000000-0000-4000-8000-000000000004'
+$q$, $q$values (2, 3)$q$, 'SEC-35 sparring özeti yalnız kamp aralığını sayar');
+select pg_temp.login('00000000-0000-4000-8000-000000000003');
+insert into tap (line) select is(
+  (select count(*) from public.v_sparring_summary where camp_id = '30000000-0000-4000-8000-000000000004'), 0::bigint,
+  'SEC-35 fizyo sparring özetini göremez');
+insert into tap (line) select is(
+  (select count(*) from public.v_training_summary where camp_id = '30000000-0000-4000-8000-000000000004'), 1::bigint,
+  'SEC-35 fizyo antrenman özetini görür');
+select pg_temp.login('00000000-0000-4000-8000-000000000006');
+insert into tap (line) select is(
+  (select count(*) from public.v_training_summary where camp_id = '30000000-0000-4000-8000-000000000004')
+  + (select count(*) from public.v_sparring_summary where camp_id = '30000000-0000-4000-8000-000000000004'), 0::bigint,
+  'SEC-35 başka takım rapor özeti göremez');
+select pg_temp.login(null);
+insert into tap (line) select throws_ok($q$select * from public.v_training_summary$q$, '42501', null,
+  'SEC-35 oturumsuz rapor okuyamaz');
+
 -- ── Rapor ──────────────────────────────────────────────────────────────
 reset role;
 do $$
