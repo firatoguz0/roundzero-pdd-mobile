@@ -108,7 +108,7 @@ Kamp detayındaki Antrenman ve Sparring sekmeleri dövüşçünün tüm kayıtla
 - [x] Adım 4: S05'teki "Çıkış yap" kalıcı; telefon takım üyelerine görünür, rıza zamanı gizli (`0006`, `0008`)
 
 - [x] Adım 12'de: verileri CSV olarak indirme (karar 16.12.2026) yerine kamp raporu PDF olarak indirilir (karar 22.12.2026, adım 12 (e))
-- [ ] `.order(...)` yönü yazılmamış sorgular azalan sırada gelir (paketin varsayılanı): `team_repository` (üyelikler, üyeler), `training_repository.fetchWeek`, `health_repository` (bölgeler, sakatlık güncellemeleri), `profile_repository` (siklet), `checkin_repository`. Kod yorumlarıyla çelişenler düzeltilecek
+- [x] Yönü yazılmamış sorgular azalan sırada geliyordu (paketin varsayılanı); bütün `.order(...)` çağrılarına yön yazıldı, `repository_order_test.dart` gerçek isteği denetler (387 test, analyze temiz, 22.12.2026, commit `d1d85c5`)
 - [ ] Tasarım kısmında görsel kimlik (istek 16.12.2026): logo (sekizgen kafes) ve uygulama simgesi, kafes deseni, eldiven görseli. Logo henüz yok. Önce `docs/05`, sonra kod; yeni paket gerekirse onay alınır
 
 ## Bilinmesi gerekenler
