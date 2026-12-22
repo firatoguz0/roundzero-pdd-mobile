@@ -66,6 +66,30 @@ class SparringRepository {
     }
   }
 
+  /// Dövüşçünün [from]–[to] günlerindeki (uçlar dahil) bütün kayıtları,
+  /// yeniden eskiye (kamp raporu).
+  Future<List<SparringSession>> fetchRange(
+    String teamId,
+    String fighterId,
+    DateTime from,
+    DateTime to,
+  ) async {
+    try {
+      final rows = await _service.client
+          .from('sparring_sessions')
+          .select(_columns)
+          .eq('team_id', teamId)
+          .eq('fighter_id', fighterId)
+          .gte('session_date', isoDate(from))
+          .lte('session_date', isoDate(to))
+          .order('session_date', ascending: false)
+          .order('id');
+      return [for (final row in rows) SparringSession.fromJson(row)];
+    } catch (error) {
+      throw failure(error);
+    }
+  }
+
   /// Yoksa veya görme yetkisi yoksa `null`.
   Future<SparringSession?> fetchById(String teamId, String id) async {
     try {
@@ -166,7 +190,9 @@ class SparringRepository {
       throw failure(error);
     }
     if (rows.isEmpty) {
-      throw const AppFailure('Kayıt bulunamadı ya da bu işlem için yetkin yok.');
+      throw const AppFailure(
+        'Kayıt bulunamadı ya da bu işlem için yetkin yok.',
+      );
     }
   }
 

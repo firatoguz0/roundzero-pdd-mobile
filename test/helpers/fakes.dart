@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -668,6 +669,20 @@ class FakeTrainingRepository implements TrainingRepository {
       .toList();
 
   @override
+  Future<List<TrainingSession>> fetchRange(
+    String teamId,
+    String fighterId,
+    DateTime from,
+    DateTime to,
+  ) async => [
+    for (final s in sessions)
+      if (s.fighterId == fighterId &&
+          !s.isCancelled &&
+          withinCamp(s.scheduledAt, from, to))
+        s,
+  ];
+
+  @override
   Future<TrainingSession?> fetchById(String teamId, String id) async =>
       sessions.where((s) => s.id == id).firstOrNull;
 
@@ -735,6 +750,23 @@ class FakeSparringRepository implements SparringRepository {
         .skip(offset)
         .take(sparringPageSize)
         .toList();
+  }
+
+  /// Kaç kez okunduğu: rolün görmediği bölüm sorgulanmamalı.
+  var rangeFetches = 0;
+
+  @override
+  Future<List<SparringSession>> fetchRange(
+    String teamId,
+    String fighterId,
+    DateTime from,
+    DateTime to,
+  ) async {
+    rangeFetches++;
+    return [
+      for (final s in sessions)
+        if (s.fighterId == fighterId && withinCamp(s.date, from, to)) s,
+    ];
   }
 
   @override
@@ -1140,6 +1172,13 @@ class TestApp {
   final FakeNotificationRepository notifications;
   final shared = <String>[];
 
+  /// İndirilen raporların içeriği ve dosya adları (PDF gerçekten çizilmez).
+  final pdfReports = <CampReportData>[];
+  final savedFiles = <String>[];
+
+  /// Kayıt yeri seçmekten vazgeçildi.
+  var cancelSave = false;
+
   late final ProviderContainer container = ProviderContainer(
     retry: (_, _) => null,
     overrides: [
@@ -1161,6 +1200,15 @@ class TestApp {
       notificationRepositoryProvider.overrideWithValue(notifications),
       reportRepositoryProvider.overrideWithValue(reports),
       shareTextProvider.overrideWithValue((text) async => shared.add(text)),
+      reportPdfProvider.overrideWithValue((data) async {
+        pdfReports.add(data);
+        return Uint8List(0);
+      }),
+      savePdfProvider.overrideWithValue((bytes, name) async {
+        if (cancelSave) return false;
+        savedFiles.add(name);
+        return true;
+      }),
     ],
   );
 

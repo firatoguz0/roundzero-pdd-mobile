@@ -1,6 +1,8 @@
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:share_plus/share_plus.dart';
 
+import '../models/report.dart';
 import '../repositories/analysis_repository.dart';
 import '../repositories/auth_repository.dart';
 import '../repositories/camp_repository.dart';
@@ -17,6 +19,8 @@ import '../repositories/team_repository.dart';
 import '../repositories/training_repository.dart';
 import '../repositories/weight_repository.dart';
 import '../services/active_team_store.dart';
+import '../services/pdf_saver.dart';
+import '../services/report_pdf.dart';
 import '../services/supabase_service.dart';
 import '../services/theme_store.dart';
 
@@ -95,5 +99,22 @@ final shareTextProvider = Provider<Future<void> Function(String text)>(
   (ref) =>
       (text) => SharePlus.instance.share(ShareParams(text: text)),
 );
+
+/// PDF dosyasını telefona kaydeder (testlerde sahtesi kullanılır).
+final savePdfProvider =
+    Provider<Future<bool> Function(Uint8List bytes, String name)>(
+      (ref) => savePdf,
+    );
+
+/// Kamp raporunu PDF'e çevirir; yazı tipi uygulamanın içindedir.
+final reportPdfProvider =
+    Provider<Future<Uint8List> Function(CampReportData data)>(
+      (ref) =>
+          (data) async => buildReportPdf(
+            data,
+            regular: await rootBundle.load('assets/fonts/Roboto-Regular.ttf'),
+            bold: await rootBundle.load('assets/fonts/Roboto-Bold.ttf'),
+          ),
+    );
 
 final themeStoreProvider = Provider<ThemeStore>((ref) => const ThemeStore());

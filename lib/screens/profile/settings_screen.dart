@@ -23,6 +23,13 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   bool _busy = false;
   String? _error;
 
+  /// Ayrılma ve silme pencerelerindeki hatırlatma (FR-38).
+  ({String hint, String label, VoidCallback open}) get _reportsLink => (
+    hint: 'Kamp raporlarını saklamak istersen önce PDF olarak indir.',
+    label: 'Raporlar',
+    open: () => context.push('/reports'),
+  );
+
   Future<void> _leave(String teamId, String teamName) async {
     setState(() {
       _busy = true;
@@ -44,7 +51,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     setState(() => _busy = false);
     final ok = await confirmAction(
       context,
-      title: outcome == LeaveOutcome.deleteTeam ? 'Takımı sil' : 'Takımdan ayrıl',
+      title: outcome == LeaveOutcome.deleteTeam
+          ? 'Takımı sil'
+          : 'Takımdan ayrıl',
       message: switch (outcome) {
         LeaveOutcome.leave =>
           '$teamName takımından ayrılacaksın. Geri dönmek için yeni davet '
@@ -58,6 +67,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               'kalıcı olarak silinecek. Bu işlem geri alınamaz.',
       },
       confirmLabel: outcome == LeaveOutcome.deleteTeam ? 'Takımı sil' : 'Ayrıl',
+      link: _reportsLink,
     );
     if (!ok || !mounted) return;
     setState(() {
@@ -83,6 +93,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           'Profilin, takım üyeliklerin ve sana ait sportif ve sağlık kayıtları '
           'silinecek.',
       confirmLabel: 'Devam',
+      link: _reportsLink,
     );
     if (!first || !mounted) return;
     final second = await confirmAction(

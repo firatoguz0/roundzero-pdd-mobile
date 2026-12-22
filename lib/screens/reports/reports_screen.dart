@@ -12,6 +12,7 @@ import '../../providers/team_provider.dart';
 import '../../widgets/async_view.dart';
 import '../../widgets/empty_state.dart';
 import 'report_sections.dart';
+import 'download_report_button.dart';
 
 /// S32 — Kamp raporu. Takım rolleri dövüşçü ve kamp seçer; dövüşçü yalnız
 /// kendi kamplarını (ayrıldığı takımlar dahil, FR-35) görür. Takımsız kullanıcı
@@ -91,18 +92,23 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
           currentTeamId: teamId,
           emptyMessage: 'Bu dövüşçünün kampı yok.',
           header: [picker],
+          fighterName: fighters
+              .firstWhere((f) => f.userId == selected)
+              .fullName,
         );
       },
     );
   }
 
   /// [header] kamp seçiminin üstünde kalan alanlardır (dövüşçü seçimi).
+  /// [fighterName] yoksa rapor oturum açık dövüşçünündür.
   Widget _camps({
     required TeamRole role,
     required FutureProvider<List<FightCamp>> provider,
     required String? currentTeamId,
     required String emptyMessage,
     List<Widget> header = const [],
+    String? fighterName,
   }) {
     const gap = SizedBox(height: 12);
     final camps = ref.watch(provider);
@@ -152,6 +158,14 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
               ),
           ],
           onChanged: (value) => setState(() => _campId = value),
+        ),
+        gap,
+        DownloadReportButton(
+          key: ValueKey('pdf-${camp.id}'),
+          role: role,
+          teamId: camp.teamId ?? currentTeamId!,
+          camp: camp,
+          fighterName: fighterName,
         ),
         gap,
         ReportSections(

@@ -8,6 +8,8 @@ import 'package:roundzero/models/fighter.dart';
 import 'package:roundzero/models/fighter_profile.dart';
 import 'package:roundzero/models/pain_report.dart';
 import 'package:roundzero/models/report.dart';
+import 'package:roundzero/models/sparring.dart';
+import 'package:roundzero/models/training_session.dart';
 import 'package:roundzero/models/weight_log.dart';
 import 'package:roundzero/screens/weight/weight_chart.dart';
 
@@ -152,9 +154,7 @@ void main() {
         tester,
         arrange: (app) {
           _fill(app);
-          app.camps.camps = [
-            _camp('c1', teamId: 'eski', teamName: 'Takım A'),
-          ];
+          app.camps.camps = [_camp('c1', teamId: 'eski', teamName: 'Takım A')];
         },
       );
       await tester.tap(find.text('Geçmiş kayıtlarım'));
@@ -282,6 +282,161 @@ void main() {
       expect((sparring.avgRating, sparring.strikeDiff), (null, -4));
       expect(formatDecimal(6.75), '6,8');
       expect(formatDecimal(null), '–');
+    });
+  });
+
+  group('PDF indir (FR-38)', () {
+    Future<void> download(WidgetTester tester) async {
+      await tester.tap(find.text('PDF indir'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('İndir'));
+      await tester.pumpAndSettle();
+    }
+
+    void fillAll(TestApp app) {
+      _fill(app);
+      TrainingSession session(String id, DateTime at, {String? status}) =>
+          TrainingSession(
+            id: id,
+            version: 1,
+            fighterId: 'u1',
+            type: 'bjj',
+            title: 'Yer',
+            scheduledAt: at,
+            durationMin: 60,
+            status: status ?? 'completed',
+          );
+      app.trainings.sessions = [
+        session('t1', DateTime(2026, 12, 2, 18)),
+        session('t2', DateTime(2026, 12, 3, 18), status: 'cancelled'),
+        // Kamptan önce.
+        session('t3', DateTime(2026, 11, 3, 18)),
+      ];
+      app.sparrings.sessions = [
+        SparringSession(
+          id: 's1',
+          version: 1,
+          fighterId: 'u1',
+          date: DateTime(2026, 12, 4),
+          partnerName: 'Can Ak',
+          intensity: 'light',
+        ),
+      ];
+    }
+
+    testWidgets('Baş Antrenör: önce uyarı, dosyada kampın bütün bölümleri', (
+      tester,
+    ) async {
+      final app = await _open(tester, TeamRole.headCoach, arrange: fillAll);
+      await tester.tap(find.text('PDF indir'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('sağlık verileri'), findsOneWidget);
+      await tester.tap(find.text('Vazgeç'));
+      await tester.pumpAndSettle();
+      expect(app.savedFiles, isEmpty);
+
+      await download(tester);
+      final data = app.pdfReports.single;
+      expect(app.savedFiles.single, startsWith('kamp-raporu-ayse-kara-'));
+      expect(data.fighterName, 'Ayşe Kara');
+      expect(data.camp.id, 'c1');
+      expect(data.training.completed, 3);
+      expect([for (final t in data.trainings) t.id], ['t1']);
+      expect(data.sparring!.roundCount, 12);
+      expect(data.sparrings, hasLength(1));
+      expect([for (final w in data.weights!) w.id], ['w1']);
+      expect(data.checkins, hasLength(2));
+      expect(data.pains, isEmpty);
+      expect([for (final i in data.injuries!) i.id], ['i1']);
+    });
+
+    testWidgets('Branş Antrenörünün dosyasında kilo ve sağlık yok', (
+      tester,
+    ) async {
+      final app = await _open(
+        tester,
+        TeamRole.assistantCoach,
+        arrange: fillAll,
+      );
+      final logFetches = app.weights.logFetches;
+      await download(tester);
+      final data = app.pdfReports.single;
+      expect(data.sparrings, hasLength(1));
+      expect(data.weights, isNull);
+      expect(data.checkins, isNull);
+      expect(data.pains, isNull);
+      expect(data.injuries, isNull);
+      expect(app.weights.logFetches, logFetches);
+    });
+
+    testWidgets('Fizyo\'nun dosyasında sparring yok', (tester) async {
+      final app = await _open(tester, TeamRole.physio, arrange: fillAll);
+      await download(tester);
+      final data = app.pdfReports.single;
+      expect(data.sparring, isNull);
+      expect(data.sparrings, isNull);
+      expect(data.weights, hasLength(1));
+      expect(app.sparrings.rangeFetches, 0);
+    });
+
+    testWidgets('takımsız dövüşçü kendi raporunu adı ve takımıyla indirir', (
+      tester,
+    ) async {
+      final app = await _openTeamless(
+        tester,
+        arrange: (app) {
+          _fill(app);
+          app.camps.camps = [_camp('c1', teamId: 'eski', teamName: 'Takım A')];
+        },
+      );
+      await tester.tap(find.text('Geçmiş kayıtlarım'));
+      await tester.pumpAndSettle();
+      await download(tester);
+      final data = app.pdfReports.single;
+      expect(data.fighterName, 'Emre Kaya');
+      expect(data.teamName, 'Takım A');
+    });
+
+    testWidgets('kaydedilince bildirir, vazgeçilince bildirmez', (
+      tester,
+    ) async {
+      final app = await _open(tester, TeamRole.headCoach, arrange: fillAll);
+      app.cancelSave = true;
+      await download(tester);
+      expect(find.text('PDF kaydedildi'), findsNothing);
+      expect(find.text('PDF indir'), findsOneWidget);
+
+      app.cancelSave = false;
+      await download(tester);
+      expect(find.text('PDF kaydedildi'), findsOneWidget);
+    });
+
+    testWidgets('veri okunamazsa dosya inmez, hata yazar', (tester) async {
+      final app = await _open(tester, TeamRole.headCoach, arrange: fillAll);
+      app.health.painFailure = const AppFailure('Bağlantı yok.');
+      await download(tester);
+      expect(find.text('Bağlantı yok.'), findsOneWidget);
+      expect(app.savedFiles, isEmpty);
+
+      app.health.painFailure = null;
+      await download(tester);
+      expect(find.text('Bağlantı yok.'), findsNothing);
+      expect(app.savedFiles, hasLength(1));
+    });
+
+    testWidgets('hesap silme penceresi raporlara götürür, hesap silinmez', (
+      tester,
+    ) async {
+      await _openTeamless(tester);
+      await tester.tap(find.text('Ayarlar'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Hesabı sil'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('önce PDF olarak indir'), findsOneWidget);
+      await tester.tap(find.widgetWithText(TextButton, 'Raporlar'));
+      await tester.pumpAndSettle();
+      expect(find.widgetWithText(AppBar, 'Geçmiş kayıtlarım'), findsOneWidget);
+      expect(find.text('Emin misin?'), findsNothing);
     });
   });
 

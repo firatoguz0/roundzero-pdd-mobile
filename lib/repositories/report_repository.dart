@@ -17,7 +17,8 @@ class ReportRepository {
           .select('week_start, completed, missed, weekly_load')
           .eq('team_id', teamId)
           .eq('camp_id', campId)
-          .order('week_start');
+          // Paketin varsayılanı azalan sıradır.
+          .order('week_start', ascending: true);
       return TrainingSummary([
         for (final row in rows) TrainingWeek.fromJson(row),
       ]);

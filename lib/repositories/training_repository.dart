@@ -32,6 +32,33 @@ class TrainingRepository {
     }
   }
 
+  /// Dövüşçünün [from]–[to] günlerindeki (uçlar dahil) iptal edilmemiş
+  /// antrenmanları, yeniden eskiye (kamp raporu).
+  Future<List<TrainingSession>> fetchRange(
+    String teamId,
+    String fighterId,
+    DateTime from,
+    DateTime to,
+  ) async {
+    try {
+      final start = DateTime(from.year, from.month, from.day);
+      final end = DateTime(to.year, to.month, to.day + 1);
+      final rows = await _service.client
+          .from('training_sessions')
+          .select()
+          .eq('team_id', teamId)
+          .eq('fighter_id', fighterId)
+          .neq('status', 'cancelled')
+          .gte('scheduled_at', start.toUtc().toIso8601String())
+          .lt('scheduled_at', end.toUtc().toIso8601String())
+          .order('scheduled_at', ascending: false)
+          .order('id');
+      return [for (final row in rows) TrainingSession.fromJson(row)];
+    } catch (error) {
+      throw failure(error);
+    }
+  }
+
   /// Yoksa veya görme yetkisi yoksa `null`.
   Future<TrainingSession?> fetchById(String teamId, String id) async {
     try {
