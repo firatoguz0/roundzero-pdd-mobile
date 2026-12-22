@@ -6,7 +6,6 @@ import '../../core/errors/app_failure.dart';
 import '../../models/fight_camp.dart';
 import '../../providers/active_role_provider.dart';
 import '../../providers/auth_provider.dart';
-import '../../providers/camp_provider.dart' show FighterKey;
 import '../../providers/fighter_provider.dart';
 import '../../providers/report_provider.dart';
 import '../../providers/team_provider.dart';
@@ -15,7 +14,8 @@ import '../../widgets/empty_state.dart';
 import 'report_sections.dart';
 
 /// S32 — Kamp raporu. Takım rolleri dövüşçü ve kamp seçer; dövüşçü yalnız
-/// kendi kamplarını görür. Salt okunur, her bölüm ayrı yüklenir.
+/// kendi kamplarını (ayrıldığı takımlar dahil, FR-35) görür. Takımsız kullanıcı
+/// S05'ten buraya girer. Salt okunur, her bölüm ayrı yüklenir.
 class ReportsScreen extends ConsumerStatefulWidget {
   const ReportsScreen({super.key, this.fighterId});
 
@@ -36,22 +36,27 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
     final role = ref.watch(activeRoleProvider);
     final userId = ref.watch(authUserIdProvider);
     final teamId = team.value?.teamId;
+    final teamless = ref.watch(membershipsProvider).value?.isEmpty ?? false;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Raporlar')),
+      appBar: AppBar(title: Text(teamless ? 'Geçmiş kayıtlarım' : 'Raporlar')),
       body: SafeArea(
-        child: teamId == null || role == null || userId == null
-            ? Center(
-                child: team.isLoading
-                    ? const CircularProgressIndicator()
-                    : const Text('Takım yok.'),
-              )
-            : role == TeamRole.fighter
-            ? _camps(role, (teamId: teamId, fighterId: userId), const [])
+        child: userId != null && (teamless || role == TeamRole.fighter)
+            ? _ownCamps(userId, teamId)
+            : teamId == null || role == null
+            ? const Center(child: CircularProgressIndicator())
             : _forTeam(role, teamId),
       ),
     );
   }
+
+  /// Dövüşçünün kendi kampları, hangi takımda olursa olsun.
+  Widget _ownCamps(String userId, String? currentTeamId) => _camps(
+    role: TeamRole.fighter,
+    provider: ownCampsProvider(userId),
+    currentTeamId: currentTeamId,
+    emptyMessage: 'Henüz kampın yok.',
+  );
 
   Widget _forTeam(TeamRole role, String teamId) {
     final provider = teamFightersProvider(teamId);
@@ -80,16 +85,29 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
             _campId = null;
           }),
         );
-        return _camps(role, (teamId: teamId, fighterId: selected), [picker]);
+        return _camps(
+          role: role,
+          provider: reportCampsProvider((teamId: teamId, fighterId: selected)),
+          currentTeamId: teamId,
+          emptyMessage: 'Bu dövüşçünün kampı yok.',
+          header: [picker],
+        );
       },
     );
   }
 
   /// [header] kamp seçiminin üstünde kalan alanlardır (dövüşçü seçimi).
-  Widget _camps(TeamRole role, FighterKey key, List<Widget> header) {
+  Widget _camps({
+    required TeamRole role,
+    required FutureProvider<List<FightCamp>> provider,
+    required String? currentTeamId,
+    required String emptyMessage,
+    List<Widget> header = const [],
+  }) {
     const gap = SizedBox(height: 12);
-    final provider = reportCampsProvider(key);
     final camps = ref.watch(provider);
+    // Ayrılınan takımın kampında takım adı da yazılır.
+    bool other(FightCamp c) => c.teamName != null && c.teamId != currentTeamId;
 
     List<Widget> body() {
       final list = camps.value;
@@ -110,9 +128,9 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
         ];
       }
       if (list.isEmpty) {
-        return const [EmptyState(message: 'Bu dövüşçünün kampı yok.')];
+        return [EmptyState(message: emptyMessage)];
       }
-      final camp = _selectedCamp(list);
+      final camp = _selectedCamp(list, currentTeamId);
       return [
         DropdownButtonFormField<String>(
           key: ValueKey('camp-${camp.id}'),
@@ -124,7 +142,11 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
               DropdownMenuItem(
                 value: c.id,
                 child: Text(
-                  '${c.eventName} · ${campStatusLabels[c.status] ?? c.status}',
+                  [
+                    c.eventName,
+                    campStatusLabels[c.status] ?? c.status,
+                    if (other(c)) c.teamName!,
+                  ].join(' · '),
                   overflow: TextOverflow.ellipsis,
                 ),
               ),
@@ -132,14 +154,20 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
           onChanged: (value) => setState(() => _campId = value),
         ),
         gap,
-        ReportSections(role: role, teamId: key.teamId, camp: camp),
+        ReportSections(
+          role: role,
+          // Sorgular kampın kendi takımıyla yapılır.
+          teamId: camp.teamId ?? currentTeamId!,
+          camp: camp,
+          showTeam: other(camp),
+        ),
       ];
     }
 
     return RefreshIndicator(
       onRefresh: () async {
         ref.invalidate(provider);
-        invalidateReport(ref, key);
+        invalidateReport(ref);
         await ref.read(provider.future).catchError((_) => <FightCamp>[]);
       },
       child: ListView(
@@ -153,13 +181,17 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
     );
   }
 
-  /// Seçilen kamp; yoksa aktif kamp, o da yoksa en yeni kamp.
-  FightCamp _selectedCamp(List<FightCamp> camps) {
+  /// Seçilen kamp; yoksa şu anki takımın aktif kampı, o da yoksa en yeni kamp.
+  /// (Ayrılınan takımda aktif kalmış bir kamp öne geçmez.)
+  FightCamp _selectedCamp(List<FightCamp> camps, String? currentTeamId) {
     for (final c in camps) {
       if (c.id == _campId) return c;
     }
     for (final c in camps) {
-      if (c.status == 'active') return c;
+      if (c.status == 'active' &&
+          (c.teamId ?? currentTeamId) == currentTeamId) {
+        return c;
+      }
     }
     return camps.first;
   }

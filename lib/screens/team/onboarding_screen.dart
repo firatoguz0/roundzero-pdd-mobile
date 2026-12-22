@@ -14,9 +14,9 @@ import '../../widgets/sign_out_button.dart';
 /// S05 — Takım kur / Koda katıl.
 ///
 /// İki yol vardır: davet koduyla katılmak (rol kodun rolüdür) veya yeni takım
-/// kurmak (kuran Baş Antrenör olur). Takımsız kullanıcı Ayarlar'a giremediği
-/// için çıkış düğmesi burada kalıcıdır; takımı olan kullanıcı "Takım ekle" ile
-/// gelmişse geri okuyla döner.
+/// kurmak (kuran Baş Antrenör olur). Takımsız kullanıcı buradan geçmiş
+/// kayıtlarına (FR-35) ve Ayarlar'a girer, çıkış yapar; takımı olan kullanıcı
+/// "Takım ekle" ile gelmişse geri okuyla döner.
 class OnboardingScreen extends ConsumerStatefulWidget {
   const OnboardingScreen({super.key});
 
@@ -193,6 +193,27 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                   ],
                   if (!hasTeam) ...[
                     const SizedBox(height: 32),
+                    Wrap(
+                      alignment: WrapAlignment.center,
+                      spacing: 8,
+                      children: [
+                        TextButton.icon(
+                          onPressed: _busy
+                              ? null
+                              : () => context.push('/reports'),
+                          icon: const Icon(Icons.history),
+                          label: const Text('Geçmiş kayıtlarım'),
+                        ),
+                        TextButton.icon(
+                          onPressed: _busy
+                              ? null
+                              : () => context.push('/settings'),
+                          icon: const Icon(Icons.settings_outlined),
+                          label: const Text('Ayarlar'),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 8),
                     const SignOutButton(),
                   ],
                 ],

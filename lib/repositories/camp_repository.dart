@@ -86,6 +86,27 @@ class CampRepository {
     }
   }
 
+  /// Dövüşçünün bütün takımlardaki kendi kampları, yeniden eskiye. Ayrıldığı
+  /// takımların kayıtlarını RLS'in "kendi kaydı" kuralı açar (FR-35).
+  Future<List<FightCamp>> fetchOwnCamps(String fighterId) async {
+    try {
+      // `fight_camps`'ın `teams`'e doğrudan bağlantısı yoktur (takıma maç
+      // üzerinden bağlanır), bu yüzden takım adı `fights` içinden alınır.
+      final rows = await _service.client
+          .from('fight_camps')
+          .select(
+            '*, fights(*, opponents(full_name), teams(name)), '
+            'weight_targets(*)',
+          )
+          .eq('fighter_id', fighterId)
+          .order('start_date', ascending: false)
+          .order('id', ascending: true);
+      return [for (final row in rows) FightCamp.fromJson(row)];
+    } catch (error) {
+      throw failure(error);
+    }
+  }
+
   /// Kamp detayı (hedefleriyle). Yoksa veya görme yetkisi yoksa `null`.
   Future<FightCamp?> fetchById(String teamId, String id) async {
     try {

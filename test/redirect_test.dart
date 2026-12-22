@@ -42,8 +42,13 @@ void main() {
     expect(computeRedirect(recovery, '/login'), '/forgot');
   });
 
-  test('takımsız kullanıcı yalnız /onboarding\'e gider', () {
-    expect(computeRedirect(noTeam, '/onboarding'), isNull);
+  test('takımsız kullanıcı yalnız S05, geçmiş kayıtları ve Ayarlar\'ı açar', () {
+    for (final path in ['/onboarding', '/reports', '/settings']) {
+      expect(computeRedirect(noTeam, path), isNull, reason: path);
+    }
+    for (final path in ['/notifications', '/health/restrictions', '/daily']) {
+      expect(computeRedirect(noTeam, path), '/onboarding', reason: path);
+    }
     expect(computeRedirect(noTeam, '/home'), '/onboarding');
     expect(computeRedirect(noTeam, '/login'), '/onboarding');
     expect(computeRedirect(noTeam, '/'), '/onboarding');

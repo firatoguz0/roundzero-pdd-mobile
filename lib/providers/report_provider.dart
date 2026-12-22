@@ -25,6 +25,13 @@ final reportCampsProvider = FutureProvider.autoDispose
           .fetchFighterCamps(key.teamId, key.fighterId);
     });
 
+/// Dövüşçünün kamp seçimi: bütün takımlardaki kendi kampları (FR-35).
+final ownCampsProvider = FutureProvider.autoDispose
+    .family<List<FightCamp>, String>((ref, fighterId) {
+      ref.watch(authUserIdProvider);
+      return ref.watch(campRepositoryProvider).fetchOwnCamps(fighterId);
+    });
+
 final trainingReportProvider = FutureProvider.autoDispose
     .family<TrainingSummary, CampKey>((ref, key) {
       ref.watch(authUserIdProvider);

@@ -18,9 +18,9 @@ import '../weight/weight_chart.dart';
 import 'report_charts.dart';
 
 /// Raporu yenilemek için: kamp listesi dışındaki kaynakları geçersiz kılar.
-void invalidateReport(WidgetRef ref, FighterKey key) {
-  ref.invalidate(weightLogsProvider(key));
-  ref.invalidate(injuriesProvider(key.teamId));
+void invalidateReport(WidgetRef ref) {
+  ref.invalidate(weightLogsProvider);
+  ref.invalidate(injuriesProvider);
   ref.invalidate(trainingReportProvider);
   ref.invalidate(sparringReportProvider);
   ref.invalidate(checkinReportProvider);
@@ -34,11 +34,17 @@ class ReportSections extends ConsumerWidget {
     required this.role,
     required this.teamId,
     required this.camp,
+    this.showTeam = false,
   });
 
   final TeamRole role;
+
+  /// Kampın takımı (sorgular bununla yapılır).
   final String teamId;
   final FightCamp camp;
+
+  /// Ayrılınan takımın kampında takım adı başlıkta yazar.
+  final bool showTeam;
 
   bool _inCamp(DateTime date) =>
       !date.isBefore(camp.startDate) && !date.isAfter(camp.endDate);
@@ -48,7 +54,7 @@ class ReportSections extends ConsumerWidget {
     const gap = SizedBox(height: 12);
     final FighterKey fighter = (teamId: teamId, fighterId: camp.fighterId);
     final CampKey campKey = (teamId: teamId, campId: camp.id);
-    final sections = <Widget>[_CampHeader(camp: camp)];
+    final sections = <Widget>[_CampHeader(camp: camp, showTeam: showTeam)];
 
     if (canSeeBodyReport(role)) {
       final weights = weightLogsProvider(fighter);
@@ -146,11 +152,12 @@ class ReportSections extends ConsumerWidget {
   }
 }
 
-/// Maç, rakip, tarih aralığı ve varsa sonuç.
+/// Maç, rakip, tarih aralığı, varsa takım ve sonuç.
 class _CampHeader extends StatelessWidget {
-  const _CampHeader({required this.camp});
+  const _CampHeader({required this.camp, required this.showTeam});
 
   final FightCamp camp;
+  final bool showTeam;
 
   @override
   Widget build(BuildContext context) {
@@ -172,6 +179,7 @@ class _CampHeader extends StatelessWidget {
             color: Theme.of(context).colorScheme.onSurfaceVariant,
           ),
         ),
+        if (showTeam) Text('Takım: ${camp.teamName}'),
         if (result != null)
           Text('Maç sonucu: $result${method == null ? '' : ' · $method'}'),
       ],

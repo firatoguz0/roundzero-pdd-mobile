@@ -3,6 +3,10 @@ import 'route_access.dart';
 
 const _authPaths = {'/login', '/register', '/forgot'};
 
+/// Takımsız kullanıcının açabildikleri: S05, geçmiş kayıtları (S32) ve
+/// Ayarlar (S08).
+const _noTeamPaths = {'/onboarding', '/reports', '/settings'};
+
 /// Oturum durumuna göre kullanıcının gitmesi gereken adres.
 /// `null` = olduğu yerde kalabilir.
 ///
@@ -23,9 +27,8 @@ String? computeRedirect(SessionState session, String path) {
     case SessionPhase.recovery:
       return path == '/forgot' ? null : '/forgot';
 
-    // Takımsız kullanıcı yalnız S05'i görür.
     case SessionPhase.needsTeam:
-      return path == '/onboarding' ? null : '/onboarding';
+      return _noTeamPaths.contains(path) ? null : '/onboarding';
 
     case SessionPhase.ready:
       if (path == '/' || _authPaths.contains(path)) return '/home';

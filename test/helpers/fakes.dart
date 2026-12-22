@@ -531,6 +531,10 @@ class FakeCampRepository implements CampRepository {
   }
 
   @override
+  Future<List<FightCamp>> fetchOwnCamps(String fighterId) =>
+      fetchFighterCamps('', fighterId);
+
+  @override
   Future<List<FightCamp>> fetchPage(
     String teamId, {
     String? status,

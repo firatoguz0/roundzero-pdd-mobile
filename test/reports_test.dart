@@ -19,8 +19,12 @@ FightCamp _camp(
   String status = 'active',
   DateTime? start,
   String? result,
+  String? teamId,
+  String? teamName,
 }) => FightCamp(
   id: id,
+  teamId: teamId,
+  teamName: teamName,
   fighterId: fighterId,
   status: status,
   startDate: start ?? DateTime(2026, 12, 1),
@@ -127,7 +131,129 @@ Future<TestApp> _open(
   return app;
 }
 
+/// Takımsız kullanıcı: S05 açılır.
+Future<TestApp> _openTeamless(
+  WidgetTester tester, {
+  void Function(TestApp app)? arrange,
+}) async {
+  useTallScreen(tester);
+  final app = TestApp(userId: 'u1');
+  arrange?.call(app);
+  await app.pump(tester);
+  return app;
+}
+
 void main() {
+  group('Geçmiş kayıtlar (FR-35)', () {
+    testWidgets('takımsız dövüşçü S05\'ten eski kampını okur ve geri döner', (
+      tester,
+    ) async {
+      await _openTeamless(
+        tester,
+        arrange: (app) {
+          _fill(app);
+          app.camps.camps = [
+            _camp('c1', teamId: 'eski', teamName: 'Takım A'),
+          ];
+        },
+      );
+      await tester.tap(find.text('Geçmiş kayıtlarım'));
+      await tester.pumpAndSettle();
+
+      expect(find.widgetWithText(AppBar, 'Geçmiş kayıtlarım'), findsOneWidget);
+      expect(find.text('Takım: Takım A'), findsOneWidget);
+      expect(find.text('Maç c1 · vs K. Aydın'), findsOneWidget);
+      // Dövüşçü seçimi yok; bütün bölümler görünür.
+      expect(find.text('Dövüşçü'), findsNothing);
+      for (final title in ['Kilo', 'Antrenman', 'Sparring', 'Sağlık']) {
+        expect(find.text(title), findsOneWidget, reason: title);
+      }
+
+      await tester.tap(find.byType(BackButton));
+      await tester.pumpAndSettle();
+      expect(find.text('Davet kodun var mı?'), findsOneWidget);
+    });
+
+    testWidgets('geçmişi olmayan takımsız kullanıcıda boş durum', (
+      tester,
+    ) async {
+      await _openTeamless(tester);
+      await tester.tap(find.text('Geçmiş kayıtlarım'));
+      await tester.pumpAndSettle();
+      expect(find.text('Henüz kampın yok.'), findsOneWidget);
+    });
+
+    testWidgets('takımsız kullanıcı Ayarlar\'a girer; takımdan ayrıl yoktur', (
+      tester,
+    ) async {
+      await _openTeamless(tester);
+      await tester.tap(find.text('Ayarlar'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Tema'), findsOneWidget);
+      expect(find.text('Hesabı sil'), findsOneWidget);
+      expect(find.textContaining('takımından ayrıl'), findsNothing);
+
+      await tester.tap(find.byType(BackButton));
+      await tester.pumpAndSettle();
+      expect(find.text('Davet kodun var mı?'), findsOneWidget);
+    });
+
+    testWidgets('yeni takımdaki dövüşçü eski takımın kampını da seçer', (
+      tester,
+    ) async {
+      await _open(
+        tester,
+        TeamRole.fighter,
+        arrange: (app) {
+          _fill(app);
+          app.camps.camps = [
+            // Ayrılınan takımda aktif kalmış ve daha yeni kamp öne geçmez.
+            _camp(
+              'c9',
+              teamId: 'eski',
+              teamName: 'Takım A',
+              start: DateTime(2027, 2, 1),
+            ),
+            _camp('c1', teamId: 't1', teamName: 'Takım B'),
+          ];
+        },
+      );
+      expect(find.text('Maç c1 · vs K. Aydın'), findsOneWidget);
+      expect(find.textContaining('Takım:'), findsNothing);
+
+      await tester.tap(find.text('Maç c1 · Aktif'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Maç c9 · Aktif · Takım A').last);
+      await tester.pumpAndSettle();
+      expect(find.text('Takım: Takım A'), findsOneWidget);
+    });
+  });
+
+  test('kendi kamp sorgusunda takım adı maçın içinden okunur', () {
+    final camp = FightCamp.fromJson({
+      'id': 'c1',
+      'team_id': 'eski',
+      'fighter_id': 'u1',
+      'status': 'active',
+      'start_date': '2026-12-01',
+      'end_date': '2027-01-10',
+      'fight_id': 'f1',
+      'version': 1,
+      'start_weight_kg': 80,
+      'target_weight_kg': 70,
+      'fights': {
+        'event_name': 'UFC',
+        'fight_date': '2027-01-10',
+        'scheduled_rounds': 3,
+        'teams': {'name': 'Takım A'},
+      },
+      'weight_targets': <dynamic>[],
+    });
+    expect(camp.teamId, 'eski');
+    expect(camp.teamName, 'Takım A');
+  });
+
   group('Rapor hesapları', () {
     test('uyum: completed / (completed + missed); ikisi de yoksa null', () {
       final week = TrainingWeek(

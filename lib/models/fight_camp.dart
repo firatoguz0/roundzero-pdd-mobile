@@ -69,9 +69,16 @@ class FightCamp {
     this.cutStart,
     this.cutKg,
     this.weighInKg,
+    this.teamId,
+    this.teamName,
   });
 
   final String id;
+
+  /// Kampın takımı. Ad yalnız dövüşçünün kendi kamp listesinde dolar
+  /// (ayrıldığı takımlar da listelenir).
+  final String? teamId;
+  final String? teamName;
   final String fighterId;
   final String status;
   final DateTime startDate;
@@ -122,6 +129,8 @@ class FightCamp {
     ]..sort((a, b) => '${a['log_date']}'.compareTo('${b['log_date']}'));
     return FightCamp(
       id: json['id'] as String,
+      teamId: json['team_id'] as String?,
+      teamName: (fight['teams'] as Map<String, dynamic>?)?['name'] as String?,
       fighterId: json['fighter_id'] as String,
       status: json['status'] as String,
       startDate: DateTime.parse(json['start_date'] as String),
