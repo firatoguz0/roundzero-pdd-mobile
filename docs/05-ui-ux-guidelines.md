@@ -158,25 +158,29 @@ flowchart TD
 
 **Dövüşçü ana sayfa — kampı olmayan:** üst başlıktan sonra "Şu an kampın yok" bilgisi, "Son 7 gün · uyku, yorgunluk, ağrı" kartı (çubuk uyku, nokta yorgunluk, ağrı bildirilen günde simge, altında "Son 7 günde N ağrı bildirimi"), "Bu hafta · antrenman" şeridi ve aynı iki düğme. Kilo kartı yoktur: kampsızken kilo takibi gerekmez.
 
-**Baş Antrenör ana sayfa** (karar 21.12.2026)
+**Baş Antrenör ana sayfa** (karar 22.12.2026)
 ```
 ┌──────────────────────────────┐
-│ Kafes Gym ˅              🔔  │
+│ Kafes Gym ˅          📊  🔔  │
 │ (MY) Mert Yıldız [Baş Antrenör]│
-│ Dövüşçüler · dikkat gerekenler│
-│  Can Ak    Maça 12 gün  [Sparring yasak]│
-│  Emre Kaya Maça 34 gün  [Kilo planın dışında]│
-│  Berk Demir Kampı yok   [Yeni ağrı]│
-│  Okan Tan  Maça 58 gün  Sorun yok│
-│                    Tümü (12) ›│
-│ Bugünkü antrenmanlar         │
-│  09:00 Kondisyon · Can Ak    │
+│ Bugün kim sparringe hazır    │
+│   ◜◝   [✓ Hazır · 3]         │
+│  (3/4) [Sparring yasak · 1]  │
+│  Can Ak   3 gün kaldı [Sparring yasak]│
+│  Berk Demir  Diz 6/10 [Yeni ağrı]│
+│ Yaklaşan maçlar              │
+│  Emre Kaya  vs Aydın    4 gün│
+│  ███████████░░░              │
+│  79 kg          hedef 77.1 kg│
+│  [Hedefin üstünde]           │
+│ Bugünün programı             │
+│  09:00 ● Kondisyon · Can Ak  │
 │ [ KAMP AÇ ] [ Davet kodu ]   │
 │ [ Sağlık ] [ Rakipler ]      │
 │ Ana · Dövüşçüler · Kamplar · Takım · Profil│
 └──────────────────────────────┘
 ```
-Durum etiketi yazılıdır (renk tek başına anlam taşımaz).
+Durum etiketi ve kilo uyarısı yazılıdır (renk tek başına anlam taşımaz).
 
 **Fizyoterapist ana sayfa** (karar 22.12.2026)
 ```

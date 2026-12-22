@@ -16,7 +16,7 @@ Yeni tablo modeli yoktur; diğer modüllerin modelleri kullanılır.
 
 | Rol | Kartlar | Hızlı işlem |
 |---|---|---|
-| Baş Antrenör | Dövüşçü durum listesi (bayrak ve uyarılılar üstte), bugünkü antrenmanlar | Kamp aç, davet kodu (altında Sağlık, Rakipler) |
+| Baş Antrenör | Takım durumu halkası ve dikkat gerekenler, yaklaşan maçlar (kilo ilerleme çubuğu), bugünün programı (zaman çizgisi) | Kamp aç, davet kodu (altında Sağlık, Rakipler) |
 | Branş Antrenörü | Takım durumu halkası ve bayraklar, bugünün programı (zaman çizgisi), son 3 sparring (vuruş çubukları), bitmeyen maç planları | Sparring ekle, bayraklar |
 | Fizyo/Kondisyoner | Takım durumu halkası (sparringe hazır / hafif temas / yasak), ağrı ve sakatlık haritası, aktif bayraklar, kilo uyarıları | Bayrak ekle, sakatlık ekle |
 | Dövüşçü (kampı var) | Bayrak, maça kalan gün, kilo (son sabah kilosu, hedefe ilerleme çubuğu, kalan kg), bu haftanın antrenman şeridi ve bugünkü antrenman | Günlük giriş, ağrı bildir |
@@ -32,7 +32,10 @@ Her kart bağımsız yüklenir: iskelet, "kayıt yok" metni veya hata + Tekrar d
 - "Son 7 gün" kartı (bugün dahil): `daily_checkins` uyku (çubuk) ve yorgunluk (nokta), `pain_reports` olan günde ağrı simgesi; ağrı bildirimlerinin ayrıntısı yalnız Sağlığım'dadır.
 - Aktif bayrak: `starts_on ≤ bugün` ve (`ends_on` boş veya `≥ bugün`).
 - Son sparringler: en yeni 3 kayıt ve S24'e giden "Tümü" bağlantısı (karar 20.12.2026).
-- Baş Antrenör durum listesi (karar 21.12.2026): en çok 5 dövüşçü ve S14'e giden "Tümü (N)" bağlantısı; satıra dokununca S15 açılır. Satırda ad, "Maça N gün" veya "Kampı yok" ve tek bir durum etiketi bulunur. Birden çok sorun varsa en ağırı yazılır: bayrak ("Sparring yasak" veya "Hafif temas"), "Yeni ağrı" (`status = 'new'` bildirimi), "Kilo planın dışında" (BR-07 uyarısı), sorun yoksa "Sorun yok". Sıra: bayrak, yeni ağrı, kilo uyarısı, sorunsuzlar; kendi içinde ada göre. Ayrı bir "yeni ağrı bildirimi" kartı yoktur; ağrı ayrıntısı Sağlık'tadır.
+- Baş Antrenör ana sayfası (karar 22.12.2026; 21.12.2026'daki durum listesinin yerine), yukarıdan aşağıya:
+  - Takım durumu halkası: Fizyo ile aynı; altında yalnız sorunu olan dövüşçüler: bugün geçerli bayrağı olanlar (seviye ve kalan gün; yeni ağrısı da varsa "yeni ağrı" eklenir), sonra yalnız yeni ağrısı olanlar (`status = 'new'`; bölge ve şiddet, birden çoksa en şiddetlisi). Kendi içinde ada göre, en çok 5 ve "Tümü (N) ›" S14. Dokununca S15. Sorun yoksa satır çıkmaz.
+  - Yaklaşan maçlar: aktif kampı olan dövüşçüler, maç tarihine göre en yakın üstte; en çok 5 ve "Tümü (N) ›" S16. Satırda ad, rakip ve maç, kalan gün (14 gün ve altı kırmızı), son sabah kilosu, hedef ve ilerleme çubuğu (dövüşçü kilo kartıyla aynı hesap). BR-07 uyarısı varsa çubuk sarıdır ve nedeni yazar ("Hedefin üstünde", "7 günde N kg düşüş"), yoksa yeşildir. Son 8 günde sabah tartısı yoksa çubuk yerine bu yazar. Dokununca S15.
+  - Bugünün programı: Branş Antrenörü ile aynı zaman çizgisi.
 - Kilo uyarısı için takımın aktif kampları (hedeflerle) ve son 8 günün sabah tartıları dövüşçü başına değil tek sorguyla okunur.
 - Fizyo ana sayfası (karar 22.12.2026), yukarıdan aşağıya:
   - Takım durumu halkası: her dövüşçü bugünkü en ağır bayrağına göre bir kez sayılır ("Sparring yasak", "Hafif temas"; bayrağı yoksa "Hazır"). "Hazır" yalnız sparring bayrağı olmadığını söyler; ağrısı olup bayrağı olmayan dövüşçü de hazır sayılır, ağrısı haritada görünür.
@@ -43,7 +46,7 @@ Her kart bağımsız yüklenir: iskelet, "kayıt yok" metni veya hata + Tekrar d
 - Aktif bayrak listelerinde (Fizyo ve Branş) bir dövüşçü bir kez, en ağır bayrağıyla yazılır.
 - Branş Antrenörü ana sayfası (karar 22.12.2026), yukarıdan aşağıya:
   - Takım durumu halkası: Fizyo ile aynı; altında bugün geçerli bayrağı olan dövüşçüler (ad, kalan gün, seviye; en çok 5 ve "Tümü (N) ›" S28). Bayrakta yalnız seviye ve herkese açık not vardır.
-  - Bugünün programı: iptal edilmeyen antrenmanlar saate göre zaman çizgisi olarak; tamamlanan yeşil dolu, kaçırılan kırmızı dolu, planlı boş nokta. Dokununca S23. (Baş Antrenör aynı veriyi liste olarak görür.)
+  - Bugünün programı: iptal edilmeyen antrenmanlar saate göre zaman çizgisi olarak; tamamlanan yeşil dolu, kaçırılan kırmızı dolu, planlı boş nokta. Dokununca S23.
   - Son sparringler: en yeni 3 kayıt (S24'ün ilk sayfası) ve her zaman "Tümü ›" (S24). Satırda dövüşçü, partner, yoğunluk, vuruş farkı (atılan − yenilen) ve iki yönlü çubuk: solda yenilen (kırmızı), sağda atılan (yeşil); üç kaydın en büyük vuruş sayısına göre ölçeklenir, sayılar çubuğun altında yazılır. Rauntsuz kayıtta çubuk yerine "Raunt girilmemiş." yazar. Dokununca S25.
   - Bitmeyen maç planları: taslak (yayınlanmamış) analizi olan, planlı ve tarihi geçmemiş maçlar, maç tarihine göre en yakın üstte; en çok 5. Satırda maça kalan gün (14 gün ve altı kırmızı), dövüşçü, rakip ve "N/M raunt yazıldı" (M = maçın planlanan raunt sayısı). Dokununca S31. Taslak yoksa kart gizlenir.
   - Kilo ve sakatlık ayrıntısı gösterilmez. Hızlı işlemler "Sparring ekle" ve "Bayraklar" (S28).
