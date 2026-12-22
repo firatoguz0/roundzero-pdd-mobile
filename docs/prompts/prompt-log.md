@@ -150,10 +150,13 @@ Parçalar: (a) antrenman S22/S23, (b) sparring S24/S25.
 - Kararlar: dövüşçünün kamp seçimi aktif takımla sınırlı değildir, yeni takıma katılan da eski kamplarını görür; ayrılınan takımda aktif kalmış kamp ön seçilmez. Düzeltilen: kamp sorgusu takım adını `fight_camps`'tan istiyordu (doğrudan bağlantı yok, sunucu PGRST200 döndürdü; sahte depolu testler yakalamadı), takım adı maçın içinden alınır.
 - (b1 yeniden) Baş Antrenör ana sayfası yeni tasarım. Üretilen: `attentionItems`, `upcomingFights` (`models/dashboard.dart`; `fighterStatuses` kaldırıldı), `teamAttentionProvider`, `teamFightsProvider`, `teamActiveCampsProvider`, `teamMorningsProvider`; `widgets/upcoming_fight_row`; `team_today_card` kaldırıldı, halka ve zaman çizgisi Fizyo ve Branş ile ortak. Yeni migration veya paket yok. Commit `0c10407`.
 - Kararlar: halkanın altında yalnız sorunu olan dövüşçü yazar, kilo uyarısı maç satırına taşındı ve nedeniyle yazılır; aktif kamplar ve sabah tartıları ayrı provider oldu, böylece kamp veya tartı değişince Baş Antrenör ve Fizyo ana sayfası kendiliğinden yenilenir.
+- (e) Üretilen: `services/report_pdf.dart` (PDF sayfaları ve grafikler), `CampReportData` ve `reportSentences` (`models/report.dart`), `ReportActions.downloadPdf`, `screens/reports/download_report_button.dart`, `services/pdf_saver.dart` ve `MainActivity.kt` (kaydetme ve açma), antrenman ve sparring depolarında `fetchRange`, `confirmAction` bağlantısı; `assets/fonts/` Roboto. Yeni paket `pdf` (onaylı). Yeni migration yok. Commit `fe674aa`.
+- Kararlar: CSV yerine PDF; paylaşma düğmesi yerine indirme (yeri kullanıcı seçer, depolama izni istenmez, dosya kaydedilince açılır); değerlendirme cümleleri sayılardan kurulur, yapay zekâ kullanılmaz; serbest notlar dosyaya girmez; veri okunamazsa eksik rapor üretilmez. Düzeltilen: haftalık özet sorgusu sıra yönünü yazmadığı için haftalar yeniden eskiye geliyordu (S32 grafiği dahil); gerçek isteği denetleyen test eklendi (`report_repository_test.dart`).
 
 ## Doküman değişiklikleri
 | Tarih | Değişiklik |
 |---|---|
+| 2026-12-22 | FR-38 değişti: CSV yerine kamp raporunu PDF olarak indirme; `pdf` paketi (02, 03, 05, 08 T-28, modules/reporting) |
 | 2026-12-22 | Baş Antrenör ana sayfası yeniden tasarlandı: halka ve dikkat gerekenler, yaklaşan maçlar, bugünün programı (05, modules/dashboard) |
 | 2026-12-22 | Baş Antrenör ana sayfası: durum listesi kuralları, ayrı ağrı kartı yok, düğme yerleşimi (05, modules/dashboard) |
 | 2026-12-22 | Fizyo ve Branş Antrenörü ana sayfaları: kartlar, satır sınırı, hızlı işlemler; Fizyo'da takım durumu halkası ve vücut haritası, yüksek yorgunluk kartı kaldırıldı; Branş'ta halka, zaman çizgisi, vuruş çubukları, bitmeyen maç planları (05, modules/dashboard) |

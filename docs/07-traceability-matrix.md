@@ -19,5 +19,5 @@
 | FR-33 | – | S08 | 04 | T-21 | Yapıldı |
 | FR-34 | team_members | S05, S06 | 03, 04 | T-22, SEC-14 | Yapıldı |
 | FR-35 | geçmiş kayıt tabloları | S05, S32 | 11 | T-23, SEC-15 | Yapıldı |
-| FR-38 | (okuma) | S08, S32 | 11 | T-28 | Yapılmadı |
+| FR-38 | (okuma) | S08, S32 | 11 | T-28 | Yapıldı |
 | FR-36, 37 | fight_camps, weight_targets, weight_logs | S17, S18, S19 | 05, 06 | T-24…26, SEC-25, SEC-26 | Yapıldı |

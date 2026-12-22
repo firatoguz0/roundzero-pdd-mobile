@@ -20,7 +20,8 @@ flowchart LR
 | `flutter_secure_storage` ^11.2.0 | Oturumun güvenli saklanması |
 | `fl_chart` ^1.3.2 | Kilo ve rapor grafikleri |
 | `intl` ^0.20.3 | Tarih/sayı biçimleri (tr_TR) |
-| `share_plus` ^13.3.1 | Davet kodunu telefonun paylaşım menüsüyle gönderme |
+| `share_plus` ^13.3.1 | Davet kodunu telefonun paylaşım menüsüyle gönderme; iPhone'da kamp raporu PDF'i de bu menüden kaydedilir |
+| `pdf` ^3.14.0 | Kamp raporu PDF'ini telefonda oluşturma (FR-38); yazı tipi `assets/fonts/` içinde Roboto. Android'de kaydetme paketsiz: `MainActivity.kt` (kullanıcı yeri seçer, depolama izni yok) |
 
 Sürümler 13.12.2026 kurulumunda eklendi (Flutter 3.47.6). Android alt sınırı: API 26.
 

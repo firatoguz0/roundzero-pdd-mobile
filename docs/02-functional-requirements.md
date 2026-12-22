@@ -59,7 +59,7 @@
 | FR-30 | Bildirim listesi ve sayaç | P1 |
 | FR-31 | Role göre ana sayfa | P1 |
 | FR-32 | Kamp raporu | P2 |
-| FR-38 | Görebildiği verileri CSV olarak indirme; takımdan ayrılırken ve hesap silerken hatırlatma | P2 |
+| FR-38 | Kamp raporunu PDF olarak telefona indirme; takımdan ayrılırken ve hesap silerken hatırlatma | P2 |
 | FR-33 | Tema ve ayarlar | P3 |
 
 ## İş kuralları

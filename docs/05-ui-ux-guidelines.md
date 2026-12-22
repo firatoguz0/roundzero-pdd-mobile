@@ -26,7 +26,7 @@ Aktif takımın adına (ana sayfa üst çubuğu) dokununca üyelikler, "Takım �
 Baş Antrenörün alt menüsünde "Rakipler" sekmesi yoktur (en çok 5 sekme); S29'a ana sayfadaki "Rakipler" düğmesinden girer ve geri okuyla döner (karar 16.12.2026). Branş Antrenörü alt menüdeki sekmeyi kullanır.
 
 ## Ayarlar girişi
-S08'e S07'nin (Profil) sağ üstündeki dişli simgesinden girilir. Takımsız kullanıcı S05'teki "Ayarlar" bağlantısıyla girer (karar 20.12.2026: hesap silme ve veri indirme takımsızken de yapılabilsin).
+S08'e S07'nin (Profil) sağ üstündeki dişli simgesinden girilir. Takımsız kullanıcı S05'teki "Ayarlar" bağlantısıyla girer (karar 20.12.2026: hesap silme takımsızken de yapılabilsin).
 
 ## Ortak durumlar
 Loading: iskelet kart · Empty: ikon + açıklama + (yetki varsa) ekle butonu · Error: mesaj + "Tekrar dene".
@@ -154,7 +154,7 @@ flowchart TD
 │ Ana · Kilo · Antr · Kamp · Profil│
 └──────────────────────────────┘
 ```
-**Raporlar (S32, karar 22.12.2026):** üstte dövüşçü (takım rolleri) ve kamp seçimi, seçilen kampın maçı, tarihleri ve varsa sonucu; altında rolün izinli olduğu kartlar: Kilo (gerçek/hedef grafiği), Günlük durum (uyku ve yorgunluk çizgileri, ortalamalar), Antrenman (uyum, tamamlanan, kaçırılan, haftalık yük çubukları), Sparring (raunt, ortalama puan, vuruş farkı), Sağlık (sakatlık sayısı).
+**Raporlar (S32, karar 22.12.2026):** üstte dövüşçü (takım rolleri) ve kamp seçimi, altında "PDF indir" düğmesi, seçilen kampın maçı, tarihleri ve varsa sonucu; altında rolün izinli olduğu kartlar: Kilo (gerçek/hedef grafiği), Günlük durum (uyku ve yorgunluk çizgileri, ortalamalar), Antrenman (uyum, tamamlanan, kaçırılan, haftalık yük çubukları), Sparring (raunt, ortalama puan, vuruş farkı), Sağlık (sakatlık sayısı).
 
 **Dövüşçü ana sayfa — kampı olmayan:** üst başlıktan sonra "Şu an kampın yok" bilgisi, "Son 7 gün · uyku, yorgunluk, ağrı" kartı (çubuk uyku, nokta yorgunluk, ağrı bildirilen günde simge, altında "Son 7 günde N ağrı bildirimi"), "Bu hafta · antrenman" şeridi ve aynı iki düğme. Kilo kartı yoktur: kampsızken kilo takibi gerekmez.
 
