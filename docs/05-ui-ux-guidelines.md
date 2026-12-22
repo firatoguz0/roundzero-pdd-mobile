@@ -17,7 +17,7 @@
 - Renkler koda sabit yazılmaz, temadan alınır (açık tema da çalışsın).
 
 ## Ana sayfa üst başlığı (karar 21.12.2026)
-Dört rolde aynı: üst çubukta "RoundZero" yerine **aktif takımın adı** büyük ve vurgulu yazılır, yanında aşağı ok; sağda bildirim zili. Çizgiyle ayrılmış alt satırda **giriş yapan kişinin adı** (baş harfleri yuvarlak içinde) ve rolü kırmızı etiketle ("Dövüşçü", "Baş Antrenör"…) bulunur. Takım adına dokununca takım seçici açılır.
+Dört rolde aynı: üst çubukta "RoundZero" yerine **aktif takımın adı** büyük ve vurgulu yazılır, yanında aşağı ok; sağda rapor simgesi (S32, karar 22.12.2026) ve bildirim zili. Çizgiyle ayrılmış alt satırda **giriş yapan kişinin adı** (baş harfleri yuvarlak içinde) ve rolü kırmızı etiketle ("Dövüşçü", "Baş Antrenör"…) bulunur. Takım adına dokununca takım seçici açılır.
 
 ## Takım seçici
 Aktif takımın adına (ana sayfa üst çubuğu) dokununca üyelikler, "Takım üyeleri" (S10) ve "Takım ekle" açılır. "Takım üyeleri" dört rolde de görünür (yalnız Baş Antrenörde alt menüde ayrıca "Takım" sekmesi vardır). Takım değişince ana sayfaya dönülür, alt menü o takımdaki role göre kurulur. Tablolardaki yetkiler **aktif takımdaki** role göredir.
@@ -154,6 +154,8 @@ flowchart TD
 │ Ana · Kilo · Antr · Kamp · Profil│
 └──────────────────────────────┘
 ```
+**Raporlar (S32, karar 22.12.2026):** üstte dövüşçü (takım rolleri) ve kamp seçimi, seçilen kampın maçı, tarihleri ve varsa sonucu; altında rolün izinli olduğu kartlar: Kilo (gerçek/hedef grafiği), Günlük durum (uyku ve yorgunluk çizgileri, ortalamalar), Antrenman (uyum, tamamlanan, kaçırılan, haftalık yük çubukları), Sparring (raunt, ortalama puan, vuruş farkı), Sağlık (sakatlık sayısı).
+
 **Dövüşçü ana sayfa — kampı olmayan:** üst başlıktan sonra "Şu an kampın yok" bilgisi, "Son 7 gün · uyku, yorgunluk, ağrı" kartı (çubuk uyku, nokta yorgunluk, ağrı bildirilen günde simge, altında "Son 7 günde N ağrı bildirimi"), "Bu hafta · antrenman" şeridi ve aynı iki düğme. Kilo kartı yoktur: kampsızken kilo takibi gerekmez.
 
 **Baş Antrenör ana sayfa** (karar 21.12.2026)

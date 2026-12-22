@@ -17,6 +17,8 @@ Kilo ve günlük durum serileri `weight-cut` modellerini kullanır.
 `fight_camps`, `weight_targets`, `weight_logs`, `daily_checkins`, `training_sessions`, `sparring_sessions`, `sparring_rounds`, `injuries`; CSV için ayrıca `pain_reports`, `training_restrictions`
 
 ## 4. Ekranlar (S32)
+**Giriş (karar 22.12.2026):** dört rolün ana sayfasında üst çubuktaki rapor simgesi ve dövüşçü detayında (S15) "Raporlar" düğmesi (`/reports?fighter=`). Takım rolleri dövüşçü ve kamp seçer; dövüşçü yalnız kendi kamplarını seçer. Ön seçim: aktif kamp, yoksa en yeni kamp. Seçilen kampın adı, tarihleri ve varsa maç sonucu üstte yazar.
+
 Kamp seçimi ve bölümler (grafikler `fl_chart`):
 
 | Bölüm | Gösterim | Kim görür |
@@ -44,7 +46,9 @@ Her bölüm ayrı yüklenir: iskelet, "veri yok", hata + Tekrar dene.
 - **Gönderme:** Dosyalar telefonun paylaşım menüsüyle (`share_plus`, projede var) birlikte gönderilir; uygulama dosyayı kendisi bir yere yüklemez.
 
 ## 6. Backend iletişimi
-Özetler `security_invoker = true` view'larından okunur: `v_training_summary` (kamp ve hafta başına satır), `v_sparring_summary` (kamp başına satır); SQL'leri `supabase/migrations/0004_views.sql` dosyasındadır (adım 2). Kilo ve günlük durum tablolardan doğrudan `select` ile alınır.
+Raporun bütün bölümleri kampın **tarih aralığına** göre sayılır (başlangıç ve bitiş dahil), `camp_id` kullanılmaz: kamp açılmadan önce girilen kayıtlarda boştur (`0017`). Kilo, günlük durum ve sakatlık tablolardan okunup aralığa göre süzülür; sakatlıkta `occurred_on` esas alınır.
+
+Özetler `security_invoker = true` view'larından okunur: `v_training_summary` (kamp ve hafta başına satır), `v_sparring_summary` (kamp başına satır); SQL'leri `supabase/migrations/0004_views.sql` (adım 2) ve tarih aralığı için `0017_report_views_by_date.sql` dosyalarındadır. Kilo ve günlük durum tablolardan doğrudan `select` ile alınır.
 
 ## 7. Kimlik ve yetki
 `reports` izni tüm rollerde okuma; her bölüm ayrıca alttaki tablonun RLS kuralına tabidir.
