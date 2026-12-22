@@ -35,7 +35,9 @@ Her bölüm ayrı yüklenir: iskelet, "veri yok", hata + Tekrar dene.
 - Kullanıcı kamp seçer; rapor salt okunurdur.
 - İzinsiz bölüm "veri yok" diye değil, hiç gösterilmez.
 - Sıfıra bölmede "–".
-- Takımdan ayrılan dövüşçü kendi geçmiş kayıtlarını buradan görür (FR-35). Takımsız kullanıcı S32'ye S05'teki "Geçmiş kayıtlarım" bağlantısından girer.
+- Takımdan ayrılan dövüşçü kendi geçmiş kayıtlarını buradan görür (FR-35). Takımsız kullanıcı S32'ye S05'teki "Geçmiş kayıtlarım" bağlantısından girer (ekran başlığı da budur).
+- Dövüşçünün kamp seçiminde **bütün takımlardaki** kendi kampları listelenir; şu anki takımına ait olmayan kampta takım adı yazar. Yeni bir takıma katılan dövüşçü de eski kamplarını görür. Takım rolleri yalnız aktif takımın kamplarını görür.
+- Takımsız yönlendirme yalnız S05, S32 ve S08'i açar.
 
 ### Verileri CSV olarak indirme (FR-38)
 - **Yer:** S08 Ayarlar'da "Verilerimi indir". Her zaman açıktır; takımsız kullanıcı da S05 → Ayarlar'dan ulaşır.

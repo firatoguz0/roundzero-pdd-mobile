@@ -146,6 +146,8 @@ Parçalar: (a) antrenman S22/S23, (b) sparring S24/S25.
 - Kararlar: Fizyo sayfasının ilk hâli yalnız listelerden oluşuyordu; üç tasarım çizildi, kullanıcı halka + vücut haritasını seçti ve yüksek yorgunluk kartını kaldırttı; Branş için halka, zaman çizgisi, vuruş çubukları ve plan ilerlemesi önerildi ve onaylandı. Çizimler `CustomPaint` ile (grafik kütüphanesi yok). Bayrak listesinde dövüşçü bir kez, en ağır bayrağıyla; "hazır" yalnız bayrağı olmayan demektir. Branş'ta son sparringler 3 kayıt ve her zaman "Tümü"; taslak analiz yalnız planlı ve tarihi geçmemiş maçlardan.
 - (c) Üretilen: `supabase/migrations/0017_report_views_by_date.sql` (rapor view'ları kampın tarih aralığıyla), `rls_test.sql` SEC-35; `models/report.dart`, `repositories/report_repository.dart`, `providers/report_provider.dart`, `screens/reports/` (S32), `CampRepository.fetchFighterCamps`; ana sayfa rapor simgesi, S15 "Raporlar" düğmesi; yer tutucu ekran kaldırıldı. Yeni paket yok. Commit `49e8509`. `0017` Supabase'e yüklendi, `rls_test.sql` 197/197.
 - Kararlar: rapor ekranda okunan kamp özetidir; antrenman ve maç analizi (LLM veya hesaba dayalı) şimdilik eklenmedi, indirilecek dosya (e) konuşulurken yeniden değerlendirilecek.
+- (d) Üretilen: S05 bağlantıları, takımsız yönlendirme (`/reports`, `/settings`), `CampRepository.fetchOwnCamps`, raporda takım adı; yeni testler. Yeni migration veya paket yok.
+- Kararlar: dövüşçünün kamp seçimi aktif takımla sınırlı değildir, yeni takıma katılan da eski kamplarını görür; ayrılınan takımda aktif kalmış kamp ön seçilmez. Düzeltilen: kamp sorgusu takım adını `fight_camps`'tan istiyordu (doğrudan bağlantı yok, sunucu PGRST200 döndürdü; sahte depolu testler yakalamadı), takım adı maçın içinden alınır.
 
 ## Doküman değişiklikleri
 | Tarih | Değişiklik |
@@ -153,6 +155,7 @@ Parçalar: (a) antrenman S22/S23, (b) sparring S24/S25.
 | 2026-12-22 | Baş Antrenör ana sayfası: durum listesi kuralları, ayrı ağrı kartı yok, düğme yerleşimi (05, modules/dashboard) |
 | 2026-12-22 | Fizyo ve Branş Antrenörü ana sayfaları: kartlar, satır sınırı, hızlı işlemler; Fizyo'da takım durumu halkası ve vücut haritası, yüksek yorgunluk kartı kaldırıldı; Branş'ta halka, zaman çizgisi, vuruş çubukları, bitmeyen maç planları (05, modules/dashboard) |
 | 2026-12-22 | Raporlar (S32): giriş yolları, tarih aralığı kuralı, SEC-35 (05, 08, modules/reporting, 0017) |
+| 2026-12-22 | Geçmiş kayıtlar: dövüşçü bütün takımlardaki kamplarını görür, takımsız yönlendirme (modules/reporting) |
 | 2026-12-21 | Ana sayfa tasarımı: üst başlıkta takım adı ve kişi adı, kilo ilerleme çubuğu ve haftalık hedef, kampsız dövüşçü kartları, haftalık antrenman şeridi, kamp yokken kilo isteğe bağlı (05, modules/dashboard, modules/weight-cut) |
 | 2026-12-20 | Adım 12 kararları: takımsız kullanıcı S05'ten "Geçmiş kayıtlarım" ve "Ayarlar" açar; yüksek yorgunluk bugünün girişi; son sparringler en yeni 3; CSV indirme (FR-38) Ayarlar'da, veri türü başına dosya, sağlık uyarısı, ayrılma/silme hatırlatması (02, 05, 07, 08 T-28, 09, modules/dashboard, modules/reporting) |
 | 2026-12-20 | Zilin yeri, sayaç sınırı ve sayfalama biçimi (modules/notification) |
