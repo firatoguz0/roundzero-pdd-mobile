@@ -83,7 +83,7 @@ class SparringRepository {
           .gte('session_date', isoDate(from))
           .lte('session_date', isoDate(to))
           .order('session_date', ascending: false)
-          .order('id');
+          .order('id', ascending: true);
       return [for (final row in rows) SparringSession.fromJson(row)];
     } catch (error) {
       throw failure(error);

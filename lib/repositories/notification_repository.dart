@@ -36,7 +36,7 @@ class NotificationRepository {
       .from('notifications')
       .stream(primaryKey: ['id'])
       .eq('user_id', userId)
-      .order('created_at')
+      .order('created_at', ascending: false)
       .limit(unreadScanLimit)
       .map((rows) => rows.where((row) => row['read_at'] == null).length);
 

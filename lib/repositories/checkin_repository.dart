@@ -43,7 +43,7 @@ class CheckinRepository {
           .eq('fighter_id', fighterId)
           .gte('checkin_date', isoDate(from))
           .lte('checkin_date', isoDate(to))
-          .order('checkin_date');
+          .order('checkin_date', ascending: true);
       return [
         for (final row in rows)
           DatedCheckin(

@@ -21,10 +21,8 @@ class TeamRepository {
           .select('id, team_id, discipline, teams(name), roles(code)')
           .eq('user_id', userId)
           .eq('status', 'active')
-          .order('joined_at');
-      return [
-        for (final row in rows) ?Membership.tryFromJson(row),
-      ];
+          .order('joined_at', ascending: true);
+      return [for (final row in rows) ?Membership.tryFromJson(row)];
     } catch (error) {
       throw AppFailure.from(error);
     }
@@ -100,11 +98,12 @@ class TeamRepository {
           .select('id, user_id, discipline, roles(code), profiles(full_name)')
           .eq('team_id', teamId)
           .eq('status', 'active')
-          .order('joined_at');
+          .order('joined_at', ascending: true);
       // Telefon sütunu tablodan okunamaz; yalnız bu fonksiyon döndürür (0008).
-      final phoneRows =
-          await _service.client.rpc('team_phones', params: {'p_team': teamId})
-              as List<dynamic>;
+      final phoneRows = await _service.client.rpc(
+        'team_phones',
+        params: {'p_team': teamId},
+      ) as List<dynamic>;
       final phones = {
         for (final row in phoneRows.cast<Map<String, dynamic>>())
           row['user_id'] as String: row['phone'] as String,

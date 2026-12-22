@@ -25,7 +25,9 @@ class TrainingRepository {
           .gte('scheduled_at', start.toUtc().toIso8601String())
           .lt('scheduled_at', addWeeks(start, 1).toUtc().toIso8601String());
       if (fighterId != null) request = request.eq('fighter_id', fighterId);
-      final rows = await request.order('scheduled_at').order('id');
+      final rows = await request
+          .order('scheduled_at', ascending: true)
+          .order('id', ascending: true);
       return [for (final row in rows) TrainingSession.fromJson(row)];
     } catch (error) {
       throw failure(error);
@@ -52,7 +54,7 @@ class TrainingRepository {
           .gte('scheduled_at', start.toUtc().toIso8601String())
           .lt('scheduled_at', end.toUtc().toIso8601String())
           .order('scheduled_at', ascending: false)
-          .order('id');
+          .order('id', ascending: true);
       return [for (final row in rows) TrainingSession.fromJson(row)];
     } catch (error) {
       throw failure(error);

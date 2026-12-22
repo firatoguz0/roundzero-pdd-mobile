@@ -1,5 +1,4 @@
-import 'package:supabase_flutter/supabase_flutter.dart'
-    show PostgrestException;
+import 'package:supabase_flutter/supabase_flutter.dart' show PostgrestException;
 
 import '../core/errors/app_failure.dart';
 import '../models/fight_camp.dart' show isoDate;
@@ -22,7 +21,7 @@ class HealthRepository {
       final rows = await _service.client
           .from('injury_categories')
           .select('id, name')
-          .order('id');
+          .order('id', ascending: true);
       return [for (final row in rows) InjuryCategory.fromJson(row)];
     } catch (error) {
       throw AppFailure.from(error);
@@ -118,7 +117,7 @@ class HealthRepository {
           .select(_injuryColumns)
           .eq('team_id', teamId)
           .order('occurred_on', ascending: false)
-          .order('id');
+          .order('id', ascending: true);
       return [for (final row in rows) Injury.fromJson(row)];
     } catch (error) {
       throw AppFailure.from(error);
@@ -147,7 +146,7 @@ class HealthRepository {
           .from('injury_updates')
           .select('id, status, note, created_at')
           .eq('injury_id', injuryId)
-          .order('created_at');
+          .order('created_at', ascending: true);
       return [for (final row in rows) InjuryUpdate.fromJson(row)];
     } catch (error) {
       throw AppFailure.from(error);
@@ -209,7 +208,7 @@ class HealthRepository {
           .select('id, fighter_id, level, starts_on, ends_on, public_note')
           .eq('team_id', teamId)
           .order('starts_on', ascending: false)
-          .order('id');
+          .order('id', ascending: true);
       return [for (final row in rows) Restriction.fromJson(row)];
     } catch (error) {
       throw AppFailure.from(error);

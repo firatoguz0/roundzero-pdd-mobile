@@ -68,7 +68,7 @@ class ProfileRepository {
       final rows = await _service.client
           .from('weight_classes')
           .select('id, name, limit_kg')
-          .order('limit_kg');
+          .order('limit_kg', ascending: true);
       return [for (final row in rows) WeightClass.fromJson(row)];
     } catch (error) {
       throw AppFailure.from(error);
