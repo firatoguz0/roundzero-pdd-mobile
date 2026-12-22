@@ -3,9 +3,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../models/dashboard.dart';
+import '../../providers/camp_provider.dart';
 import '../../providers/dashboard_provider.dart';
 import '../../providers/fighter_provider.dart';
 import '../../providers/health_provider.dart';
+import '../../providers/weight_provider.dart';
 import 'widgets/body_map.dart';
 import 'widgets/dashboard_card.dart';
 import 'widgets/dashboard_list_card.dart';
@@ -28,7 +30,8 @@ class PhysioDashboard extends ConsumerWidget {
     ref.invalidate(restrictionsProvider(teamId));
     ref.invalidate(painReportsProvider(teamId));
     ref.invalidate(injuriesProvider(teamId));
-    ref.invalidate(teamWeightAlertsProvider(teamId));
+    ref.invalidate(teamActiveCampsProvider(teamId));
+    ref.invalidate(teamMorningsProvider(teamId));
   }
 
   Future<void> _refresh(WidgetRef ref) {

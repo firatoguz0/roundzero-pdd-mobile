@@ -145,12 +145,14 @@ class NotificationOpener {
       case 'camp':
         _ref.invalidate(campListProvider);
         _ref.invalidate(activeCampProvider);
+        _ref.invalidate(teamActiveCampsProvider);
         _ref.invalidate(campProvider);
       case 'training':
         _ref.invalidate(trainingWeekProvider);
         _ref.invalidate(trainingSessionProvider);
       case 'weight':
         _ref.invalidate(weightLogsProvider);
+        _ref.invalidate(teamMorningsProvider);
         _ref.invalidate(campProvider);
       case 'pain':
         _ref.invalidate(painReportsProvider);

@@ -132,6 +132,7 @@ class OpponentActions {
     _ref.invalidate(opponentChoicesProvider);
     _ref.invalidate(campListProvider);
     _ref.invalidate(activeCampProvider);
+    _ref.invalidate(teamActiveCampsProvider);
     _ref.invalidate(campProvider);
   }
 }

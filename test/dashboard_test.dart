@@ -76,11 +76,16 @@ Fighter _fighter(String id, String name) => Fighter(
   profile: FighterProfile(userId: id),
 );
 
-PainReport _pain(String fighterId, {bool isNew = true}) => PainReport(
-  id: 'p-$fighterId',
+PainReport _pain(
+  String fighterId, {
+  bool isNew = true,
+  int level = 6,
+  String category = 'Diz',
+}) => PainReport(
+  id: 'p-$fighterId-$category',
   fighterId: fighterId,
-  categoryName: 'Diz',
-  painLevel: 6,
+  categoryName: category,
+  painLevel: level,
   isNew: isNew,
   createdAt: DateTime.now(),
 );
@@ -223,7 +228,7 @@ void main() {
     });
   });
 
-  group('Baş Antrenör durum listesi', () {
+  group('Baş Antrenör hesapları', () {
     final fighters = [
       _fighter('u1', 'Ayşe Kara'),
       _fighter('u2', 'Berk Demir'),
@@ -231,99 +236,74 @@ void main() {
       _fighter('u4', 'Deniz Er'),
       _fighter('u5', 'Efe Tan'),
     ];
-    final now = DateTime.now();
-    final today = DateTime(now.year, now.month, now.day);
 
-    List<FighterStatus> statuses({
-      List<Restriction> restrictions = const [],
-      List<PainReport> pains = const [],
-      List<FightCamp>? camps,
-      Map<String, List<WeightLog>> mornings = const {},
-    }) => fighterStatuses(
-      fighters: fighters,
-      restrictions: restrictions,
-      pains: pains,
-      camps: camps ?? const [],
-      mornings: mornings,
-      today: now,
+    Restriction flag(String id, String level, {DateTime? end}) => Restriction(
+      fighterId: id,
+      level: level,
+      startsOn: DateTime(2026, 12, 1),
+      endsOn: end,
     );
 
-    test(
-      'dikkat gerekenler üstte: bayrak, yeni ağrı, kilo; sonra ada göre',
-      () {
-        final list = statuses(
-          restrictions: [
-            Restriction(fighterId: 'u3', level: noSparring, startsOn: today),
-          ],
-          pains: [_pain('u2')],
-          camps: [_camp(fighterId: 'u4')],
-          mornings: _overTarget('u4'),
-        );
-        expect(
-          [for (final s in list) s.fighter.userId],
-          ['u3', 'u2', 'u4', 'u1', 'u5'],
-        );
-        expect(
-          [for (final s in list) s.alert],
-          [
-            FighterAlert.restriction,
-            FighterAlert.newPain,
-            FighterAlert.weight,
-            FighterAlert.none,
-            FighterAlert.none,
-          ],
-        );
-        expect(
-          [for (final s in list) s.label],
-          [
-            'Sparring yasak',
-            'Yeni ağrı',
-            'Kilo planın dışında',
-            'Sorun yok',
-            'Sorun yok',
-          ],
-        );
-      },
-    );
-
-    test('birden çok sorunda en ağırı yazılır; bitmiş bayrak ve incelenmiş ağrı sayılmaz', () {
-      final list = statuses(
+    test('dikkat gerekenler: yasak, hafif temas, yeni ağrı; sorunsuz yok', () {
+      final list = attentionItems(
+        fighters: fighters,
         restrictions: [
-          Restriction(fighterId: 'u1', level: lightContact, startsOn: today),
-          // Dün bitti.
-          Restriction(
-            fighterId: 'u2',
-            level: noSparring,
-            startsOn: DateTime(2020),
-            endsOn: today.subtract(const Duration(days: 1)),
-          ),
+          flag('u2', lightContact),
+          flag('u4', noSparring, end: DateTime(2026, 12, 24)),
+          // Dün bitti: sayılmaz.
+          flag('u5', noSparring, end: DateTime(2026, 12, 20)),
         ],
-        pains: [_pain('u1'), _pain('u2', isNew: false)],
+        pains: [
+          _pain('u1'),
+          _pain('u1', level: 8, category: 'Omuz'),
+          _pain('u4'),
+          // İncelenmiş ağrı sayılmaz.
+          _pain('u3', isNew: false),
+        ],
+        today: _today,
       );
-      final byId = {for (final s in list) s.fighter.userId: s};
-      expect(byId['u1']!.alert, FighterAlert.restriction);
-      expect(byId['u1']!.label, 'Hafif temas');
-      expect(byId['u2']!.alert, FighterAlert.none);
+      expect([for (final a in list) a.fighter.userId], ['u4', 'u2', 'u1']);
+      expect(
+        [for (final a in list) a.detail(_today)],
+        // Birden çok ağrıda en şiddetlisi yazılır.
+        ['3 gün kaldı · yeni ağrı', 'Bitiş günü yok', 'Omuz 8/10'],
+      );
     });
 
-    test('kampı olmayanda kilo uyarısı yok; maça kalan gün yazısı', () {
-      final list = statuses(
+    test('yaklaşan maçlar: en yakın üstte, aynı günde ada göre', () {
+      final list = upcomingFights(
+        fighters: fighters,
         camps: [
-          _camp(
-            fighterId: 'u1',
-            fightDate: DateTime(now.year, now.month, now.day + 12),
-          ),
+          _camp(fighterId: 'u3', fightDate: DateTime(2026, 12, 25)),
+          _camp(fighterId: 'u4', fightDate: DateTime(2027, 1, 21)),
+          _camp(fighterId: 'u1', fightDate: DateTime(2027, 1, 21)),
         ],
         mornings: {
-          ..._overTarget('u1'),
-          // u2'nin kampı yok: tartı yüksek olsa da uyarı çıkmaz.
-          ..._overTarget('u2'),
+          // Hedef eğrisinin çok üstünde.
+          'u3': [_log(20, 79)],
+          'u1': [_log(20, 74)],
+          // Kampı olmayanın tartısı listeyi etkilemez.
+          'u2': [_log(20, 90)],
         },
       );
-      final byId = {for (final s in list) s.fighter.userId: s};
-      expect(byId['u1']!.campLine(now), 'Maça 12 gün');
-      expect(byId['u2']!.campLine(now), 'Kampı yok');
-      expect(byId['u2']!.alert, FighterAlert.none);
+      expect([for (final f in list) f.fighter.userId], ['u3', 'u1', 'u4']);
+      expect(list[0].alert!.label, 'Hedefin üstünde');
+      expect(list[0].weight!.latest.kg, 79);
+      expect(list[1].alert, isNull);
+      expect(list[1].weight!.progress, closeTo(0.6, 1e-9));
+      expect(list[2].weight, isNull);
+    });
+
+    test('kalan gün yazısı; 14 gün ve altı acil', () {
+      UpcomingFight fight(DateTime date) => UpcomingFight(
+        fighter: fighters.first,
+        camp: _camp(fightDate: date),
+      );
+      expect(fight(DateTime(2027, 1, 5)).daysLabel(_today), '15 gün');
+      expect(fight(DateTime(2027, 1, 5)).isUrgent(_today), isFalse);
+      expect(fight(DateTime(2027, 1, 4)).isUrgent(_today), isTrue);
+      expect(fight(DateTime(2026, 12, 21)).daysLabel(_today), 'Bugün');
+      expect(fight(DateTime(2026, 12, 20)).daysLabel(_today), 'Tarihi geçti');
     });
 
     test('bugünkü takım antrenmanları dövüşçü adıyla, iptaller dışarıda', () {
@@ -597,7 +577,7 @@ void main() {
       return app;
     }
 
-    testWidgets('durum listesi, antrenmanlar ve hızlı işlemler görünür', (
+    testWidgets('halka, dikkat gerekenler, maçlar ve program görünür', (
       tester,
     ) async {
       final now = DateTime.now();
@@ -626,37 +606,64 @@ void main() {
       );
 
       expect(find.text('Baş Antrenör'), findsOneWidget);
-      expect(find.text('Dövüşçüler · dikkat gerekenler'), findsOneWidget);
+      expect(find.text('Bugün kim sparringe hazır'), findsOneWidget);
       expect(find.text('Sparring yasak'), findsOneWidget);
+      expect(find.text('Bitiş günü yok'), findsOneWidget);
       expect(find.text('Yeni ağrı'), findsOneWidget);
-      expect(find.text('Kilo planın dışında'), findsOneWidget);
-      expect(find.text('Maça 12 gün'), findsOneWidget);
-      expect(find.text('Kampı yok'), findsNWidgets(2));
-      // Yeni ağrı için ayrı kart yok.
-      expect(find.text('Yeni ağrı bildirimleri'), findsNothing);
-      // Bayraklı dövüşçü listenin başında.
+      expect(find.text('Diz 6/10'), findsOneWidget);
+      // Bayraklı dövüşçü yeni ağrılının üstünde.
       expect(
         tester.getTopLeft(find.text('Can Ak')).dy,
         lessThan(tester.getTopLeft(find.text('Berk Demir')).dy),
       );
-      expect(find.text('Bugünkü antrenmanlar'), findsOneWidget);
+
+      // Sorunu olmayan dövüşçü yalnız maç satırında yazar.
+      expect(find.text('Yaklaşan maçlar'), findsOneWidget);
+      expect(find.text('Ayşe Kara'), findsOneWidget);
+      expect(find.text('vs K. Aydın · Kafes 12'), findsOneWidget);
+      expect(find.text('12 gün'), findsOneWidget);
+      expect(find.text('79 kg'), findsOneWidget);
+      expect(find.text('hedef 70 kg'), findsOneWidget);
+      expect(find.text('Hedefin üstünde'), findsOneWidget);
+
+      expect(find.text('Bugünün programı'), findsOneWidget);
       expect(find.text('Kondisyon · Berk Demir'), findsOneWidget);
       expect(find.text('Kamp aç'), findsOneWidget);
       expect(find.text('Davet kodu'), findsOneWidget);
     });
 
-    testWidgets('en çok 5 satır ve "Tümü (N)" bağlantısı', (tester) async {
+    testWidgets('sorun yoksa satır çıkmaz; tartı yoksa bu yazar', (
+      tester,
+    ) async {
       await open(
         tester,
-        arrange: (app) => app.fighters.fighters = [
-          for (var i = 1; i <= 7; i++) _fighter('u$i', 'Dövüşçü $i'),
-        ],
+        arrange: (app) => app.camps.camps = [_camp(fighterId: 'u1')],
       );
-      expect(find.text('Sorun yok'), findsNWidgets(5));
-      expect(find.text('Tümü (7) ›'), findsOneWidget);
+      expect(find.text('Berk Demir'), findsNothing);
+      expect(find.text('Son 8 günde sabah tartısı yok.'), findsOneWidget);
+      expect(find.byType(LinearProgressIndicator), findsNothing);
     });
 
-    testWidgets('dövüşçü yoksa yönlendirme, antrenman yoksa boş metin', (
+    testWidgets('en çok 5 satır ve "Tümü (N)" bağlantıları', (tester) async {
+      await open(
+        tester,
+        arrange: (app) {
+          app.fighters.fighters = [
+            for (var i = 1; i <= 7; i++) _fighter('u$i', 'Dövüşçü $i'),
+          ];
+          app.health.reports = [for (var i = 1; i <= 7; i++) _pain('u$i')];
+          app.camps.camps = [
+            for (var i = 1; i <= 6; i++) _camp(fighterId: 'u$i'),
+          ];
+        },
+      );
+      expect(find.text('Yeni ağrı'), findsNWidgets(5));
+      expect(find.text('Tümü (7) ›'), findsOneWidget);
+      expect(find.text('vs K. Aydın · Kafes 12'), findsNWidgets(5));
+      expect(find.text('Tümü (6) ›'), findsOneWidget);
+    });
+
+    testWidgets('dövüşçü, kamp ve antrenman yoksa boş metinler', (
       tester,
     ) async {
       await open(tester, arrange: (app) => app.fighters.fighters = []);
@@ -664,32 +671,61 @@ void main() {
         find.text('Takımda dövüşçü yok. Davet koduyla dövüşçü ekle.'),
         findsOneWidget,
       );
+      expect(find.text('Aktif kamp yok.'), findsOneWidget);
       expect(find.text('Bugün antrenman yok.'), findsOneWidget);
     });
 
-    testWidgets(
-      'dövüşçüler yüklenemezse liste hata verir, antrenmanlar çalışır',
-      (tester) async {
-        final app = await open(
-          tester,
-          arrange: (app) {
-            app.fighters.failure = const AppFailure('Bağlantı yok.');
-            app.trainings.sessions = [_session('s1', _todayAt(18))];
-          },
-        );
-        expect(find.text('Bağlantı yok.'), findsOneWidget);
-        expect(find.text('Tekrar dene'), findsOneWidget);
-        expect(find.text('Kondisyon · Dövüşçü'), findsOneWidget);
+    testWidgets('ağrılar okunamazsa halka kalır, "sorun yok" sanılmaz', (
+      tester,
+    ) async {
+      final app = await open(
+        tester,
+        arrange: (app) =>
+            app.health.painFailure = const AppFailure('Bağlantı yok.'),
+      );
+      expect(find.text('Hazır · 3'), findsOneWidget);
+      expect(find.text('Bağlantı yok.'), findsOneWidget);
 
-        app.fighters
-          ..failure = null
-          ..fighters = [_fighter('u1', 'Ayşe Kara')];
-        await tester.tap(find.text('Tekrar dene'));
-        await tester.pumpAndSettle();
-        expect(find.text('Ayşe Kara'), findsOneWidget);
-        expect(find.text('Tekrar dene'), findsNothing);
-      },
-    );
+      app.health
+        ..painFailure = null
+        ..reports = [_pain('u2')];
+      await tester.tap(find.text('Tekrar dene'));
+      await tester.pumpAndSettle();
+      expect(find.text('Diz 6/10'), findsOneWidget);
+      expect(find.text('Tekrar dene'), findsNothing);
+    });
+
+    testWidgets('dövüşçüler yüklenemezse program yine çalışır', (tester) async {
+      final app = await open(
+        tester,
+        arrange: (app) {
+          app.fighters.failure = const AppFailure('Bağlantı yok.');
+          app.trainings.sessions = [_session('s1', _todayAt(18))];
+        },
+      );
+      expect(find.text('Bağlantı yok.'), findsNWidgets(2));
+      expect(find.text('Kondisyon · Dövüşçü'), findsOneWidget);
+
+      app.fighters
+        ..failure = null
+        ..fighters = [_fighter('u1', 'Ayşe Kara')];
+      await tester.tap(find.text('Tekrar dene').first);
+      await tester.pumpAndSettle();
+      expect(find.text('Hazır · 1'), findsOneWidget);
+      expect(find.text('Kondisyon · Ayşe Kara'), findsOneWidget);
+      expect(find.text('Tekrar dene'), findsNothing);
+    });
+
+    testWidgets('maça dokununca dövüşçünün ekranı açılır', (tester) async {
+      await open(
+        tester,
+        arrange: (app) => app.camps.camps = [_camp(fighterId: 'u1')],
+      );
+      await tester.tap(find.text('Ayşe Kara'));
+      await tester.pumpAndSettle();
+      expect(find.text('Yaklaşan maçlar'), findsNothing);
+      expect(find.text('Ayşe Kara'), findsWidgets);
+    });
 
     testWidgets('360 dp genişlikte taşma olmaz', (tester) async {
       await open(
@@ -706,8 +742,20 @@ void main() {
               startsOn: DateTime(2020),
             ),
           ];
+          app.health.reports = [_pain('u1')];
+          app.camps.camps = [
+            _camp(
+              fighterId: 'u1',
+              fightDate: DateTime(2020),
+              opponent: 'Çok uzun isimli bir rakip adı soyadı',
+            ),
+          ];
+          app.weights.mornings = _overTarget('u1');
         },
       );
+      expect(tester.takeException(), isNull);
+      await tester.drag(find.byType(ListView).first, const Offset(0, -400));
+      await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
     });
   });

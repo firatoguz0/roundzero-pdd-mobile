@@ -791,6 +791,9 @@ class FakeHealthRepository implements HealthRepository {
     InjuryCategory(id: 2, name: 'Omuz'),
   ];
   List<PainReport> reports = [];
+
+  /// Verilirse ağrı bildirimleri okunurken fırlatılır.
+  AppFailure? painFailure;
   AppFailure? actionFailure;
   final reported =
       <
@@ -960,14 +963,17 @@ class FakeHealthRepository implements HealthRepository {
     String? fighterId,
     DateTime? from,
     DateTime? to,
-  }) async => [
-    for (final r in reports)
-      if ((fighterId == null || r.fighterId == fighterId) &&
-          (from == null || !r.createdAt.isBefore(from)) &&
-          (to == null ||
-              r.createdAt.isBefore(DateTime(to.year, to.month, to.day + 1))))
-        r,
-  ];
+  }) async {
+    if (painFailure case final failure?) throw failure;
+    return [
+      for (final r in reports)
+        if ((fighterId == null || r.fighterId == fighterId) &&
+            (from == null || !r.createdAt.isBefore(from)) &&
+            (to == null ||
+                r.createdAt.isBefore(DateTime(to.year, to.month, to.day + 1))))
+          r,
+    ];
+  }
 
   @override
   Future<void> reportPain({

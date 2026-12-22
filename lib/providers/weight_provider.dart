@@ -43,6 +43,17 @@ final weightLogsProvider = FutureProvider.autoDispose
           .fetchLogs(key.teamId, key.fighterId);
     });
 
+/// Ana sayfa: takımın son 8 gündeki sabah tartıları, dövüşçüye göre (tek
+/// sorgu). Kilo uyarısı son tartıya ve önceki 7 güne bakar.
+final teamMorningsProvider = FutureProvider.autoDispose
+    .family<Map<String, List<WeightLog>>, String>((ref, teamId) {
+      ref.watch(authUserIdProvider);
+      final now = DateTime.now();
+      return ref
+          .watch(weightRepositoryProvider)
+          .fetchMornings(teamId, DateTime(now.year, now.month, now.day - 8));
+    });
+
 class DailyActions {
   DailyActions(this._ref);
 
@@ -75,6 +86,7 @@ class DailyActions {
           );
       // Tartı kaydedildiyse grafik yenilenir (günlük durum sonradan hata verse de).
       _ref.invalidate(weightLogsProvider);
+      _ref.invalidate(teamMorningsProvider);
     }
     await _ref
         .read(checkinRepositoryProvider)
@@ -91,6 +103,7 @@ class DailyActions {
   Future<void> correct(String logId, double kg) async {
     await _ref.read(weightRepositoryProvider).updateKg(logId, kg);
     _ref.invalidate(weightLogsProvider);
+    _ref.invalidate(teamMorningsProvider);
   }
 }
 

@@ -2,43 +2,57 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../core/theme/app_theme.dart';
+import '../../core/errors/app_failure.dart';
 import '../../models/dashboard.dart';
+import '../../providers/camp_provider.dart';
 import '../../providers/dashboard_provider.dart';
 import '../../providers/fighter_provider.dart';
 import '../../providers/health_provider.dart';
 import '../../providers/training_provider.dart';
-import '../../widgets/team_switcher.dart';
+import '../../providers/weight_provider.dart';
 import 'widgets/dashboard_card.dart';
-import 'widgets/dashboard_list_card.dart' show homeListLimit;
-import 'widgets/team_today_card.dart';
+import 'widgets/dashboard_list_card.dart';
+import 'widgets/person_row.dart';
+import 'widgets/readiness_ring.dart';
+import 'widgets/status_tag.dart';
+import 'widgets/today_timeline.dart';
+import 'widgets/upcoming_fight_row.dart';
 
-/// Ana sayfada gösterilen en çok dövüşçü sayısı; gerisi S14'te ("Tümü").
-const homeStatusLimit = homeListLimit;
-
-/// S06, Baş Antrenör varyantı: dövüşçü durum listesi (dikkat gerekenler üstte)
-/// ve bugünkü antrenmanlar. Aşağı çekince ikisi de yenilenir.
+/// S06, Baş Antrenör varyantı: takım durumu halkası ve dikkat gerekenler,
+/// yaklaşan maçlar (kilo ilerlemesiyle) ve bugünün programı. Aşağı çekince
+/// hepsi yenilenir.
 class HeadCoachDashboard extends ConsumerWidget {
   const HeadCoachDashboard({super.key, required this.teamId});
 
   final String teamId;
 
-  Future<void> _refresh(WidgetRef ref) async {
+  /// Kartların ortak kaynakları; kartlar bunları izlediği için geçersiz
+  /// kılınınca kendiliğinden yenilenir.
+  void _invalidateSources(WidgetRef ref) {
     ref.invalidate(teamFightersProvider(teamId));
     ref.invalidate(restrictionsProvider(teamId));
     ref.invalidate(painReportsProvider(teamId));
+    ref.invalidate(teamActiveCampsProvider(teamId));
+    ref.invalidate(teamMorningsProvider(teamId));
     ref.invalidate(trainingWeekProvider);
-    // Hata verse de yenileme göstergesi kapanır; hatayı kartlar kendisi gösterir.
-    Future<void> settle(Future<Object?> future) =>
-        future.then((_) {}, onError: (_) {});
-    await Future.wait([
-      settle(ref.refresh(teamStatusProvider(teamId).future)),
-      settle(ref.refresh(teamTodayTrainingProvider(teamId).future)),
+  }
+
+  Future<void> _refresh(WidgetRef ref) {
+    _invalidateSources(ref);
+    return settleAll([
+      ref.read(teamReadinessProvider(teamId).future),
+      ref.read(teamAttentionProvider(teamId).future),
+      ref.read(teamFightsProvider(teamId).future),
+      ref.read(teamTodayTrainingProvider(teamId).future),
     ]);
   }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    const gap = SizedBox(height: 12);
+    void retry() => _invalidateSources(ref);
+    final now = DateTime.now();
+
     return RefreshIndicator(
       onRefresh: () => _refresh(ref),
       child: ListView(
@@ -46,136 +60,110 @@ class HeadCoachDashboard extends ConsumerWidget {
         physics: const AlwaysScrollableScrollPhysics(),
         padding: const EdgeInsets.only(bottom: 12),
         children: [
-          _StatusCard(teamId: teamId),
-          const SizedBox(height: 12),
-          TeamTodayCard(teamId: teamId),
+          DashboardCard<TeamReadiness>(
+            title: 'Bugün kim sparringe hazır',
+            value: ref.watch(teamReadinessProvider(teamId)),
+            onRetry: retry,
+            isEmpty: (r) => r.total == 0,
+            emptyMessage: 'Takımda dövüşçü yok. Davet koduyla dövüşçü ekle.',
+            data: (r) => Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                ReadinessView(readiness: r),
+                _AttentionRows(teamId: teamId, today: now, onRetry: retry),
+              ],
+            ),
+          ),
+          gap,
+          DashboardListCard<UpcomingFight>(
+            title: 'Yaklaşan maçlar',
+            showCount: false,
+            value: ref.watch(teamFightsProvider(teamId)),
+            onRetry: retry,
+            emptyMessage: 'Aktif kamp yok.',
+            onAll: () => context.go('/camps'),
+            rowBuilder: (context, fight) => UpcomingFightRow(
+              fight: fight,
+              today: now,
+              onTap: () => context.go('/fighters/${fight.fighter.userId}'),
+            ),
+          ),
+          gap,
+          DashboardCard<List<TeamTraining>>(
+            title: 'Bugünün programı',
+            value: ref.watch(teamTodayTrainingProvider(teamId)),
+            onRetry: retry,
+            isEmpty: (list) => list.isEmpty,
+            emptyMessage: 'Bugün antrenman yok.',
+            data: (list) => TodayTimeline(items: list),
+          ),
         ],
       ),
     );
   }
 }
 
-class _StatusCard extends ConsumerWidget {
-  const _StatusCard({required this.teamId});
+/// Halkanın altındaki bayraklı ve yeni ağrılı dövüşçüler (en çok 5; fazlası
+/// "Tümü ›"). Sorun yoksa hiç yer kaplamaz; okunamazsa bunu yazar ki eksik
+/// liste "sorun yok" sanılmasın.
+class _AttentionRows extends ConsumerWidget {
+  const _AttentionRows({
+    required this.teamId,
+    required this.today,
+    required this.onRetry,
+  });
 
   final String teamId;
+  final DateTime today;
+  final VoidCallback onRetry;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final provider = teamStatusProvider(teamId);
-    final text = Theme.of(context).textTheme;
-    final now = DateTime.now();
+    final value = ref.watch(teamAttentionProvider(teamId));
+    final items = value.value ?? const <AttentionItem>[];
+    if (!value.hasError && items.isEmpty) return const SizedBox.shrink();
 
-    return DashboardCard<List<FighterStatus>>(
-      title: 'Dövüşçüler · dikkat gerekenler',
-      value: ref.watch(provider),
-      // Liste beş kaynaktan kurulur; hatalı olan yeniden okunsun diye hepsi
-      // geçersiz kılınır.
-      onRetry: () {
-        ref.invalidate(teamFightersProvider(teamId));
-        ref.invalidate(restrictionsProvider(teamId));
-        ref.invalidate(painReportsProvider(teamId));
-        ref.invalidate(provider);
-      },
-      isEmpty: (list) => list.isEmpty,
-      emptyMessage: 'Takımda dövüşçü yok. Davet koduyla dövüşçü ekle.',
-      data: (list) => Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          for (final status in list.take(homeStatusLimit))
-            _StatusRow(status: status, today: now),
-          if (list.length > homeStatusLimit)
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const Padding(
+          padding: EdgeInsets.only(top: 8),
+          child: Divider(height: 1),
+        ),
+        if (value.hasError)
+          Row(
+            children: [
+              Expanded(child: Text(AppFailure.from(value.error!).message)),
+              TextButton(onPressed: onRetry, child: const Text('Tekrar dene')),
+            ],
+          )
+        else ...[
+          for (final item in items.take(homeListLimit))
+            PersonRow(
+              name: item.fighter.fullName,
+              detail: item.detail(today),
+              trailing: item.flag != null
+                  ? FlagTag(item.flag!)
+                  : const StatusTag(
+                      tone: StatusTone.danger,
+                      icon: Icons.healing,
+                      label: 'Yeni ağrı',
+                    ),
+              onTap: () => context.go('/fighters/${item.fighter.userId}'),
+            ),
+          if (items.length > homeListLimit)
             Align(
               alignment: Alignment.centerRight,
               child: TextButton(
                 onPressed: () => context.go('/fighters'),
-                child: Text('Tümü (${list.length}) ›', style: text.labelLarge),
+                child: Text(
+                  'Tümü (${items.length}) ›',
+                  style: Theme.of(context).textTheme.labelLarge,
+                ),
               ),
             ),
         ],
-      ),
-    );
-  }
-}
-
-class _StatusRow extends StatelessWidget {
-  const _StatusRow({required this.status, required this.today});
-
-  final FighterStatus status;
-  final DateTime today;
-
-  @override
-  Widget build(BuildContext context) {
-    final text = Theme.of(context).textTheme;
-    final colors = Theme.of(context).colorScheme;
-    final name = status.fighter.fullName;
-
-    return InkWell(
-      onTap: () => context.go('/fighters/${status.fighter.userId}'),
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(minHeight: 56),
-        child: Row(
-          children: [
-            CircleAvatar(
-              radius: 16,
-              backgroundColor: colors.surfaceContainerHighest,
-              child: Text(UserBadge.initials(name), style: text.labelMedium),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    name,
-                    style: text.titleSmall,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                  Text(status.campLine(today), style: text.bodySmall),
-                ],
-              ),
-            ),
-            const SizedBox(width: 8),
-            _AlertChip(status: status),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-/// Durum etiketi: simge ve yazı birlikte (renk tek başına anlam taşımaz).
-class _AlertChip extends StatelessWidget {
-  const _AlertChip({required this.status});
-
-  final FighterStatus status;
-
-  @override
-  Widget build(BuildContext context) {
-    final text = Theme.of(context).textTheme;
-    final (color, icon) = switch (status.alert) {
-      FighterAlert.restriction => (AppColors.accent, Icons.block),
-      FighterAlert.newPain => (AppColors.accent, Icons.healing),
-      FighterAlert.weight => (AppColors.warning, Icons.monitor_weight_outlined),
-      FighterAlert.none => (AppColors.success, Icons.check_circle_outline),
-    };
-
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.16),
-        borderRadius: BorderRadius.circular(10),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(icon, size: 14, color: color),
-          const SizedBox(width: 4),
-          Text(status.label, style: text.labelSmall?.copyWith(color: color)),
-        ],
-      ),
+      ],
     );
   }
 }

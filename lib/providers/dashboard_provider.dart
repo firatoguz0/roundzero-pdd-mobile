@@ -70,35 +70,36 @@ final fighterWellnessProvider = FutureProvider.autoDispose
       return wellnessWeek(checkins, pains, now);
     });
 
-/// Baş Antrenör ana sayfası: dövüşçü durum listesi. Beş sorgu birlikte
-/// başlar (kilo ve kamp dövüşçü başına değil takım için tek sorgu), ayrı ayrı
-/// beklenir ki hata mesajı bozulmasın.
-final teamStatusProvider = FutureProvider.autoDispose
-    .family<List<FighterStatus>, String>((ref, teamId) async {
-      ref.watch(authUserIdProvider);
-      final now = DateTime.now();
-      // Uyarı son sabah tartısına ve önceki 7 güne bakar.
-      final from = DateTime(now.year, now.month, now.day - 8);
+/// Baş Antrenör ana sayfası: halkanın altındaki bayraklı ve yeni ağrılı
+/// dövüşçüler.
+final teamAttentionProvider = FutureProvider.autoDispose
+    .family<List<AttentionItem>, String>((ref, teamId) async {
       final fighters = ref.watch(teamFightersProvider(teamId).future)..ignore();
       final restrictions = ref.watch(restrictionsProvider(teamId).future)
         ..ignore();
       final pains = ref.watch(painReportsProvider(teamId).future)..ignore();
-      final camps = ref.watch(campRepositoryProvider).fetchActiveCamps(teamId)
-        ..ignore();
-      final mornings =
-          ref.watch(weightRepositoryProvider).fetchMornings(teamId, from)
-            ..ignore();
-      return fighterStatuses(
+      return attentionItems(
         fighters: await fighters,
         restrictions: await restrictions,
         pains: await pains,
-        camps: await camps,
-        mornings: await mornings,
-        today: now,
+        today: DateTime.now(),
       );
     });
 
-/// Baş Antrenör ana sayfası: takımın bugünkü antrenmanları.
+/// Baş Antrenör ana sayfası: yaklaşan maçlar ve kilo durumu.
+final teamFightsProvider = FutureProvider.autoDispose
+    .family<List<UpcomingFight>, String>((ref, teamId) async {
+      final fighters = ref.watch(teamFightersProvider(teamId).future)..ignore();
+      final camps = ref.watch(teamActiveCampsProvider(teamId).future)..ignore();
+      final mornings = ref.watch(teamMorningsProvider(teamId).future)..ignore();
+      return upcomingFights(
+        fighters: await fighters,
+        camps: await camps,
+        mornings: await mornings,
+      );
+    });
+
+/// Baş Antrenör ve Branş ana sayfası: takımın bugünkü antrenmanları.
 final teamTodayTrainingProvider = FutureProvider.autoDispose
     .family<List<TeamTraining>, String>((ref, teamId) async {
       final now = DateTime.now();
@@ -136,7 +137,7 @@ final teamFlagsProvider = FutureProvider.autoDispose
       return activeFlags(await restrictions, await names, DateTime.now());
     });
 
-/// Fizyo ana sayfası: takım durumu halkası.
+/// Baş Antrenör, Fizyo ve Branş ana sayfası: takım durumu halkası.
 final teamReadinessProvider = FutureProvider.autoDispose
     .family<TeamReadiness, String>((ref, teamId) async {
       final fighters = ref.watch(teamFightersProvider(teamId).future)..ignore();
@@ -154,18 +155,12 @@ final teamBodyMapProvider = FutureProvider.autoDispose
       return bodyRegions(await pains, await injuries, await names);
     });
 
-/// Fizyo ana sayfası: kilo uyarıları (takım için tek kamp ve tartı sorgusu).
+/// Fizyo ana sayfası: kilo uyarıları.
 final teamWeightAlertsProvider = FutureProvider.autoDispose
     .family<List<WeightAlert>, String>((ref, teamId) async {
-      ref.watch(authUserIdProvider);
-      final now = DateTime.now();
-      final from = DateTime(now.year, now.month, now.day - 8);
       final fighters = ref.watch(teamFightersProvider(teamId).future)..ignore();
-      final camps = ref.watch(campRepositoryProvider).fetchActiveCamps(teamId)
-        ..ignore();
-      final mornings =
-          ref.watch(weightRepositoryProvider).fetchMornings(teamId, from)
-            ..ignore();
+      final camps = ref.watch(teamActiveCampsProvider(teamId).future)..ignore();
+      final mornings = ref.watch(teamMorningsProvider(teamId).future)..ignore();
       return weightAlerts(
         fighters: await fighters,
         camps: await camps,

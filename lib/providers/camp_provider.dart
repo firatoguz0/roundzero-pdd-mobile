@@ -86,6 +86,13 @@ final activeCampProvider = FutureProvider.autoDispose
           .fetchActive(key.teamId, key.fighterId);
     });
 
+/// Ana sayfa: takımın bütün aktif kampları, kilo hedefleriyle (tek sorgu).
+final teamActiveCampsProvider = FutureProvider.autoDispose
+    .family<List<FightCamp>, String>((ref, teamId) {
+      ref.watch(authUserIdProvider);
+      return ref.watch(campRepositoryProvider).fetchActiveCamps(teamId);
+    });
+
 typedef CampKey = ({String teamId, String id});
 
 /// S17 ve düzenleme formu.
@@ -155,6 +162,7 @@ class CampActions {
   void _invalidate() {
     _ref.invalidate(campListProvider);
     _ref.invalidate(activeCampProvider);
+    _ref.invalidate(teamActiveCampsProvider);
     _ref.invalidate(campProvider);
   }
 }

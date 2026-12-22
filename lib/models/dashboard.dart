@@ -186,91 +186,132 @@ Wellness wellnessWeek(
   return Wellness(days, painCount);
 }
 
-/// Baş Antrenör durum listesindeki etiket. Sıra önceliktir: önce bayrak, sonra
-/// yeni ağrı, sonra kilo uyarısı, sorunsuzlar en sonda.
-enum FighterAlert { restriction, newPain, weight, none }
-
-/// Durum listesindeki bir dövüşçü.
-class FighterStatus {
-  const FighterStatus({
-    required this.fighter,
-    required this.alert,
-    this.camp,
-    this.restriction,
-  });
+/// Baş Antrenör ana sayfasında halkanın altındaki satır: bugün geçerli bayrağı
+/// veya incelenmemiş ağrı bildirimi olan dövüşçü (en az biri doludur).
+class AttentionItem {
+  const AttentionItem({required this.fighter, this.flag, this.pain});
 
   final Fighter fighter;
 
-  /// En ağır sorun; sorun yoksa [FighterAlert.none].
-  final FighterAlert alert;
-  final FightCamp? camp;
+  /// Bugün geçerli en ağır bayrak.
+  final Restriction? flag;
 
-  /// [alert] bayrak ise geçerli bayrak ("Sparring yasak" veya "Hafif temas").
-  final Restriction? restriction;
+  /// İncelenmemiş bildirimlerin en şiddetlisi.
+  final PainReport? pain;
 
-  String get label => switch (alert) {
-    FighterAlert.restriction =>
-      restriction?.level == noSparring ? 'Sparring yasak' : 'Hafif temas',
-    FighterAlert.newPain => 'Yeni ağrı',
-    FighterAlert.weight => 'Kilo planın dışında',
-    FighterAlert.none => 'Sorun yok',
-  };
-
-  /// "Maça 12 gün", "Maç bugün" veya "Kampı yok".
-  String campLine(DateTime today) {
-    final c = camp;
-    if (c == null) return 'Kampı yok';
-    final days = daysUntil(c.fightDate, today);
-    return days > 0
-        ? 'Maça $days gün'
-        : days == 0
-        ? 'Maç bugün'
-        : 'Maç tarihi geçti';
+  /// "3 gün kaldı · yeni ağrı" veya "Diz 6/10".
+  String detail(DateTime today) {
+    final f = flag, p = pain;
+    if (f != null) {
+      return [flagRemaining(f, today), if (p != null) 'yeni ağrı'].join(' · ');
+    }
+    return '${p!.categoryName} ${p.painLevel}/$maxPain';
   }
 }
 
-/// Dövüşçülerin durumu, dikkat gerekenler üstte (aynı grupta [fighters]
-/// sırası, yani ada göre, korunur). Kilo uyarısı yalnız verilen sabah
-/// tartılarından ve aktif kamptan hesaplanır (BR-07, BR-12).
-List<FighterStatus> fighterStatuses({
+/// Dikkat gerekenler: "Sparring yasak", "Hafif temas", yalnız yeni ağrısı
+/// olanlar; aynı grupta [fighters] sırası (ada göre) korunur.
+List<AttentionItem> attentionItems({
   required List<Fighter> fighters,
   required List<Restriction> restrictions,
   required List<PainReport> pains,
-  required List<FightCamp> camps,
-  required Map<String, List<WeightLog>> mornings,
   required DateTime today,
 }) {
-  final list = <FighterStatus>[];
+  final banned = <AttentionItem>[];
+  final light = <AttentionItem>[];
+  final onlyPain = <AttentionItem>[];
   for (final fighter in fighters) {
     final id = fighter.userId;
-    final camp = camps.where((c) => c.fighterId == id).firstOrNull;
-    final restriction = restrictionOn([
+    final flag = restrictionOn([
       for (final r in restrictions)
         if (r.fighterId == id) r,
     ], today);
-    final alert = restriction != null
-        ? FighterAlert.restriction
-        : pains.any((p) => p.fighterId == id && p.isNew)
-        ? FighterAlert.newPain
-        : weightWarning(camp, mornings[id] ?? const []) != null
-        ? FighterAlert.weight
-        : FighterAlert.none;
+    PainReport? pain;
+    for (final p in pains) {
+      if (p.fighterId != id || !p.isNew) continue;
+      if (pain == null || p.painLevel > pain.painLevel) pain = p;
+    }
+    if (flag == null && pain == null) continue;
+    (flag == null
+            ? onlyPain
+            : flag.level == noSparring
+            ? banned
+            : light)
+        .add(AttentionItem(fighter: fighter, flag: flag, pain: pain));
+  }
+  return [...banned, ...light, ...onlyPain];
+}
+
+/// Maça bu kadar gün veya daha az kaldıysa gün sayısı kırmızı yazılır.
+const urgentFightDays = 14;
+
+/// "Yaklaşan maçlar" satırı: dövüşçü, aktif kampı ve kilo durumu.
+class UpcomingFight {
+  const UpcomingFight({
+    required this.fighter,
+    required this.camp,
+    this.weight,
+    this.alert,
+  });
+
+  final Fighter fighter;
+  final FightCamp camp;
+
+  /// Son günlerde sabah tartısı yoksa `null`.
+  final WeightSummary? weight;
+
+  /// BR-07 uyarısı; kilo planındaysa `null`.
+  final WeightAlert? alert;
+
+  bool isUrgent(DateTime today) =>
+      daysUntil(camp.fightDate, today) <= urgentFightDays;
+
+  /// "4 gün", "Bugün" veya "Tarihi geçti" (sonucu girilmemiş maç).
+  String daysLabel(DateTime today) {
+    final days = daysUntil(camp.fightDate, today);
+    return days > 0
+        ? '$days gün'
+        : days == 0
+        ? 'Bugün'
+        : 'Tarihi geçti';
+  }
+}
+
+/// Aktif kampı olan dövüşçülerin maçları, en yakın üstte (aynı günde
+/// [fighters] sırası, yani ada göre).
+List<UpcomingFight> upcomingFights({
+  required List<Fighter> fighters,
+  required List<FightCamp> camps,
+  required Map<String, List<WeightLog>> mornings,
+}) {
+  final alerts = {
+    for (final a in weightAlerts(
+      fighters: fighters,
+      camps: camps,
+      mornings: mornings,
+    ))
+      a.fighter.userId: a,
+  };
+  final list = <UpcomingFight>[];
+  for (final fighter in fighters) {
+    final id = fighter.userId;
+    final camp = camps.where((c) => c.fighterId == id).firstOrNull;
+    if (camp == null) continue;
     list.add(
-      FighterStatus(
+      UpcomingFight(
         fighter: fighter,
-        alert: alert,
         camp: camp,
-        restriction: restriction,
+        weight: weightSummary(camp, mornings[id] ?? const []),
+        alert: alerts[id],
       ),
     );
   }
-  // Dart'ın sıralaması kararlı değildir; aynı öncelikte sırayı elle koru.
-  final order = {for (var i = 0; i < list.length; i++) list[i]: i};
-  list.sort((a, b) {
-    final byAlert = a.alert.index.compareTo(b.alert.index);
-    return byAlert != 0 ? byAlert : order[a]!.compareTo(order[b]!);
+  // Dart'ın sıralaması kararlı değildir; aynı günde sırayı elle koru.
+  final order = {for (final (i, f) in list.indexed) f: i};
+  return list..sort((a, b) {
+    final byDate = daysUntil(a.camp.fightDate, b.camp.fightDate);
+    return byDate != 0 ? byDate : order[a]!.compareTo(order[b]!);
   });
-  return list;
 }
 
 /// Takımın bugünkü bir antrenmanı, dövüşçünün adıyla.
@@ -533,9 +574,6 @@ class NamedDraft {
   final String fighterName;
   final DraftAnalysis draft;
 
-  /// Maça kalan gün bu sayı veya altındaysa satır kırmızı yazılır.
-  static const urgentDays = 14;
-
   bool isUrgent(DateTime today) =>
-      daysUntil(draft.fightDate, today) <= urgentDays;
+      daysUntil(draft.fightDate, today) <= urgentFightDays;
 }
