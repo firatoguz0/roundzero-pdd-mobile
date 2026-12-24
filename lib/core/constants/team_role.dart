@@ -38,7 +38,7 @@ enum TeamRole {
     AppTab.opponents,
     AppTab.profile,
   ]),
-  physio('physio_sc', 'Fizyo/Kondisyoner', [
+  physio('physio_sc', 'Fizyoterapist', [
     AppTab.home,
     AppTab.fighters,
     AppTab.health,

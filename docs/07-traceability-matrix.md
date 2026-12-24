@@ -5,7 +5,7 @@
 | FR-01…03 | profiles | S01–S04 | 03 | T-01…03, SEC-18 | Yapıldı |
 | FR-04 | profiles, fighter_profiles | S07 | 04 | T-04 | Yapıldı |
 | FR-05…07 | teams, team_members, team_invites | S05, S12 | 04 | T-05, T-06 | Yapıldı |
-| FR-08 | team_members, roles, role_permissions | S10, S11 | 04 | T-07 | Yapıldı |
+| FR-08 | team_members, roles, role_permissions | S10, S11 | 04 | T-07, SEC-29 | Yapıldı |
 | FR-10 | profiles | S08 | 04 | T-08 | Yapıldı |
 | FR-12, 14, 15 | fights, fight_camps | S14–S18 | 05 | T-09, T-10, T-27, SEC-31 | Yapıldı (çakışan kamp kuralı 19.12.2026) |
 | FR-13 | opponents | S29, S30 | 09A | T-19 | Yapıldı |

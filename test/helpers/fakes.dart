@@ -1124,13 +1124,18 @@ class FakeActiveTeamStore implements ActiveTeamStore {
       saved[userId] = teamId;
 }
 
-Membership membership(TeamRole role, {String team = 't1', String? name}) =>
-    Membership(
-      id: 'm-$team',
-      teamId: team,
-      teamName: name ?? 'Takım $team',
-      role: role,
-    );
+Membership membership(
+  TeamRole role, {
+  String team = 't1',
+  String? name,
+  String? discipline,
+}) => Membership(
+  id: 'm-$team',
+  teamId: team,
+  teamName: name ?? 'Takım $team',
+  role: role,
+  discipline: discipline,
+);
 
 /// Uygulamayı sahte servislerle açar. Dönen `container` ile provider'lara bakılabilir.
 class TestApp {

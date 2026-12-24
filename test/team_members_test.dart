@@ -61,7 +61,7 @@ void main() {
       final app = await _open(tester, '/team/members/m2');
       await tester.tap(find.text('Branş Antrenörü'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Fizyo/Kondisyoner').last);
+      await tester.tap(find.text('Fizyoterapist').last);
       await tester.pumpAndSettle();
       await tester.tap(find.text('Kaydet'));
       await tester.pumpAndSettle();
@@ -70,6 +70,20 @@ void main() {
       expect(call.role, TeamRole.physio);
       expect(call.discipline, isNull);
       expect(call.remove, isFalse);
+    });
+
+    testWidgets('branş "Kondisyon" seçilip kaydedilir', (tester) async {
+      final app = await _open(tester, '/team/members/m2');
+      await tester.tap(find.text('BJJ'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Kondisyon').last);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Kaydet'));
+      await tester.pumpAndSettle();
+
+      final call = app.teams.manageCalls.single;
+      expect(call.role, TeamRole.assistantCoach);
+      expect(call.discipline, 'conditioning');
     });
 
     testWidgets('çıkarma onay ister', (tester) async {

@@ -26,6 +26,7 @@ const _forbidden = <TeamRole, Set<String>>{
     '/camps/edit',
     '/daily',
     '/pain/new',
+    '/training/new',
     '/sparring',
     '/sparring/new',
     '/sparring/ornek',

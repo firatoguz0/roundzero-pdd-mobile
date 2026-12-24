@@ -1100,7 +1100,7 @@ void main() {
         },
       );
 
-      expect(find.text('Fizyo/Kondisyoner'), findsOneWidget);
+      expect(find.text('Fizyoterapist'), findsOneWidget);
       expect(find.text('2/3'), findsOneWidget);
       expect(
         find.bySemanticsLabel(RegExp('3 dövüşçünün 2 tanesi sparringe hazır')),
@@ -1245,6 +1245,7 @@ void main() {
       WidgetTester tester, {
       void Function(TestApp app)? arrange,
       Size? size,
+      String? discipline,
     }) async {
       if (size == null) {
         useTallScreen(tester);
@@ -1255,7 +1256,9 @@ void main() {
       }
       final app = TestApp(
         userId: 'a1',
-        memberships: [membership(TeamRole.assistantCoach)],
+        memberships: [
+          membership(TeamRole.assistantCoach, discipline: discipline),
+        ],
       );
       app.fighters.fighters = [
         _fighter('u1', 'Ayşe Kara'),
@@ -1389,6 +1392,22 @@ void main() {
       await tester.tap(find.text('Sparring ekle'));
       await tester.pumpAndSettle();
       expect(find.text('Yeni sparring'), findsOneWidget);
+    });
+
+    testWidgets('kondisyon antrenörü ana sayfadan antrenman planlar', (
+      tester,
+    ) async {
+      await open(tester, discipline: 'conditioning');
+      expect(find.text('Sparring ekle'), findsNothing);
+      expect(find.text('Bayraklar'), findsOneWidget);
+      expect(find.text('Ağrı ve sakatlık haritası'), findsNothing);
+
+      await tester.tap(find.text('Antrenman planla'));
+      await tester.pumpAndSettle();
+      expect(find.text('Yeni antrenman'), findsOneWidget);
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+      expect(find.text('Antrenman planla'), findsOneWidget);
     });
 
     testWidgets('360 dp genişlikte taşma olmaz', (tester) async {

@@ -15,7 +15,7 @@ import 'widgets/person_row.dart';
 import 'widgets/readiness_ring.dart';
 import 'widgets/weight_sparkline.dart';
 
-/// S06, Fizyo/Kondisyoner varyantı: takım durumu halkası, ağrı ve sakatlık
+/// S06, Fizyoterapist varyantı: takım durumu halkası, ağrı ve sakatlık
 /// haritası, aktif bayraklar ve kilo uyarıları. Bayrak ve kilo kartları kayıt
 /// yokken gizlenir. Aşağı çekince hepsi yenilenir.
 class PhysioDashboard extends ConsumerWidget {

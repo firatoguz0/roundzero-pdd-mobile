@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../core/constants/team_role.dart';
 import '../core/router/route_access.dart';
+import '../models/team_member.dart';
 import '../providers/active_role_provider.dart';
 import '../providers/auth_provider.dart';
 import '../providers/team_provider.dart';
@@ -164,15 +165,24 @@ class HomeScreen extends ConsumerWidget {
               if (role == TeamRole.assistantCoach)
                 Row(
                   children: [
+                    // Oran: uzun etiket 360 dp'de tek satıra sığsın.
                     Expanded(
-                      child: FilledButton.icon(
-                        onPressed: () => context.go('/sparring/new'),
-                        icon: const Icon(Icons.add),
-                        label: const Text('Sparring ekle'),
-                      ),
+                      flex: 7,
+                      child: team?.discipline == conditioningDiscipline
+                          ? FilledButton.icon(
+                              onPressed: () => context.push('/training/new'),
+                              icon: const Icon(Icons.event_outlined),
+                              label: const Text('Antrenman planla'),
+                            )
+                          : FilledButton.icon(
+                              onPressed: () => context.go('/sparring/new'),
+                              icon: const Icon(Icons.add),
+                              label: const Text('Sparring ekle'),
+                            ),
                     ),
                     const SizedBox(width: 12),
                     Expanded(
+                      flex: 5,
                       child: OutlinedButton.icon(
                         onPressed: () => context.push('/health/restrictions'),
                         icon: const Icon(Icons.flag_circle_outlined),

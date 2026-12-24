@@ -44,11 +44,15 @@ Future<TestApp> _open(
   required String path,
   List<TrainingSession> sessions = const [],
   String userId = 'u1',
+  String? discipline,
 }) async {
   tester.view.physicalSize = const Size(400, 1400);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
-  final app = TestApp(userId: userId, memberships: [membership(role)]);
+  final app = TestApp(
+    userId: userId,
+    memberships: [membership(role, discipline: discipline)],
+  );
   app.trainings.sessions = sessions;
   app.fighters.fighters = [
     const Fighter(fullName: 'Ali Yılmaz', profile: FighterProfile(userId: 'u2')),
@@ -92,12 +96,8 @@ void main() {
       expect(trainingLoad(const []), 0);
     });
 
-    test('fizyo yalnız kondisyon, kuvvet, toparlanma planlar', () {
-      expect(plannableTypes(TeamRole.physio), {
-        'conditioning',
-        'strength',
-        'recovery',
-      });
+    test('fizyo ve dövüşçü plan yapamaz, Baş Antrenör hepsini planlar', () {
+      expect(plannableTypes(TeamRole.physio), isEmpty);
       expect(plannableTypes(TeamRole.headCoach), hasLength(7));
       expect(plannableTypes(TeamRole.fighter), isEmpty);
     });
@@ -107,6 +107,11 @@ void main() {
       expect(plannableTypes(coach, 'striking'), {'striking', 'sparring'});
       expect(plannableTypes(coach, 'bjj'), {'wrestling', 'bjj', 'sparring'});
       expect(plannableTypes(coach, 'wrestling'), plannableTypes(coach, 'bjj'));
+      expect(plannableTypes(coach, 'conditioning'), {
+        'conditioning',
+        'strength',
+        'recovery',
+      });
       // Branş seçilmemişse dört teknik tür.
       expect(plannableTypes(coach), hasLength(4));
       expect(plannableTypes(coach), isNot(contains('conditioning')));
@@ -266,21 +271,37 @@ void main() {
       expect(find.text('Antrenmanı iptal et'), findsNothing);
     });
 
-    testWidgets('fizyo güreş antrenmanını değiştiremez', (tester) async {
+    testWidgets('fizyo antrenmanı yalnız okur', (tester) async {
       await _open(
         tester,
         role: TeamRole.physio,
         path: '/training/s1',
-        sessions: [_session(type: 'wrestling')],
+        sessions: [_session(type: 'conditioning')],
       );
-      expect(find.text('Güreş'), findsOneWidget);
+      expect(find.text('Pad çalışması'), findsOneWidget);
       expect(find.text('Planı değiştir'), findsNothing);
+      expect(find.text('Antrenmanı iptal et'), findsNothing);
+      expect(find.text('Antrenmanı değerlendir'), findsNothing);
     });
 
-    testWidgets('fizyo kondisyon antrenmanını değiştirir', (tester) async {
-      final app = await _open(
+    testWidgets('fizyo takvimi görür, "Plan ekle" yok', (tester) async {
+      await _open(
         tester,
         role: TeamRole.physio,
+        path: '/training',
+        sessions: [_session()],
+      );
+      expect(find.text('Pad çalışması'), findsOneWidget);
+      expect(find.text('Plan ekle'), findsNothing);
+    });
+
+    testWidgets('kondisyon antrenörü kondisyon antrenmanını değiştirir', (
+      tester,
+    ) async {
+      final app = await _open(
+        tester,
+        role: TeamRole.assistantCoach,
+        discipline: 'conditioning',
         path: '/training/s2',
         sessions: [_session(id: 's2', type: 'conditioning', title: 'Koşu')],
       );
@@ -310,8 +331,15 @@ void main() {
       expect(find.text('Kondisyon'), findsNothing);
     });
 
-    testWidgets('fizyonun formunda yalnız kendi türleri var', (tester) async {
-      await _open(tester, role: TeamRole.physio, path: '/training/new');
+    testWidgets('kondisyon antrenörünün formunda yalnız kendi türleri var', (
+      tester,
+    ) async {
+      await _open(
+        tester,
+        role: TeamRole.assistantCoach,
+        discipline: 'conditioning',
+        path: '/training/new',
+      );
       await tester.tap(find.widgetWithText(DropdownButtonFormField<String>, 'Tür'));
       await tester.pumpAndSettle();
       expect(find.text('Kondisyon'), findsWidgets);

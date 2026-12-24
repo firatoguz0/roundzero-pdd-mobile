@@ -86,7 +86,7 @@ class TrainingRepository {
     }
   }
 
-  /// Planı değiştirir (Baş Antrenör; Fizyo yalnız kendi türlerinde).
+  /// Planı değiştirir (Baş Antrenör; Branş Antrenörü kendi türlerinde).
   Future<void> updatePlan(TrainingSession session, TrainingPlan plan) =>
       _update(session, plan.toChanges());
 

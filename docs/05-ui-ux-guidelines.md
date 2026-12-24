@@ -227,4 +227,4 @@ Renkler: kırmızı = sparring yasak veya incelenmemiş yeni ağrı, sarı = haf
 │ Ana · Dövüşçüler · Sparring · Rakipler · Profil│
 └──────────────────────────────┘
 ```
-Halka Fizyo ana sayfasındakiyle aynıdır; altında en çok 5 bayraklı dövüşçü (kalan gün, "Tümü" S28) vardır. Sparring çubuklarında solda yenilen vuruş (kırmızı), sağda atılan vuruş (yeşil) ve fark yazılır; çubuklar üç kaydın en büyük sayısına göre ölçeklenir. Branş Antrenörü kilo ve tanı ayrıntısı görmez; bayraklarda yalnız seviye ve herkese açık not vardır.
+Halka Fizyo ana sayfasındakiyle aynıdır; altında en çok 5 bayraklı dövüşçü (kalan gün, "Tümü" S28) vardır. Sparring çubuklarında solda yenilen vuruş (kırmızı), sağda atılan vuruş (yeşil) ve fark yazılır; çubuklar üç kaydın en büyük sayısına göre ölçeklenir. Branş Antrenörü kilo ve tanı ayrıntısı görmez; bayraklarda yalnız seviye ve herkese açık not vardır. Kondisyon antrenöründe "Sparring ekle" yerine "Antrenman planla" düğmesi vardır.

@@ -17,7 +17,7 @@ Yeni tablo modeli yoktur; diğer modüllerin modelleri kullanılır.
 | Rol | Kartlar | Hızlı işlem |
 |---|---|---|
 | Baş Antrenör | Takım durumu halkası ve dikkat gerekenler, yaklaşan maçlar (kilo ilerleme çubuğu), bugünün programı (zaman çizgisi) | Kamp aç, davet kodu (altında Sağlık, Rakipler) |
-| Branş Antrenörü | Takım durumu halkası ve bayraklar, bugünün programı (zaman çizgisi), son 3 sparring (vuruş çubukları), bitmeyen maç planları | Sparring ekle, bayraklar |
+| Branş Antrenörü | Takım durumu halkası ve bayraklar, bugünün programı (zaman çizgisi), son 3 sparring (vuruş çubukları), bitmeyen maç planları | Sparring ekle (kondisyon antrenöründe antrenman planla), bayraklar |
 | Fizyoterapist | Takım durumu halkası (sparringe hazır / hafif temas / yasak), ağrı ve sakatlık haritası, aktif bayraklar, kilo uyarıları | Bayrak ekle, sakatlık ekle |
 | Dövüşçü (kampı var) | Bayrak, maça kalan gün, kilo (son sabah kilosu, hedefe ilerleme çubuğu, kalan kg), bu haftanın antrenman şeridi ve bugünkü antrenman | Günlük giriş, ağrı bildir |
 | Dövüşçü (kampı yok) | Bayrak, "Şu an kampın yok", son 7 gün (uyku, yorgunluk, ağrı bildirimi), bu haftanın antrenman şeridi ve bugünkü antrenman | Günlük giriş, ağrı bildir |
@@ -49,7 +49,7 @@ Her kart bağımsız yüklenir: iskelet, "kayıt yok" metni veya hata + Tekrar d
   - Bugünün programı: iptal edilmeyen antrenmanlar saate göre zaman çizgisi olarak; tamamlanan yeşil dolu, kaçırılan kırmızı dolu, planlı boş nokta. Dokununca S23.
   - Son sparringler: en yeni 3 kayıt (S24'ün ilk sayfası) ve her zaman "Tümü ›" (S24). Satırda dövüşçü, partner, yoğunluk, vuruş farkı (atılan − yenilen) ve iki yönlü çubuk: solda yenilen (kırmızı), sağda atılan (yeşil); üç kaydın en büyük vuruş sayısına göre ölçeklenir, sayılar çubuğun altında yazılır. Rauntsuz kayıtta çubuk yerine "Raunt girilmemiş." yazar. Dokununca S25.
   - Bitmeyen maç planları: taslak (yayınlanmamış) analizi olan, planlı ve tarihi geçmemiş maçlar, maç tarihine göre en yakın üstte; en çok 5. Satırda maça kalan gün (14 gün ve altı kırmızı), dövüşçü, rakip ve "N/M raunt yazıldı" (M = maçın planlanan raunt sayısı). Dokununca S31. Taslak yoksa kart gizlenir.
-  - Kilo ve sakatlık ayrıntısı gösterilmez. Hızlı işlemler "Sparring ekle" ve "Bayraklar" (S28).
+  - Kilo ve sakatlık ayrıntısı gösterilmez. Hızlı işlemler "Sparring ekle" ve "Bayraklar" (S28); branşı "Kondisyon" olanda "Sparring ekle" yerine "Antrenman planla" (S23) (karar 24.12.2026).
 - Kamp yoksa boş durum; dövüşçüsü olmayan takımda "Davet kodu üret" yönlendirmesi.
 
 ## 6. Backend iletişimi
