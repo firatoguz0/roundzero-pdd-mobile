@@ -70,7 +70,23 @@ Kamp detayındaki Antrenman ve Sparring sekmeleri dövüşçünün tüm kayıtla
 - (f2) Fizyoterapist ve kondisyoner ayrımı, uygulama: **commit `32f134f`, 390 test geçti, analyze temiz (24.12.2026). Yeni migration veya paket yok.** Rol adı "Fizyoterapist"; S11'de "Kondisyon" branşı; `plannableTypes` (Fizyo boş, kondisyon antrenörü üç tür); `/training/new` yalnız Baş ve Branş Antrenörüne açık; kondisyon antrenörünün ana sayfasında "Antrenman planla".
 
 ## Sıradaki adım
-(9-0), (a)+(b) ve kamp düzeltmesi commit edildi (`cf60f59`, `f23b938`, `3202855`; kayıtlar `1b52b52`). Adım 9 tamamlandı; (c)–(e) commit edildi (`5c0b12a`, `4a01b7c`). Adım 10 (rakip analizi, 9B) tamamlandı (`189ea96`, `22b1de5`). Adım 11 (bildirimler) tamamlandı. Adım 12 (ana sayfalar ve raporlar, `docs/prompts/dashboard-reporting.md`): (a), (b1), (b2, b3) tamamlandı. (c), (d), (e) tamamlandı. Baş Antrenör ana sayfasının yeni tasarımı tamamlandı. Kalan sıra (karar 22.12.2026): (f) Fizyoterapist ve kondisyoner ayrımı (karar 24.12.2026: kondisyoner, Branş Antrenörünün "Kondisyon" branşı; (f1) kurallar ve (f2) uygulama yazıldı), genel görsel elden geçirme (kondisyon antrenörüne haftalık yük kartı, logo, ikon, renk dili), adım 13 (test ve bağımsız inceleme). Her parçaya başlamadan kullanıcı onayı alınır.
+**Buradan devam:** İşaretleme kuralı (aşağıda 2). Logo parça 1 yazıldı.
+
+Genel görsel elden geçirme, sıra (karar 25.12.2026):
+1. Logo parça 1, yandan sıfır (Android ve iPhone simgesi ve açılışı, S01, S02, S03): **kod yazıldı, 395 test geçti, analyze temiz (25.12.2026). Yeni migration veya paket yok.** `lib/widgets/brand_logo.dart`; Android `ic_launcher_foreground.xml` ve `values-v31`; iPhone PNG'leri.
+2. Antrenman işaretleme kuralı: dövüşçü antrenmanı günü gelmeden işaretleyemez, sonradan işaretleyebilir. Günü geçen ve işaretlenmeyen antrenman dövüşçüye ve antrenöre "İşaretlenmedi" görünür; kendiliğinden "kaçırıldı" olmaz. Önce dokümanlar, sonra `0019` (veritabanı da engeller) ve ekranlar.
+3. Logo parça 2, yumruk (`docs/logo/yumruk.svg`): antrenman ve sparring boş ekranları (arama sonucu boşsa çıkmaz) ve dövüşçünün "tamamlandı" kartı. Kart antrenmanın kendi haftasını sayar: "Bu hafta 4 antrenmanın 3'ü tamam", eski haftada "O hafta…". Örnek: `docs/logo/yerlesim-ornegi.png`.
+
+Logo kuralları `docs/05` "Logo" bölümündedir.
+
+Sonra gelenler, sırayla; her parçaya başlamadan kullanıcı onayı alınır:
+1. Renk dili: aynı renk her ekranda aynı anlamda.
+2. Kondisyon antrenörünün ana sayfasına haftalık yük kartı.
+3. Adım 13: testler ve bağımsız inceleme (`docs/prompts/testing.md`).
+
+Emülatör açılınca denenecek (f2): üye detayında branşı "Kondisyon" yapma; kondisyon antrenöründe "Antrenman planla" ve formda üç tür; Fizyoterapistte "Plan ekle" düğmesinin olmaması.
+
+Biten: adım 1–11 ve adım 12 (a)–(f). Hepsi commit edildi ve GitHub'da (`ef60773`).
 
 ## Adım 4 parçaları
 `docs/prompts/user-management.md` — takım, davet, profil (S05, S07, S08, S10–S12). **Parçalara bölündü** (karar 15.12.2026). Her parça (a, b, c, d) bitince commit + push (karar 16.12.2026):
@@ -111,7 +127,7 @@ Kamp detayındaki Antrenman ve Sparring sekmeleri dövüşçünün tüm kayıtla
 
 - [x] Adım 12'de: verileri CSV olarak indirme (karar 16.12.2026) yerine kamp raporu PDF olarak indirilir (karar 22.12.2026, adım 12 (e))
 - [x] Yönü yazılmamış sorgular azalan sırada geliyordu (paketin varsayılanı); bütün `.order(...)` çağrılarına yön yazıldı, `repository_order_test.dart` gerçek isteği denetler (387 test, analyze temiz, 22.12.2026, commit `d1d85c5`)
-- [ ] Tasarım kısmında görsel kimlik (istek 16.12.2026): logo (sekizgen kafes) ve uygulama simgesi, kafes deseni, eldiven görseli. Logo henüz yok. Önce `docs/05`, sonra kod; yeni paket gerekirse onay alınır
+- [ ] Görsel kimlik (istek 16.12.2026): logo ve uygulama simgesi uygulandı; yumruk çizimi kaldı ("Sıradaki adım")
 
 ## Bilinmesi gerekenler
 - Geçerli SQL `supabase/` altındadır; değişiklik yeni bir migration dosyasıyla yapılır (yüklenmiş dosyalar yeniden çalıştırılmaz).

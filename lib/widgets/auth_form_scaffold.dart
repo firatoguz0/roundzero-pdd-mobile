@@ -1,15 +1,21 @@
 import 'package:flutter/material.dart';
 
-/// Giriş, kayıt ve şifre ekranlarının ortak çatısı: başlık + kaydırılabilir form.
+/// Giriş, kayıt ve şifre ekranlarının ortak çatısı: varsa logo, başlık ve
+/// kaydırılabilir form.
 class AuthFormScaffold extends StatelessWidget {
   const AuthFormScaffold({
     super.key,
-    required this.title,
+    this.header,
+    this.title,
     this.subtitle,
     required this.children,
   });
 
-  final String title;
+  /// En üstteki logo (giriş ve kayıt).
+  final Widget? header;
+
+  /// Girişte yoktur; yerini logo alır.
+  final String? title;
   final String? subtitle;
   final List<Widget> children;
 
@@ -26,7 +32,8 @@ class AuthFormScaffold extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Text(title, style: text.headlineMedium),
+                  if (header != null) ...[header!, const SizedBox(height: 16)],
+                  if (title != null) Text(title!, style: text.headlineMedium),
                   if (subtitle != null) ...[
                     const SizedBox(height: 8),
                     Text(subtitle!, style: text.bodyMedium),

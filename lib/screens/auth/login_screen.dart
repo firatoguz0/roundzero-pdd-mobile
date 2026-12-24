@@ -6,6 +6,7 @@ import '../../core/errors/app_failure.dart';
 import '../../core/validators.dart';
 import '../../providers/repository_providers.dart';
 import '../../widgets/auth_form_scaffold.dart';
+import '../../widgets/brand_logo.dart';
 import '../../widgets/password_field.dart';
 
 /// S02 — Giriş.
@@ -52,8 +53,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   @override
   Widget build(BuildContext context) {
     return AuthFormScaffold(
-      title: 'Giriş yap',
-      subtitle: 'RoundZero hesabınla devam et.',
+      header: const BrandHeader(),
       children: [
         Form(
           key: _formKey,

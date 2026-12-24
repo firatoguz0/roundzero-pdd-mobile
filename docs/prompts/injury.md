@@ -16,6 +16,6 @@ Görev: S21, S26–S28'i ve S17'nin "Sağlık" sekmesini geliştir.
 ```
 
 ## Kabul kriterleri
-- [ ] Ağrı bildirimi Fizyo ve Baş Antrenöre ulaşıyor
+- [x] Ağrı bildirimi Fizyo ve Baş Antrenöre ulaşıyor (emülatörde elle denendi, 19.12.2026)
 - [x] Branş Antrenörü teşhisi API ile de okuyamıyor (SEC-07)
 - [x] Bayrak dövüşçü ana sayfasında görünüyor (`health_test.dart`, S28 grubu)

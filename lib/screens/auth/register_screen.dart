@@ -6,6 +6,7 @@ import '../../core/errors/app_failure.dart';
 import '../../core/validators.dart';
 import '../../providers/repository_providers.dart';
 import '../../widgets/auth_form_scaffold.dart';
+import '../../widgets/brand_logo.dart';
 import '../../widgets/password_field.dart';
 
 /// S03 — Kayıt + sağlık verisi için açık rıza.
@@ -76,6 +77,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
 
     final scheme = Theme.of(context).colorScheme;
     return AuthFormScaffold(
+      header: const BrandHeaderSmall(),
       title: 'Kayıt ol',
       subtitle: 'Hesabını oluştur. Takıma sonra katılacaksın.',
       children: [
@@ -161,6 +163,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
   /// Supabase'de "Confirm email" açıksa kayıttan sonra oturum hemen gelmez.
   Widget _buildEmailSent(BuildContext context) {
     return AuthFormScaffold(
+      header: const BrandHeaderSmall(),
       title: 'E-postanı doğrula',
       subtitle:
           'Hesabın oluşturuldu. ${_email.text.trim()} adresine bir doğrulama '

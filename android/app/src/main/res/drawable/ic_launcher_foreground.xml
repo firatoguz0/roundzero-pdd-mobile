@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- "Yandan sıfır" (docs/logo/yandan-sifir.svg). Telefonlar simgeyi daire veya
+     kare kestiği için çizim ortadaki 66 dp'lik güvenli alana sığar. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <group
+        android:scaleX="0.68"
+        android:scaleY="0.68"
+        android:translateX="18.98"
+        android:translateY="20">
+        <path
+            android:fillColor="#9E2226"
+            android:pathData="M19.9 35.1 L33.4 14 L69.6 14 L83.1 35.1 L83.1 64.9 L69.6 86 L33.4 86 L19.9 64.9Z" />
+        <path
+            android:fillColor="#E5383B"
+            android:pathData="M66.1 64.9 L52.6 86 L33.4 86 L19.9 64.9 L19.9 35.1 L33.4 14 L52.6 14 L66.1 35.1Z" />
+        <path
+            android:fillColor="#5E1417"
+            android:pathData="M54.5 59.2 L47.8 72.2 L38.2 72.2 L31.5 59.2 L31.5 40.8 L38.2 27.8 L47.8 27.8 L54.5 40.8Z" />
+        <path
+            android:fillColor="@color/brand_background"
+            android:pathData="M54.5 40.8 L54.5 59.2 L51.5 65 L48.5 59.2 L48.5 40.8 L51.5 35Z" />
+    </group>
+</vector>

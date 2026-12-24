@@ -2,9 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/errors/app_failure.dart';
+import '../../core/theme/app_theme.dart';
 import '../../providers/profile_provider.dart';
 import '../../providers/session_provider.dart';
 import '../../providers/team_provider.dart';
+import '../../widgets/brand_logo.dart';
 import '../../widgets/error_state.dart';
 import '../../widgets/sign_out_button.dart';
 
@@ -17,12 +19,16 @@ class SplashScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final failed = ref.watch(sessionProvider).phase == SessionPhase.error;
 
-    return Scaffold(
-      body: SafeArea(
-        child: failed
-            ? _Failed(
-                message: AppFailure.from(_firstError(ref)).message,
-                onRetry: () => refreshSession(ref),
+    // Telefonun açılış ekranı koyu; açık temada da aynı zeminle sürer.
+    return Theme(
+      data: AppTheme.dark,
+      child: Scaffold(
+        body: failed
+            ? SafeArea(
+                child: _Failed(
+                  message: AppFailure.from(_firstError(ref)).message,
+                  onRetry: () => refreshSession(ref),
+                ),
               )
             : const _Loading(),
       ),
@@ -49,13 +55,26 @@ class _Loading extends StatelessWidget {
   Widget build(BuildContext context) {
     return Semantics(
       label: 'Yükleniyor',
-      child: Center(
+      child: const Center(
         child: Column(
-          mainAxisSize: MainAxisSize.min,
           children: [
-            Text('RoundZero', style: Theme.of(context).textTheme.headlineLarge),
-            const SizedBox(height: 24),
-            const CircularProgressIndicator(),
+            Spacer(),
+            // Telefonun açılışındaki logoyla aynı yer ve boy: geçişte zıplamaz.
+            ZeroMark(height: 130),
+            Expanded(
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.topCenter,
+                child: Column(
+                  children: [
+                    SizedBox(height: 16),
+                    BrandName(fontSize: 36),
+                    SizedBox(height: 24),
+                    CircularProgressIndicator(),
+                  ],
+                ),
+              ),
+            ),
           ],
         ),
       ),

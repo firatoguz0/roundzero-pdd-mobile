@@ -17,8 +17,8 @@ Kayıt, giriş, oturum, profil ve hesap silme. (FR-01…04, FR-10, FR-33)
 ## 4. Ekranlar
 | Ekran | Davranış | Durumlar |
 |---|---|---|
-| S01 Açılış | Oturum → profil → üyelik; takım yoksa S05 | Yükleniyor göstergesi; ağ hatasında "Tekrar dene" |
-| S02 Giriş | E-posta, şifre; "Giriş yap", "Kayıt ol", "Şifremi unuttum" | Gönderirken buton kilitli |
+| S01 Açılış | Koyu zeminde logo. Oturum → profil → üyelik; takım yoksa S05 | Yükleniyor göstergesi; ağ hatasında "Tekrar dene" |
+| S02 Giriş | Üstte logo; e-posta, şifre; "Giriş yap", "Kayıt ol", "Şifremi unuttum" | Gönderirken buton kilitli |
 | S03 Kayıt | Ad soyad, e-posta, şifre (2 kez), açık rıza kutusu (işaretsiz gelir, zorunlu) | Hatalar alanın altında |
 | S04 Şifre sıfırlama | E-posta gir; bağlantı gelince yeni şifre belirle | Her durumda aynı "E-posta gönderildi" mesajı |
 | S07 Profil | Ad, telefon; dövüşçüde sıklet, boy, reach, duruş, rekor | İskelet, hata, kaydedildi bildirimi |

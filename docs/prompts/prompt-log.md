@@ -156,9 +156,15 @@ Parçalar: (a) antrenman S22/S23, (b) sparring S24/S25.
 - (f1) Karar: kondisyoner ayrı rol veya Fizyo içinde uzmanlık değil, Branş Antrenörünün dördüncü branşı (`conditioning`); Fizyo antrenman planlamaz, yalnız okur. Üretilen: `0018_conditioning_coach.sql`, `seed.sql`, `rls_test.sql` SEC-27 ve SEC-29. Yerel PostgreSQL 18'de hem sıfırdan kurulumda hem mevcut veritabanı yükseltmesinde 207/207; Supabase'de 207/207. Commit `89b993d`.
 - (f2) Üretilen: `conditioningDiscipline` ve "Kondisyon" etiketi (`models/team_member.dart`), `plannableTypes`, rol adı, `screens.dart` S23 erişimi, `home_screen.dart` "Antrenman planla" düğmesi; test güncellemeleri ve 3 yeni test. analyze temiz, 390 test. Yeni migration veya paket yok. Commit `32f134f`.
 
+## Görsel elden geçirme (25.12.2026)
+- (logo 1) Üretilen: `widgets/brand_logo.dart` (`ZeroMark` ve `BrandName`, `CustomPainter` ile), S01, S02 ve S03'te logo; Android `ic_launcher_foreground.xml`, `ic_launcher.xml`, `launch_background.xml`, `values-v31/styles.xml`; iPhone simge ve açılış PNG'leri; `brand_logo_test.dart` (5 test). Flutter'ın hazır simgeleri kaldırıldı. analyze temiz, 395 test. Yeni migration veya paket yok.
+- Kararlar: simge ve açılış her zaman koyu; açık temada "Round" koyu yazılır; açılıştaki logo telefonun kendi açılışındakiyle aynı yer ve boyda.
+- Karar (sıradaki iş): antrenman günü gelmeden işaretlenemez, sonradan işaretlenebilir; günü geçen boş kayıt "İşaretlenmedi" görünür, kendiliğinden "kaçırıldı" olmaz.
+
 ## Doküman değişiklikleri
 | Tarih | Değişiklik |
 |---|---|
+| 2026-12-25 | Logo: yandan sıfır ve yumruğun kullanım yerleri, koyu zemin, açık temada yazı rengi (05, modules/user-management) |
 | 2026-12-24 | Kondisyon antrenörünün ana sayfasında "Sparring ekle" yerine "Antrenman planla" (05, modules/dashboard) |
 | 2026-12-24 | Fizyoterapist ve kondisyoner ayrıldı: Fizyo antrenmanı yalnız okur, kondisyoner "Kondisyon" branşlı Branş Antrenörüdür (README, 01, 04, 05, 06, 08 SEC-27 ve SEC-29, 09, modules/dashboard, modules/role-management, modules/training-sparring, prompts/training-sparring, seed, 0018) |
 | 2026-12-22 | FR-38 değişti: CSV yerine kamp raporunu PDF olarak indirme; `pdf` paketi (02, 03, 05, 08 T-28, modules/reporting) |

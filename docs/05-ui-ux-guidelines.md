@@ -16,6 +16,14 @@
 - Renk tek başına anlam taşımaz: çizimlerin altında kısa açıklama satırı bulunur, ekran okuyucu her günü yazıyla okur.
 - Renkler koda sabit yazılmaz, temadan alınır (açık tema da çalışsın).
 
+## Logo (karar 25.12.2026)
+Çizimler `docs/logo/` klasöründedir. Uygulama içinde kodla çizilir, paket kullanılmaz.
+- **Yandan sıfır** (`yandan-sifir.svg`): sekizgen kafes yandan bakınca "0" olur. Telefon simgesi, açılış (S01), giriş (S02) ve kayıt (S03) ekranı. Yanında veya altında "Round" beyaz, "Zero" kırmızı.
+- Telefon simgesi ve açılış her zaman koyu zeminlidir (`#0F1115`). Açık temada giriş ve kayıtta "Round" koyu yazılır, "Zero" kırmızı kalır.
+- Girişte logo büyük ve ortadadır, "Giriş yap" başlığının yerini alır. Kayıtta form uzun olduğu için logo küçüktür, "Kayıt ol" başlığı kalır.
+- **Yumruk** (`yumruk.svg`): antrenman (S22) ve sparring (S24) boş ekranları ve dövüşçünün "antrenman tamamlandı" kartı. Arama sonucu boşsa ve sağlık ekranlarında kullanılmaz.
+- Kafes çizimi hiçbir yerde kullanılmaz.
+
 ## Ana sayfa üst başlığı (karar 21.12.2026)
 Dört rolde aynı: üst çubukta "RoundZero" yerine **aktif takımın adı** büyük ve vurgulu yazılır, yanında aşağı ok; sağda rapor simgesi (S32, karar 22.12.2026) ve bildirim zili. Çizgiyle ayrılmış alt satırda **giriş yapan kişinin adı** (baş harfleri yuvarlak içinde) ve rolü kırmızı etiketle ("Dövüşçü", "Baş Antrenör"…) bulunur. Takım adına dokununca takım seçici açılır.
 

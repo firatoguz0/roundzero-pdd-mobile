@@ -7,6 +7,10 @@ abstract final class AppColors {
   static const accent = Color(0xFFE5383B);
   static const success = Color(0xFF2FBF71);
   static const warning = Color(0xFFF4A300);
+
+  /// Logonun gölgeli yan yüzü ve iç duvarı (docs/logo/yandan-sifir.svg).
+  static const logoSide = Color(0xFF9E2226);
+  static const logoInner = Color(0xFF5E1417);
 }
 
 abstract final class AppTheme {
