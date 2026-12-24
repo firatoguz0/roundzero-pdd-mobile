@@ -14,5 +14,5 @@ Görev: S22–S25'i geliştir.
 ## Kabul kriterleri
 - [x] Antrenörler sparring giriyor, dövüşçü okuyor (SEC-28, sparring_test)
 - [x] Yasaklı dövüşçüye kayıt açılamıyor (rls_test "Sparring yasağı", sparring_test)
-- [x] Fizyo yalnız kendi antrenman türlerini yazıyor (SEC-27)
+- [x] Fizyo antrenman yazamıyor, Branş Antrenörü yalnız kendi türlerini yazıyor (SEC-27, SEC-29)
 - [x] Kamp sekmesinde başka kampın kaydı görünmüyor (camp_detail_test)

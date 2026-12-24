@@ -22,7 +22,7 @@ flowchart TD
 |---|---|---|---|---|---|
 | Baş Antrenör | Ana `/home` | Dövüşçüler `/fighters` | Kamplar `/camps` | Takım `/team` | Profil `/profile` |
 | Branş Antrenörü | Ana | Dövüşçüler | Sparring `/sparring` | Rakipler `/opponents` | Profil |
-| Fizyo/Kondisyoner | Ana | Dövüşçüler | Sağlık `/health` | Antrenman `/training` | Profil |
+| Fizyoterapist | Ana | Dövüşçüler | Sağlık `/health` | Antrenman `/training` | Profil |
 | Dövüşçü | Ana | Kilo `/weight` | Antrenman `/training` | Kamp `/camps` | Profil |
 
 Alt menü aktif takımdaki role göre kurulur. Takım seçiciden takım değiştirilir; "Takım ekle" S05'i açar. Takımı kalmayan dövüşçü S05'ten "Geçmiş kayıtlarım" ile S32'yi açabilir.
@@ -59,11 +59,11 @@ flowchart LR
   H --> F[S14 Dövüşçüler] --> FD[S15 Detay] --> C[S17 Kamp] --> AN[S31 Raunt analizi]
 ```
 
-### Fizyoterapist/Kondisyoner
+### Fizyoterapist
 ```mermaid
 flowchart LR
   H[Ana sayfa] --> HE[S26 Sağlık] --> ID[S27 Sakatlık] --> B[S28 Bayrak koy]
-  H --> TR[S22 Antrenman] --> TD[S23 Detay / plan]
+  H --> TR[S22 Antrenman] --> TD[S23 Detay, salt okunur]
   H --> F[S14 Dövüşçüler] --> FD[S15 Detay] --> C[S17 Kamp] --> W[S19 Kilo, salt okunur]
 ```
 

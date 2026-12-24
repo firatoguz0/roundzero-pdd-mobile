@@ -21,7 +21,7 @@ Self-servis takım, davet kodu, üyelik ve rol. (FR-05…08, FR-34)
 |---|---|---|
 | S05 Takım kur / katıl | Kod alanı (10 karakter, büyük harfe çevrilir) + "Takıma katıl"; veya takım adı + "Takım kur" | Geçersiz kod alanın altında yazılır |
 | S10 Takım ve üyeler | Üyeler role göre gruplu. Dövüşçü yalnız ekibi ve kendini görür | "Henüz üye yok, davet kodu üret" |
-| S11 Üye detayı | Ekip rolü, branş (striking, güreş, BJJ), "Takımdan çıkar" (onaylı) | Hata mesajı + Tekrar dene |
+| S11 Üye detayı | Ekip rolü, Branş Antrenöründe branş (Striking, Güreş, BJJ, Kondisyon), "Takımdan çıkar" (onaylı) | Hata mesajı + Tekrar dene |
 | S12 Davet kodları | Rol, süre (1–30 gün), kullanım sayısı (1–50) → kod; iptal; **Kopyala**, **Paylaş** | "Aktif davet kodu yok" |
 
 - **Kopyala:** kodu panoya alır, "Kopyalandı" gösterir.
@@ -33,6 +33,7 @@ Self-servis takım, davet kodu, üyelik ve rol. (FR-05…08, FR-34)
 - Takımı kuran Baş Antrenör olur.
 - Son aktif üye ayrılınca: takımda başka kimse olmadıysa takım silinir, eski üyeler varsa takım kalır ve davet kodları iptal edilir (`0010`).
 - Bir kişi yalnız bir takımda Baş Antrenör olabilir: zaten Baş Antrenör olan ikinci takım kuramaz (S05'te "Takım kur" gösterilmez) ve ikinci takımda Baş Antrenör yapılamaz. Başka takımda branş antrenörü veya fizyo olabilir.
+- Kondisyoner ayrı rol değildir (karar 24.12.2026): Branş Antrenörü davet koduyla katılır, Baş Antrenör S11'de branşını "Kondisyon" yapar.
 - Dövüşçü ↔ ekip rolü dönüşümü yoktur: çıkarılır, yeni kodla davet edilir.
 - Aynı kişi bir takımda Baş Antrenör, diğerinde Branş Antrenörü olabilir; dövüşçü üyeliği tektir.
 - Çıkarılan üyenin verisi takımda saklanır ama ona gösterilmez.

@@ -4,7 +4,7 @@
 
 RoundZero; MMA dövüşçüleri ve teknik ekipleri için maç öncesi hazırlık kamplarını, kilo düşme sürecini, sparring günlüklerini, sakatlık durumlarını ve raunt bazlı rakip analizlerini yöneten çok rollü bir mobil uygulamadır. Her Baş Antrenör kendi takımını kurar, ekibini ve sporcularını davet koduyla dahil eder.
 
-**Roller:** Baş Antrenör · Branş Antrenörü · Fizyoterapist/Kondisyoner · Dövüşçü
+**Roller:** Baş Antrenör · Branş Antrenörü · Fizyoterapist · Dövüşçü
 **Teknoloji:** Flutter + Supabase (RLS)
 **Durum:** Giriş ve takım, rakipler, maç ve kamp, kilo, antrenman, sparring, sakatlık kayıtları, sağlık bayrakları, rakip analizi ve bildirimler hazır. Sırada ana sayfa ve raporlar, son testler. Ayrıntı: [DURUM.md](DURUM.md), [prompt kayıt defteri](docs/prompts/prompt-log.md).
 

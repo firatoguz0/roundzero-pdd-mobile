@@ -28,12 +28,12 @@ Tüm ekranlarda yükleniyor iskeleti ve hata + Tekrar dene.
 
 ## 5. Kullanıcı işlemleri ve iş kuralları
 - BR-06, 08, 10.
-- Fizyo yalnız kondisyon, kuvvet ve toparlanma planlar.
+- Fizyo antrenman planlamaz; takvimi ve ayrıntıyı yalnız okur (karar 24.12.2026). Yüke bayrakla müdahale eder.
 - Dövüşçü yalnız `status`, `rpe`, `fighter_note` alanlarını değiştirir; iptal edemez. RPE yalnız "tamamlandı"da girilir.
 - Antrenman silinmez, "iptal" edilir (planlayan rol). İptal edilen kayıt uygulamada salt okunurdur (dövüşçü için veritabanı da engeller: `guard_training_update`).
 - Plan eklenirken dövüşçünün aktif kampı varsa ve antrenman günü kamp tarihleri içindeyse `camp_id` o kamp olur (karar 17.12.2026).
 - Baş Antrenör takvime S15'teki "Antrenmanlar" düğmesinden veya kamp detayından girer (alt menüsünde Antrenman yok).
-- Branş Antrenörü kendi branşının antrenmanını planlar, düzenler, iptal eder (karar 17.12.2026): Striking → Vuruş, Sparring; Güreş veya BJJ → Güreş, BJJ, Sparring; branş seçilmemişse dördü de. Diğer türleri yalnız okur. Branş, S11'de Baş Antrenör tarafından seçilir (`team_members.discipline`).
+- Branş Antrenörü kendi branşının antrenmanını planlar, düzenler, iptal eder (karar 17.12.2026): Striking → Vuruş, Sparring; Güreş veya BJJ → Güreş, BJJ, Sparring; Kondisyon → Kondisyon, Kuvvet, Toparlanma (karar 24.12.2026); branş seçilmemişse Vuruş, Güreş, BJJ, Sparring. Diğer türleri yalnız okur. Branş, S11'de Baş Antrenör tarafından seçilir (`team_members.discipline`).
 - Sparring formunda aktif bayrak üstte gösterilir: "Sparring Yasak" kaydı engeller, "Hafif Temas" `light` önerir ve uyarır.
 - Sparring eklenirken dövüşçünün aktif kampı varsa ve gün kamp tarihleri içindeyse `camp_id` o kamp olur.
 - Kamp detayı kayıtları `camp_id` ile değil kampın tarih aralığıyla süzer (karar 19.12.2026): kamp açılmadan önce planlanan kayıtlarda `camp_id` boştur. Biten veya iptal edilen kampın sekmelerinde yeni kayıt düğmesi yoktur.
@@ -51,10 +51,10 @@ Tüm ekranlarda yükleniyor iskeleti ve hata + Tekrar dene.
 ## 7. Kimlik ve yetki
 | Kayıt | B | A | F | D |
 |---|---|---|---|---|
-| Antrenman | CRUD | okur; kendi branşında ekler ve değiştirir | yalnız kendi alanı | durum, RPE, not |
+| Antrenman | CRUD | okur; kendi branşında ekler ve değiştirir | okur | durum, RPE, not |
 | Sparring | CRUD | CRUD | – | okur |
 
-Veritabanı: `ts_physio_*` ve `ts_coach_*` politikaları, `guard_training_update`, `guard_sparring` tetikleyicileri.
+Veritabanı: `ts_coach_*` politikaları (`coach_can_plan`), `guard_training_update`, `guard_sparring` tetikleyicileri.
 
 ## 8. Validasyon ve hata yönetimi
 | Kural | Kod | Mesaj |
@@ -71,7 +71,8 @@ Veritabanı: `ts_physio_*` ve `ts_coach_*` politikaları, `guard_training_update
 ## 10. Test senaryoları
 - Dövüşçü sparring ekleyemez.
 - Dövüşçü antrenman saatini değiştiremez (`42501`).
-- Fizyo güreş antrenmanı oluşturamaz.
+- Fizyo antrenman oluşturamaz, değiştiremez.
+- Kondisyon antrenörü kuvvet antrenmanı oluşturur, güreş oluşturamaz.
 - Güreş antrenörü vuruş antrenmanı oluşturamaz.
 - Yasaklı dövüşçüye sparring kaydı reddedilir.
 - Haftalık yük elle hesapla aynı çıkar.

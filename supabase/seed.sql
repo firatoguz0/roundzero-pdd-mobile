@@ -3,7 +3,7 @@ begin;
 
 insert into public.roles (code, name) values
   ('head_coach','Baş Antrenör'), ('assistant_coach','Branş Antrenörü'),
-  ('physio_sc','Fizyoterapist/Kondisyoner'), ('fighter','Dövüşçü');
+  ('physio_sc','Fizyoterapist'), ('fighter','Dövüşçü');
 
 insert into public.weight_classes (name, limit_kg) values
   ('Flyweight',56.70), ('Bantamweight',61.20), ('Featherweight',65.80),
@@ -34,7 +34,7 @@ with matrix(role_code, module, actions) as (values
   ('physio_sc','team','R'), ('physio_sc','members','R'), ('physio_sc','fighters','R'),
   ('physio_sc','fights','R'), ('physio_sc','camps','R'), ('physio_sc','weight','R'),
   ('physio_sc','checkins','R'), ('physio_sc','pain','RU'), ('physio_sc','injuries','CRU'),
-  ('physio_sc','restrictions','CRU'), ('physio_sc','training','CRU'), ('physio_sc','reports','R'),
+  ('physio_sc','restrictions','CRU'), ('physio_sc','training','R'), ('physio_sc','reports','R'),
   ('fighter','team','R'), ('fighter','members','R'), ('fighter','fighters','RU'),
   ('fighter','opponents','R'), ('fighter','fights','R'), ('fighter','camps','R'),
   ('fighter','weight','CRUD'), ('fighter','checkins','CRU'), ('fighter','pain','CR'),

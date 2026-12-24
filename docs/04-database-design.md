@@ -129,7 +129,7 @@ create table public.team_members (
   team_id uuid not null references public.teams on delete cascade,
   user_id uuid not null references public.profiles on delete cascade,
   role_id smallint not null references public.roles,
-  discipline text check (discipline in ('striking','wrestling','bjj')),
+  discipline text check (discipline in ('striking','wrestling','bjj','conditioning')),
   is_fighter boolean not null default false,  -- tetikleyici doldurur
   status text not null default 'active' check (status in ('active','left','removed')),
   joined_at timestamptz not null default now(),
@@ -399,7 +399,7 @@ create index on public.sparring_sessions (fighter_id);
 ```sql
 insert into public.roles (code, name) values
   ('head_coach','Baş Antrenör'), ('assistant_coach','Branş Antrenörü'),
-  ('physio_sc','Fizyoterapist/Kondisyoner'), ('fighter','Dövüşçü');
+  ('physio_sc','Fizyoterapist'), ('fighter','Dövüşçü');
 
 insert into public.weight_classes (name, limit_kg) values
   ('Flyweight',56.70), ('Bantamweight',61.20), ('Featherweight',65.80),

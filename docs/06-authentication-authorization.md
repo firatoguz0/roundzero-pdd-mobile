@@ -23,7 +23,7 @@ Uygulamadaki takım seçici yalnız görünümdür; veritabanı her satırda üy
 **Kendi geçmişi:** Dövüşçü, takımdan ayrılsa da kendi kayıtlarını okur (yazamaz). Yayınlanmamış analiz yine görünmez.
 
 ## Rol–izin matrisi (C R U D, – = erişim yok)
-| Modül | Baş Antrenör | Branş Antrenörü | Fizyo/Kondisyoner | Dövüşçü |
+| Modül | Baş Antrenör | Branş Antrenörü | Fizyoterapist | Dövüşçü |
 |---|---|---|---|---|
 | team | RU | R | R | R |
 | members | RUD | R | R | R (yalnız ekip) |
@@ -37,7 +37,7 @@ Uygulamadaki takım seçici yalnız görünümdür; veritabanı her satırda üy
 | pain | RU | – | RU | CR |
 | injuries | R | – | CRU | R |
 | restrictions (bayrak) | CRU | R | CRU | R |
-| training | CRUD | CRU (yalnız kendi branşı) | CRU (yalnız kondisyon, kuvvet, toparlanma) | RU (durum, RPE, not) |
+| training | CRUD | CRU (yalnız kendi branşı) | R | RU (durum, RPE, not) |
 | sparring | CRUD | CRUD | – | R |
 | analyses | CRUD | CRU | – | R (yayınlanmış) |
 | reports | R | R | R | R |
@@ -66,7 +66,7 @@ with matrix(role_code, module, actions) as (values
   ('physio_sc','team','R'), ('physio_sc','members','R'), ('physio_sc','fighters','R'),
   ('physio_sc','fights','R'), ('physio_sc','camps','R'), ('physio_sc','weight','R'),
   ('physio_sc','checkins','R'), ('physio_sc','pain','RU'), ('physio_sc','injuries','CRU'),
-  ('physio_sc','restrictions','CRU'), ('physio_sc','training','CRU'), ('physio_sc','reports','R'),
+  ('physio_sc','restrictions','CRU'), ('physio_sc','training','R'), ('physio_sc','reports','R'),
   ('fighter','team','R'), ('fighter','members','R'), ('fighter','fighters','RU'),
   ('fighter','opponents','R'), ('fighter','fights','R'), ('fighter','camps','R'),
   ('fighter','weight','CRUD'), ('fighter','checkins','CRU'), ('fighter','pain','CR'),
@@ -207,15 +207,9 @@ begin
   end loop;
 end $$;
 
--- Fizyo/kondisyoner yalnız kendi alanındaki antrenmanı yazar
-create policy ts_physio_ins on public.training_sessions as restrictive for insert to authenticated
-  with check (public.my_role(team_id) <> 'physio_sc' or type in ('conditioning','strength','recovery'));
-create policy ts_physio_upd on public.training_sessions as restrictive for update to authenticated
-  using (public.my_role(team_id) <> 'physio_sc' or type in ('conditioning','strength','recovery'))
-  with check (public.my_role(team_id) <> 'physio_sc' or type in ('conditioning','strength','recovery'));
-
+-- Fizyoterapistin antrenmanda yazma izni yoktur, yalnız okur (0018).
 -- Branş antrenörü yalnız kendi branşının antrenmanını yazar (0013).
--- coach_can_plan: supabase/migrations/0013_coach_training.sql
+-- coach_can_plan'in geçerli hali: supabase/migrations/0018_conditioning_coach.sql
 create policy ts_coach_ins on public.training_sessions as restrictive for insert to authenticated
   with check (public.my_role(team_id) <> 'assistant_coach' or public.coach_can_plan(team_id, type));
 create policy ts_coach_upd on public.training_sessions as restrictive for update to authenticated
@@ -551,13 +545,14 @@ Bağımsız inceleme sonrası (`supabase/migrations/0005_require_consent.sql`).
 | 15 | Telefon hiç kimseye görünmediği için işlevsizdi | `0008_team_phones.sql`: aynı takımın aktif üyeleri `team_phones(takım)` ile görür (dövüşçü yine diğer dövüşçüleri görmez). Rıza zamanı gizli kalır |
 
 ## Adım 9 ve sonrası
-`supabase/migrations/0014_injury_physio_only.sql`, `0015_camp_no_overlap.sql`.
+`supabase/migrations/0014_injury_physio_only.sql`, `0015_camp_no_overlap.sql`, `0016_restriction_no_overlap.sql`, `0018_conditioning_coach.sql`.
 
 | # | Sorun / karar | Uygulama |
 |---|---|---|
 | 16 | Sakatlık tıbbi kayıttır; Baş Antrenör de yazabiliyordu | `0014`: Baş Antrenörün `injuries` izni yalnız R. Bayrak (`restrictions`) Baş Antrenörde kalır, fizyosuz takımda da sparring yasağı konabilsin diye |
 | 17 | Biten kampla aynı tarihlerde yeni kamp açılabiliyor, iki kampta aynı kayıtlar görünüyordu | `0015`: `check_camp_overlap` tetikleyicisi (iptal edilen kamp sayılmaz) |
 | 18 | Baş Antrenör ve Fizyo aynı yasağı ayrı ayrı koyabiliyor, biri bitirilse de diğeri açık kalıyordu | `0016`: `check_restriction_overlap` tetikleyicisi (aynı seviye, kesişen tarih). AFTER tetikleyici: yetkisiz kullanıcı bayrağın varlığını hata kodundan öğrenemez |
+| 19 | Fizyoterapist ile kondisyoner aynı roldeydi; kondisyoner sakatlık yazabiliyor, fizyoterapist antrenman planlayabiliyordu (karar 24.12.2026) | `0018`: `physio_sc` yalnız fizyoterapisttir ve antrenmanı yalnız okur. Kondisyoner, branşı `conditioning` olan Branş Antrenörüdür; kondisyon, kuvvet ve toparlanma yazar, ağrı, sakatlık ve kiloyu göremez. Rol kodu `physio_sc` değişmedi |
 
 ## Hesap silme
 Mağaza kuralları gereği uygulama içinden yapılır (S08). `delete-account` Edge Function, çağıranın kimliğini doğrular ve yalnız o hesabı `service_role` ile siler (anahtar sunucuda kalır). Üyesi olduğu herhangi bir takımda başka üyeler varken tek Baş Antrenör ise silinemez; önce devretmelidir.

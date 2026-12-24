@@ -18,7 +18,7 @@ Yeni tablo modeli yoktur; diğer modüllerin modelleri kullanılır.
 |---|---|---|
 | Baş Antrenör | Takım durumu halkası ve dikkat gerekenler, yaklaşan maçlar (kilo ilerleme çubuğu), bugünün programı (zaman çizgisi) | Kamp aç, davet kodu (altında Sağlık, Rakipler) |
 | Branş Antrenörü | Takım durumu halkası ve bayraklar, bugünün programı (zaman çizgisi), son 3 sparring (vuruş çubukları), bitmeyen maç planları | Sparring ekle, bayraklar |
-| Fizyo/Kondisyoner | Takım durumu halkası (sparringe hazır / hafif temas / yasak), ağrı ve sakatlık haritası, aktif bayraklar, kilo uyarıları | Bayrak ekle, sakatlık ekle |
+| Fizyoterapist | Takım durumu halkası (sparringe hazır / hafif temas / yasak), ağrı ve sakatlık haritası, aktif bayraklar, kilo uyarıları | Bayrak ekle, sakatlık ekle |
 | Dövüşçü (kampı var) | Bayrak, maça kalan gün, kilo (son sabah kilosu, hedefe ilerleme çubuğu, kalan kg), bu haftanın antrenman şeridi ve bugünkü antrenman | Günlük giriş, ağrı bildir |
 | Dövüşçü (kampı yok) | Bayrak, "Şu an kampın yok", son 7 gün (uyku, yorgunluk, ağrı bildirimi), bu haftanın antrenman şeridi ve bugünkü antrenman | Günlük giriş, ağrı bildir |
 
