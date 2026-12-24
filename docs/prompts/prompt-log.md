@@ -154,10 +154,12 @@ Parçalar: (a) antrenman S22/S23, (b) sparring S24/S25.
 - Kararlar: CSV yerine PDF; paylaşma düğmesi yerine indirme (yeri kullanıcı seçer, depolama izni istenmez, dosya kaydedilince açılır); değerlendirme cümleleri sayılardan kurulur, yapay zekâ kullanılmaz; serbest notlar dosyaya girmez; veri okunamazsa eksik rapor üretilmez. Düzeltilen: haftalık özet sorgusu sıra yönünü yazmadığı için haftalar yeniden eskiye geliyordu (S32 grafiği dahil); gerçek isteği denetleyen test eklendi (`repository_order_test.dart`).
 - (e sonrası) Düzeltilen: yönü yazılmamış diğer sıralamalar (üyelikler, üyeler, haftanın antrenmanları, sakatlık güncellemeleri ve bölgeleri, sikletler, günlük durum) ters geliyordu; bütün sorgulara yön yazıldı. Kayıtlı seçimi olmayan çok takımlı kişide en eski takım açılır. Commit `d1d85c5`.
 - (f1) Karar: kondisyoner ayrı rol veya Fizyo içinde uzmanlık değil, Branş Antrenörünün dördüncü branşı (`conditioning`); Fizyo antrenman planlamaz, yalnız okur. Üretilen: `0018_conditioning_coach.sql`, `seed.sql`, `rls_test.sql` SEC-27 ve SEC-29. Yerel PostgreSQL 18'de hem sıfırdan kurulumda hem mevcut veritabanı yükseltmesinde 207/207; Supabase'de 207/207. Commit `89b993d`.
+- (f2) Üretilen: `conditioningDiscipline` ve "Kondisyon" etiketi (`models/team_member.dart`), `plannableTypes`, rol adı, `screens.dart` S23 erişimi, `home_screen.dart` "Antrenman planla" düğmesi; test güncellemeleri ve 3 yeni test. analyze temiz, 390 test. Yeni migration veya paket yok. Commit `32f134f`.
 
 ## Doküman değişiklikleri
 | Tarih | Değişiklik |
 |---|---|
+| 2026-12-24 | Kondisyon antrenörünün ana sayfasında "Sparring ekle" yerine "Antrenman planla" (05, modules/dashboard) |
 | 2026-12-24 | Fizyoterapist ve kondisyoner ayrıldı: Fizyo antrenmanı yalnız okur, kondisyoner "Kondisyon" branşlı Branş Antrenörüdür (README, 01, 04, 05, 06, 08 SEC-27 ve SEC-29, 09, modules/dashboard, modules/role-management, modules/training-sparring, prompts/training-sparring, seed, 0018) |
 | 2026-12-22 | FR-38 değişti: CSV yerine kamp raporunu PDF olarak indirme; `pdf` paketi (02, 03, 05, 08 T-28, modules/reporting) |
 | 2026-12-22 | Baş Antrenör ana sayfası yeniden tasarlandı: halka ve dikkat gerekenler, yaklaşan maçlar, bugünün programı (05, modules/dashboard) |
