@@ -14,6 +14,7 @@ class AsyncView<T> extends StatelessWidget {
     required this.data,
     this.isEmpty,
     this.emptyMessage = 'Henüz kayıt yok.',
+    this.empty,
     this.onRetry,
     this.onAdd,
   });
@@ -22,6 +23,9 @@ class AsyncView<T> extends StatelessWidget {
   final Widget Function(T data) data;
   final bool Function(T data)? isEmpty;
   final String emptyMessage;
+
+  /// Verilirse [emptyMessage] yerine bu gösterilir.
+  final Widget? empty;
   final VoidCallback? onRetry;
   final VoidCallback? onAdd;
 
@@ -29,12 +33,10 @@ class AsyncView<T> extends StatelessWidget {
   Widget build(BuildContext context) {
     return value.when(
       loading: () => const _Skeleton(),
-      error: (error, _) => ErrorState(
-        message: AppFailure.from(error).message,
-        onRetry: onRetry,
-      ),
+      error: (error, _) =>
+          ErrorState(message: AppFailure.from(error).message, onRetry: onRetry),
       data: (result) => (isEmpty?.call(result) ?? false)
-          ? EmptyState(message: emptyMessage, onAdd: onAdd)
+          ? empty ?? EmptyState(message: emptyMessage, onAdd: onAdd)
           : data(result),
     );
   }

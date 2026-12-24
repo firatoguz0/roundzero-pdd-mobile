@@ -165,6 +165,8 @@ Parçalar: (a) antrenman S22/S23, (b) sparring S24/S25.
 - (kilit, BR-16) Kullanıcı denerken fark etti: işaretlenmiş antrenman yeni tarihe taşınınca işareti kalıyordu ve aynı gün saati gelmeden işaretlenebiliyordu. Üretilen: `0021_training_lock_reported.sql`, `rls_test.sql` SEC-38 ve SEC-36'nın bitiş saatine göre yenilenmesi, S23'te kilit yazısı ve "Antrenman bitince (…) değerlendirebilirsin". Baş Antrenörün API ile silebilmesi de kapandı. analyze temiz, 405 test; yerel PostgreSQL 18'de 224/224, `0021` olmadan 8 kontrol kalıyor. `0021` Supabase'e yüklendi, `rls_test.sql` 224/224. Üç kural tek commit: `cd2bb68`.
 - Karar: işareti silmek yerine kilit, çünkü silinseydi RPE, yük ve rapor geriye dönük değişirdi; işaretleme başlangıçta değil bitişte açılır, çünkü RPE antrenmandan sonra verilir.
 - Karar: planda olmayan antrenman sonradan eklenemez (bilinen kayıp; gerekirse ayrı bir işlem olarak eklenir).
+- (logo 2) Üretilen: `widgets/fist_mark.dart` (`CustomPainter`), `EmptyState`'e çizim ve yönlendirme, `AsyncView.empty`, `well_done_dialog.dart`, `WeekProgress` ve `ofSuffix`, `TrainingActions.weekProgress`; `fist_mark_test.dart` (9 test). analyze temiz, 414 test. Yeni migration veya paket yok.
+- Kararlar: kart yalnız ilk "Tamamlandı"da çıkar; sayı antrenmanın kendi haftasınındır; hafta 5 saniyede okunamazsa kart sayısız açılır, çünkü kayıt zaten yapılmıştır.
 
 ## Doküman değişiklikleri
 | Tarih | Değişiklik |
@@ -172,6 +174,7 @@ Parçalar: (a) antrenman S22/S23, (b) sparring S24/S25.
 | 2026-12-25 | Antrenman işaretleme zamanı, BR-14 (02, 06, 07, 08 T-29 ve SEC-36, modules/training-sparring, modules/dashboard, prompts/training-sparring, 0019) |
 | 2026-12-25 | Geçmiş güne antrenman planlanamaz, BR-15 (02, 06, 07, 08 T-30 ve SEC-37, modules/training-sparring, prompts/training-sparring, 0020) |
 | 2026-12-25 | İşaretlenen antrenman antrenöre kilitli, BR-16; işaretleme bitiş saatinden sonra, BR-14 (02, 06, 07, 08 T-29, T-31, SEC-36 ve SEC-38, modules/training-sparring, prompts/training-sparring, 0021) |
+| 2026-12-25 | "Eline sağlık!" kartının kuralları ve boş ekran yönlendirmesi (05, modules/training-sparring) |
 | 2026-12-25 | Logo: yandan sıfır ve yumruğun kullanım yerleri, koyu zemin, açık temada yazı rengi (05, modules/user-management) |
 | 2026-12-24 | Kondisyon antrenörünün ana sayfasında "Sparring ekle" yerine "Antrenman planla" (05, modules/dashboard) |
 | 2026-12-24 | Fizyoterapist ve kondisyoner ayrıldı: Fizyo antrenmanı yalnız okur, kondisyoner "Kondisyon" branşlı Branş Antrenörüdür (README, 01, 04, 05, 06, 08 SEC-27 ve SEC-29, 09, modules/dashboard, modules/role-management, modules/training-sparring, prompts/training-sparring, seed, 0018) |

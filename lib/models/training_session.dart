@@ -76,6 +76,50 @@ int trainingLoad(Iterable<TrainingSession> sessions) => sessions
     .where((s) => s.status == 'completed' && s.rpe != null)
     .fold(0, (sum, s) => sum + s.rpe! * s.durationMin);
 
+/// Bir haftanın ilerlemesi: iptal edilmeyen antrenmanların kaçı tamam?
+class WeekProgress {
+  const WeekProgress(
+    this.start, {
+    required this.completed,
+    required this.total,
+  });
+
+  /// [day] gününün haftası; [sessions] o haftanın antrenmanlarıdır.
+  factory WeekProgress.of(Iterable<TrainingSession> sessions, DateTime day) {
+    final active = sessions.where((s) => !s.isCancelled);
+    return WeekProgress(
+      weekStart(day),
+      completed: active.where((s) => s.status == 'completed').length,
+      total: active.length,
+    );
+  }
+
+  final DateTime start;
+  final int completed;
+  final int total;
+
+  /// "Bu hafta 4 antrenmanın 3'ü tamam." Eski haftada "O hafta…".
+  String sentence(DateTime now) =>
+      '${start == weekStart(now) ? 'Bu' : 'O'} hafta $total antrenmanın '
+      "$completed'${ofSuffix(completed)} tamam.";
+}
+
+/// Sayının okunuşuna göre iyelik eki: 1'i, 2'si, 3'ü, 6'sı, 10'u.
+String ofSuffix(int number) => switch (number % 10) {
+  1 || 5 || 8 => 'i',
+  2 || 7 => 'si',
+  3 || 4 => 'ü',
+  6 => 'sı',
+  9 => 'u',
+  // Onluklar: sıfır, on, yirmi, otuz, kırk, elli, altmış, yetmiş…
+  _ => switch (number % 100) {
+    10 || 30 => 'u',
+    20 || 50 => 'si',
+    70 || 80 => 'i',
+    _ => 'ı',
+  },
+};
+
 /// Bir antrenman (S22, S23).
 class TrainingSession {
   const TrainingSession({

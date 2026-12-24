@@ -21,7 +21,9 @@ typedef TrainingKey = ({String teamId, String id});
 final trainingSessionProvider = FutureProvider.autoDispose
     .family<TrainingSession?, TrainingKey>((ref, key) {
       ref.watch(authUserIdProvider);
-      return ref.watch(trainingRepositoryProvider).fetchById(key.teamId, key.id);
+      return ref
+          .watch(trainingRepositoryProvider)
+          .fetchById(key.teamId, key.id);
     });
 
 class TrainingActions {
@@ -64,6 +66,27 @@ class TrainingActions {
           note: note,
         );
     _invalidate();
+  }
+
+  /// Antrenmanın kendi haftasının ilerlemesi ("Eline sağlık!" kartı). Kayıt
+  /// zaten yapılmıştır: okunamazsa hata vermez, `null` döner.
+  Future<WeekProgress?> weekProgress(
+    String teamId,
+    TrainingSession session,
+  ) async {
+    try {
+      final week = await _ref
+          .read(trainingRepositoryProvider)
+          .fetchWeek(
+            teamId,
+            weekStart(session.scheduledAt),
+            fighterId: session.fighterId,
+          )
+          .timeout(const Duration(seconds: 5));
+      return WeekProgress.of(week, session.scheduledAt);
+    } catch (_) {
+      return null;
+    }
   }
 
   Future<void> cancel(TrainingSession session) async {

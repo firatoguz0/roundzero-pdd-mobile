@@ -21,7 +21,8 @@
 - **Yandan sıfır** (`yandan-sifir.svg`): sekizgen kafes yandan bakınca "0" olur. Telefon simgesi, açılış (S01), giriş (S02) ve kayıt (S03) ekranı. Yanında veya altında "Round" beyaz, "Zero" kırmızı.
 - Telefon simgesi ve açılış her zaman koyu zeminlidir (`#0F1115`). Açık temada giriş ve kayıtta "Round" koyu yazılır, "Zero" kırmızı kalır.
 - Girişte logo büyük ve ortadadır, "Giriş yap" başlığının yerini alır. Kayıtta form uzun olduğu için logo küçüktür, "Kayıt ol" başlığı kalır.
-- **Yumruk** (`yumruk.svg`): antrenman (S22) ve sparring (S24) boş ekranları ve dövüşçünün "antrenman tamamlandı" kartı. Arama sonucu boşsa ve sağlık ekranlarında kullanılmaz.
+- **Yumruk** (`yumruk.svg`): antrenman (S22) ve sparring (S24) boş ekranları (kamp detayındaki aynı sekmeler dahil) ve dövüşçünün "antrenman tamamlandı" kartı. Arama sonucu boşsa ve sağlık ekranlarında kullanılmaz. Boş ekranda ekleme yetkisi olana kısa bir yönlendirme yazar.
+- **"Eline sağlık!" kartı** (S23): dövüşçü antrenmanı ilk kez "Tamamlandı" yapınca açılır; yeşil çerçeve, yumruk, "Bu hafta 4 antrenmanın 3'ü tamam." ve "Tamam" düğmesi. Sayı antrenmanın kendi haftasınındır, eski haftada "O hafta…" yazar; iptal edilenler sayılmaz. "Kaçırıldı"da ve tamamlanmış kaydın düzeltilmesinde kart yerine "Kaydedildi" çıkar. Hafta okunamazsa sayı yazılmaz.
 - Kafes çizimi hiçbir yerde kullanılmaz.
 
 ## Ana sayfa üst başlığı (karar 21.12.2026)

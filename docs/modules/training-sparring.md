@@ -32,6 +32,7 @@ Tüm ekranlarda yükleniyor iskeleti ve hata + Tekrar dene.
 - **Planlama günü (BR-15, karar 25.12.2026):** yeni plan bugün veya ileri bir güne yapılır; var olan plan geçmiş güne taşınamaz. S23 formunda geçmiş günler seçilemez (eski antrenman düzenlenirken kendi günü seçili kalabilir); veritabanı da engeller (`guard_training_day`, `0020`). Planda olmayan antrenmanı sonradan eklemek kapsam dışıdır.
 - **İşaretleme zamanı (BR-14, karar 25.12.2026):** bitmemiş antrenman (başlangıç + süre) işaretlenemez, çünkü RPE antrenmandan sonra verilir (veritabanı da engeller: `guard_training_update`, `0019`, `0021`). Aynı gün zorunluluğu yoktur: unutulan antrenman sonradan işaretlenir, yoksa haftalık yük eksik kalırdı. Günü geçip `planned` kalan kayıt "İşaretlenmedi" görünür (S22, S23, PDF); veritabanında ayrı durum değildir, tarihten hesaplanır. Tek dövüşçünün haftalık özetinde uyumun altında sayısı yazar, çünkü uyuma girmez.
 - Fizyo antrenman planlamaz; takvimi ve ayrıntıyı yalnız okur (karar 24.12.2026). Yüke bayrakla müdahale eder.
+- Dövüşçü "Tamamlandı" kaydedince haftanın sayısını gösteren "Eline sağlık!" kartı açılır (`05` "Logo").
 - Dövüşçü yalnız `status`, `rpe`, `fighter_note` alanlarını değiştirir; iptal edemez. RPE yalnız "tamamlandı"da girilir.
 - Antrenman silinmez, "iptal" edilir (planlayan rol). İptal edilen kayıt uygulamada salt okunurdur (dövüşçü için veritabanı da engeller: `guard_training_update`).
 - Plan eklenirken dövüşçünün aktif kampı varsa ve antrenman günü kamp tarihleri içindeyse `camp_id` o kamp olur (karar 17.12.2026).

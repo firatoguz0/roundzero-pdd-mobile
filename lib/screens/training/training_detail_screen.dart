@@ -15,6 +15,7 @@ import '../../widgets/confirm_dialog.dart';
 import '../../widgets/empty_state.dart';
 import 'training_form.dart';
 import 'training_week_view.dart' show trainingTypeIcons;
+import 'well_done_dialog.dart';
 
 /// S23 — Antrenman detayı. Planlayan rol planı değiştirir veya iptal eder;
 /// dövüşçü tamamlandı/kaçırıldı, RPE ve not girer; diğerleri okur.
@@ -56,6 +57,7 @@ class TrainingDetailScreen extends ConsumerWidget {
                   _ReportForm(
                     // Kayıt yenilenince form yeni sürümle kurulur.
                     key: ValueKey('${session.id}-${session.version}'),
+                    teamId: team.teamId,
                     session: session,
                   )
                 else
@@ -167,8 +169,9 @@ class _Info extends ConsumerWidget {
 
 /// Dövüşçünün değerlendirmesi: durum, RPE (yalnız tamamlandıysa) ve not.
 class _ReportForm extends ConsumerStatefulWidget {
-  const _ReportForm({super.key, required this.session});
+  const _ReportForm({super.key, required this.teamId, required this.session});
 
+  final String teamId;
   final TrainingSession session;
 
   @override
@@ -206,17 +209,30 @@ class _ReportFormState extends ConsumerState<_ReportForm> {
 
     final note = _note.text.trim();
     setState(() => _busy = true);
+    // Kayıttan sonra form yeni sürümle yeniden kurulur; gerekenler önceden alınır.
     final messenger = ScaffoldMessenger.of(context);
+    final navigator = Navigator.of(context, rootNavigator: true);
+    final actions = ref.read(trainingActionsProvider);
+    final session = widget.session;
+    final teamId = widget.teamId;
     try {
-      await ref
-          .read(trainingActionsProvider)
-          .report(
-            widget.session,
-            status: status!,
-            rpe: _rpe,
-            note: note.isEmpty ? null : note,
-          );
-      messenger.showSnackBar(const SnackBar(content: Text('Kaydedildi')));
+      await actions.report(
+        session,
+        status: status!,
+        rpe: _rpe,
+        note: note.isEmpty ? null : note,
+      );
+      // Kart yalnız ilk "Tamamlandı"da; düzeltmede kısa mesaj yeter.
+      if (status == 'completed' && session.status != 'completed') {
+        final progress = await actions.weekProgress(teamId, session);
+        if (!navigator.mounted) return;
+        await showDialog<void>(
+          context: navigator.context,
+          builder: (_) => WellDoneDialog(progress: progress),
+        );
+      } else {
+        messenger.showSnackBar(const SnackBar(content: Text('Kaydedildi')));
+      }
     } catch (error) {
       if (mounted) setState(() => _error = AppFailure.from(error).message);
     } finally {

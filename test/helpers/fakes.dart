@@ -658,15 +658,21 @@ class FakeTrainingRepository implements TrainingRepository {
   final reports = <({String id, String status, int? rpe, String? note})>[];
   final cancelled = <String>[];
 
+  /// Dolu ise haftanın sorgusu bu hatayı verir.
+  AppFailure? weekFailure;
+
   /// Haftaya bakılmaz; testler yalnız bu haftanın kayıtlarını verir.
   @override
   Future<List<TrainingSession>> fetchWeek(
     String teamId,
     DateTime start, {
     String? fighterId,
-  }) async => sessions
-      .where((s) => fighterId == null || s.fighterId == fighterId)
-      .toList();
+  }) async {
+    if (weekFailure != null) throw weekFailure!;
+    return sessions
+        .where((s) => fighterId == null || s.fighterId == fighterId)
+        .toList();
+  }
 
   @override
   Future<List<TrainingSession>> fetchRange(
@@ -707,6 +713,27 @@ class FakeTrainingRepository implements TrainingRepository {
   }) async {
     if (actionFailure != null) throw actionFailure!;
     reports.add((id: session.id, status: status, rpe: rpe, note: note));
+    // Sunucu gibi: kayıt değişir, sürüm artar.
+    sessions = [
+      for (final s in sessions)
+        if (s.id != session.id)
+          s
+        else
+          TrainingSession(
+            id: s.id,
+            version: s.version + 1,
+            fighterId: s.fighterId,
+            type: s.type,
+            title: s.title,
+            scheduledAt: s.scheduledAt,
+            durationMin: s.durationMin,
+            status: status,
+            campId: s.campId,
+            rpe: rpe,
+            coachNote: s.coachNote,
+            fighterNote: note,
+          ),
+    ];
   }
 
   @override

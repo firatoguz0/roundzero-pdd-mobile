@@ -11,6 +11,7 @@ import '../../providers/fighter_provider.dart';
 import '../../providers/sparring_provider.dart';
 import '../../widgets/async_view.dart';
 import '../../widgets/empty_state.dart';
+import '../../widgets/fist_mark.dart';
 
 /// S24'ün gövdesi: partner araması, yoğunluk ve tarih süzgeci, 20'şer yükleme.
 /// Kamp detayının "Sparring" sekmesinde de (o dövüşçü, o kampın tarihleri
@@ -180,11 +181,13 @@ class _SparringListViewState extends ConsumerState<SparringListView> {
               onRetry: () => ref.invalidate(list),
               data: (page) {
                 if (page.items.isEmpty) {
-                  return EmptyState(
-                    message: filtered
-                        ? 'Aramaya uyan kayıt yok.'
-                        : 'Sparring kaydı yok',
-                  );
+                  return filtered
+                      ? const EmptyState(message: 'Aramaya uyan kayıt yok.')
+                      : EmptyState(
+                          art: const FistMark(height: 130),
+                          message: 'Sparring kaydı yok',
+                          hint: canEdit ? 'İlk kaydı ekleyerek başla.' : null,
+                        );
                 }
                 return RefreshIndicator(
                   onRefresh: () => ref.refresh(list.future),

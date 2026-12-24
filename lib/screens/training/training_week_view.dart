@@ -9,6 +9,8 @@ import '../../models/training_session.dart';
 import '../../providers/fighter_provider.dart';
 import '../../providers/training_provider.dart';
 import '../../widgets/async_view.dart';
+import '../../widgets/empty_state.dart';
+import '../../widgets/fist_mark.dart';
 
 /// Tür simgeleri (S22 takvimi ve S23).
 const trainingTypeIcons = <String, IconData>{
@@ -151,7 +153,11 @@ class _TrainingWeekViewState extends ConsumerState<TrainingWeekView> {
                   ),
               onRetry: () => ref.invalidate(trainingWeekProvider(key)),
               isEmpty: (list) => list.isEmpty,
-              emptyMessage: 'Bu hafta antrenman yok',
+              empty: EmptyState(
+                art: const FistMark(height: 130),
+                message: 'Bu hafta antrenman yok',
+                hint: canPlan ? 'Haftanın ilk antrenmanını planla.' : null,
+              ),
               data: (list) => ListView(
                 padding: const EdgeInsets.fromLTRB(16, 8, 16, 88),
                 children: [
