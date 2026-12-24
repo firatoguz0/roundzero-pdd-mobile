@@ -70,12 +70,12 @@ Kamp detayındaki Antrenman ve Sparring sekmeleri dövüşçünün tüm kayıtla
 - (f2) Fizyoterapist ve kondisyoner ayrımı, uygulama: **commit `32f134f`, 390 test geçti, analyze temiz (24.12.2026). Yeni migration veya paket yok.** Rol adı "Fizyoterapist"; S11'de "Kondisyon" branşı; `plannableTypes` (Fizyo boş, kondisyon antrenörü üç tür); `/training/new` yalnız Baş ve Branş Antrenörüne açık; kondisyon antrenörünün ana sayfasında "Antrenman planla".
 
 ## Sıradaki adım
-**Buradan devam:** Logo parça 2'nin el denemesi ve commit (aşağıda 3); sonra renk dili.
+**Buradan devam:** Renk dili. Logo (parça 1 ve 2) ve antrenman tarih kuralları tamamlandı.
 
 Genel görsel elden geçirme, sıra (karar 25.12.2026):
 1. Logo parça 1, yandan sıfır (Android ve iPhone simgesi ve açılışı, S01, S02, S03): **tamamlandı, commit `bc5b15d`, 395 test geçti, analyze temiz (25.12.2026). Yeni migration veya paket yok.** `lib/widgets/brand_logo.dart`; Android `ic_launcher_foreground.xml` ve `values-v31`; iPhone PNG'leri.
 2. Antrenman tarih kuralları (BR-14, BR-15, BR-16): **tamamlandı, commit `cd2bb68`, 405 test geçti, analyze temiz; yerel PostgreSQL 18'de 224/224 (25.12.2026). `0019`, `0020` ve `0021` Supabase'e yüklendi, `rls_test.sql` 224/224.** Antrenman bitmeden işaretlenemez, sonradan işaretlenebilir; günü geçip boş kalan "İşaretlenmedi" görünür; geçmiş güne antrenman planlanamaz ve taşınamaz; işaretlenen antrenman antrenöre kilitlidir. Yeni paket yok.
-3. Logo parça 2, yumruk: **kod yazıldı, 414 test geçti, analyze temiz (25.12.2026). Yeni migration veya paket yok.** `lib/widgets/fist_mark.dart`; antrenman ve sparring boş ekranları (arama sonucu boşsa çıkmaz); dövüşçü antrenmanı ilk kez "Tamamlandı" yapınca "Eline sağlık!" kartı (`well_done_dialog.dart`), antrenmanın kendi haftasını sayar.
+3. Logo parça 2, yumruk: **tamamlandı, commit `6ee021c`, 414 test geçti, analyze temiz (25.12.2026). Yeni migration veya paket yok.** `lib/widgets/fist_mark.dart`; antrenman ve sparring boş ekranları (arama sonucu boşsa çıkmaz); dövüşçü antrenmanı ilk kez "Tamamlandı" yapınca "Eline sağlık!" kartı (`well_done_dialog.dart`), antrenmanın kendi haftasını sayar.
 
 Logo kuralları `docs/05` "Logo" bölümündedir.
 
