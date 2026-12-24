@@ -41,10 +41,9 @@ class TrainingDetailScreen extends ConsumerWidget {
           }
           final canPlan =
               !session.isCancelled &&
-              plannableTypes(
-                team.role,
-                team.discipline,
-              ).contains(session.type);
+              plannableTypes(team.role, team.discipline).contains(session.type);
+          // İşaretlenmiş antrenman antrenöre kilitlidir (BR-16).
+          final locked = session.isReported;
           final canReport =
               !session.isCancelled && team.role == TeamRole.fighter;
           return ListView(
@@ -53,13 +52,28 @@ class TrainingDetailScreen extends ConsumerWidget {
               _Info(session: session, teamId: team.teamId, role: team.role),
               if (canReport) ...[
                 const SizedBox(height: 16),
-                _ReportForm(
-                  // Kayıt yenilenince form yeni sürümle kurulur.
-                  key: ValueKey('${session.id}-${session.version}'),
-                  session: session,
+                if (session.canBeReported(DateTime.now()))
+                  _ReportForm(
+                    // Kayıt yenilenince form yeni sürümle kurulur.
+                    key: ValueKey('${session.id}-${session.version}'),
+                    session: session,
+                  )
+                else
+                  Text(
+                    'Antrenman bitince (${_endText(session.endsAt)}) '
+                    'değerlendirebilirsin.',
+                    textAlign: TextAlign.center,
+                  ),
+              ],
+              if (canPlan && locked) ...[
+                const SizedBox(height: 16),
+                const Text(
+                  'Dövüşçü bu antrenmanı işaretledi, artık değiştirilemez. '
+                  'Tekrarı için takvimden yeni plan ekle.',
+                  textAlign: TextAlign.center,
                 ),
               ],
-              if (canPlan) ...[
+              if (canPlan && !locked) ...[
                 const SizedBox(height: 16),
                 Text(
                   'Planı değiştir',
@@ -84,8 +98,20 @@ class TrainingDetailScreen extends ConsumerWidget {
   }
 }
 
+/// Bugün bitiyorsa yalnız saat, değilse tarih ve saat.
+String _endText(DateTime end) {
+  final time = DateFormat('HH:mm').format(end);
+  return DateUtils.isSameDay(end, DateTime.now())
+      ? time
+      : '${formatDate(end)} $time';
+}
+
 class _Info extends ConsumerWidget {
-  const _Info({required this.session, required this.teamId, required this.role});
+  const _Info({
+    required this.session,
+    required this.teamId,
+    required this.role,
+  });
 
   final TrainingSession session;
   final String teamId;
@@ -108,7 +134,7 @@ class _Info extends ConsumerWidget {
       'Zaman':
           '${formatDate(s.scheduledAt)} ${DateFormat('HH:mm').format(s.scheduledAt)}',
       'Süre': '${s.durationMin} dk',
-      'Durum': trainingStatusLabels[s.status] ?? s.status,
+      'Durum': s.statusLabel(DateTime.now()),
       if (s.rpe != null) 'RPE': '${s.rpe}',
       if (s.coachNote != null) 'Antrenör notu': s.coachNote!,
       if (s.fighterNote != null) 'Dövüşçü notu': s.fighterNote!,

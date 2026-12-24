@@ -58,7 +58,7 @@ WeightSummary? weightSummary(FightCamp camp, List<WeightLog> logs) {
 }
 
 /// Bir günün antrenman durumu (haftalık şerit).
-enum DayState { none, planned, done, missed }
+enum DayState { none, planned, done, missed, unmarked }
 
 class WeekDay {
   const WeekDay(this.date, this.state, {required this.isToday});
@@ -80,7 +80,8 @@ class WeekStrip {
 }
 
 /// Haftanın iptal edilmemiş antrenmanlarından şerit çıkarır. Bir günde
-/// kaçırılan varsa kırmızı, yoksa planlı varsa gri, hepsi tamamsa yeşil.
+/// kaçırılan varsa kırmızı, yoksa günü geçip işaretlenmeyen varsa soru işareti,
+/// yoksa planlı varsa gri, hepsi tamamsa yeşil.
 WeekStrip weekStrip(Iterable<TrainingSession> week, DateTime today) {
   final start = weekStart(today);
   final active = [
@@ -98,6 +99,8 @@ WeekStrip weekStrip(Iterable<TrainingSession> week, DateTime today) {
         ? DayState.none
         : sessions.any((s) => s.status == 'missed')
         ? DayState.missed
+        : sessions.any((s) => s.isUnmarked(today))
+        ? DayState.unmarked
         : sessions.any((s) => s.status != 'completed')
         ? DayState.planned
         : DayState.done;

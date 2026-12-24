@@ -68,8 +68,7 @@ class TodayTimeline extends StatelessWidget {
                             overflow: TextOverflow.ellipsis,
                           ),
                           Text(
-                            trainingStatusLabels[item.session.status] ??
-                                item.session.status,
+                            item.session.statusLabel(DateTime.now()),
                             style: text.bodySmall?.copyWith(
                               color: colors.onSurfaceVariant,
                             ),

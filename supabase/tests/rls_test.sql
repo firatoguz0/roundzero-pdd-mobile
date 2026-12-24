@@ -455,7 +455,7 @@ select pg_temp.login('00000000-0000-4000-8000-000000000001');
 insert into tap (line) select lives_ok($q$
   insert into public.training_sessions (id, team_id, fighter_id, type, title, scheduled_at, duration_min)
   values ('60000000-0000-4000-8000-000000000001', 'aaaaaaaa-0000-4000-8000-000000000001',
-          '00000000-0000-4000-8000-000000000005', 'wrestling', 'Güreş', now() + interval '1 day', 60)
+          '00000000-0000-4000-8000-000000000005', 'wrestling', 'Güreş', now(), 60)
 $q$, 'SEC-27 Baş Antrenör güreş antrenmanı planlar');
 insert into tap (line) select throws_ok($q$
   insert into public.training_sessions (team_id, fighter_id, type, title, scheduled_at, duration_min)
@@ -553,14 +553,111 @@ $q$, '42501', null, 'SEC-27 dövüşçü antrenman saatini değiştiremez');
 insert into tap (line) select throws_ok($q$
   update public.training_sessions set status = 'cancelled' where id = '60000000-0000-4000-8000-000000000001'
 $q$, '42501', null, 'SEC-27 dövüşçü antrenmanı iptal edemez');
+-- İşaretlenebilmesi için antrenman bitmiş olmalı (0021): saati yönetici geri alır.
+select pg_temp.login('00000000-0000-4000-8000-000000000001');
+reset role;
+update public.training_sessions set scheduled_at = now() - interval '2 hours' where id = '60000000-0000-4000-8000-000000000001';
+select pg_temp.login('00000000-0000-4000-8000-000000000005');
 insert into tap (line) select throws_ok($q$
   update public.training_sessions set status = 'completed', rpe = 11 where id = '60000000-0000-4000-8000-000000000001'
 $q$, '23514', null, 'SEC-27 RPE 1–10 dışı reddedilir');
 insert into tap (line) select lives_ok($q$
   update public.training_sessions set status = 'completed', rpe = 7, fighter_note = 'iyi' where id = '60000000-0000-4000-8000-000000000001'
 $q$, 'SEC-27 dövüşçü durum, RPE ve not girer');
-insert into tap (line) select is((select version from training_sessions where id = '60000000-0000-4000-8000-000000000001'), 2,
+insert into tap (line) select is((select version from training_sessions where id = '60000000-0000-4000-8000-000000000001'), 3,
   'SEC-27 güncelleme sürümü artırır');
+
+-- ── SEC-36 İşaretleme zamanı (0019, 0021, BR-14) ───────────────────────
+-- Sınır antrenmanın bitişidir: biri 1 dakika sonra bitecek, biri şimdi bitti, biri eski.
+reset role;
+insert into public.training_sessions (id, team_id, fighter_id, type, title, scheduled_at, duration_min)
+select v.id::uuid, 'aaaaaaaa-0000-4000-8000-000000000001', '00000000-0000-4000-8000-000000000005', 'striking', v.title,
+       now() - v.ago, 60
+from (values ('60000000-0000-4000-8000-0000000000f1', 'Sürüyor', interval '59 minutes'),
+             ('60000000-0000-4000-8000-0000000000f2', 'Bitti', interval '60 minutes'),
+             ('60000000-0000-4000-8000-0000000000f3', 'Eski', interval '3 days')) v(id, title, ago);
+select pg_temp.login('00000000-0000-4000-8000-000000000005');
+insert into tap (line) select throws_ok($q$
+  update public.training_sessions set status = 'completed', rpe = 5 where id = '60000000-0000-4000-8000-0000000000f1'
+$q$, 'PT422', null, 'SEC-36 dövüşçü bitmemiş antrenmanı tamamlandı yapamaz');
+insert into tap (line) select throws_ok($q$
+  update public.training_sessions set status = 'missed' where id = '60000000-0000-4000-8000-0000000000f1'
+$q$, 'PT422', null, 'SEC-36 dövüşçü bitmemiş antrenmanı kaçırıldı yapamaz');
+insert into tap (line) select is((select status from training_sessions where id = '60000000-0000-4000-8000-0000000000f1'), 'planned',
+  'SEC-36 reddedilen antrenman planlı kalır');
+insert into tap (line) select isnt_empty($q$
+  update public.training_sessions set status = 'completed', rpe = 5 where id = '60000000-0000-4000-8000-0000000000f2' returning 1
+$q$, 'SEC-36 dövüşçü biten antrenmanı işaretler');
+insert into tap (line) select isnt_empty($q$
+  update public.training_sessions set status = 'missed' where id = '60000000-0000-4000-8000-0000000000f3' returning 1
+$q$, 'SEC-36 dövüşçü eski antrenmanı sonradan işaretler');
+select pg_temp.login('00000000-0000-4000-8000-000000000001');
+insert into tap (line) select isnt_empty($q$
+  update public.training_sessions set title = 'Sürüyor (yeni)' where id = '60000000-0000-4000-8000-0000000000f1' returning 1
+$q$, 'SEC-36 Baş Antrenör işaretlenmemiş planı değiştirir');
+reset role;
+delete from public.training_sessions where id::text like '60000000-0000-4000-8000-0000000000f_';
+
+-- ── SEC-37 Geçmiş güne planlama yok (0020, BR-15) ──────────────────────
+-- Dünkü kayıt yönetici olarak eklenir; uygulama kullanıcısı ekleyemez.
+insert into public.training_sessions (id, team_id, fighter_id, type, title, scheduled_at, duration_min)
+values ('60000000-0000-4000-8000-0000000000a1', 'aaaaaaaa-0000-4000-8000-000000000001', '00000000-0000-4000-8000-000000000005',
+        'conditioning', 'Eski', (date_trunc('day', now() at time zone 'Europe/Istanbul') - interval '2 hours') at time zone 'Europe/Istanbul', 60);
+select pg_temp.login('00000000-0000-4000-8000-000000000001');
+insert into tap (line) select throws_ok($q$
+  insert into public.training_sessions (team_id, fighter_id, type, title, scheduled_at, duration_min)
+  values ('aaaaaaaa-0000-4000-8000-000000000001', '00000000-0000-4000-8000-000000000005', 'striking', 'X',
+          (date_trunc('day', now() at time zone 'Europe/Istanbul') - interval '1 minute') at time zone 'Europe/Istanbul', 60)
+$q$, 'PT400', null, 'SEC-37 Baş Antrenör düne antrenman ekleyemez');
+insert into tap (line) select lives_ok($q$
+  insert into public.training_sessions (id, team_id, fighter_id, type, title, scheduled_at, duration_min)
+  values ('60000000-0000-4000-8000-0000000000a2', 'aaaaaaaa-0000-4000-8000-000000000001', '00000000-0000-4000-8000-000000000005',
+          'striking', 'Bugün', date_trunc('day', now() at time zone 'Europe/Istanbul') at time zone 'Europe/Istanbul', 60)
+$q$, 'SEC-37 bugünün başına antrenman eklenir');
+insert into tap (line) select throws_ok($q$
+  update public.training_sessions set scheduled_at = scheduled_at - interval '1 day' where id = '60000000-0000-4000-8000-0000000000a2'
+$q$, 'PT400', null, 'SEC-37 plan geçmiş güne taşınamaz');
+insert into tap (line) select isnt_empty($q$
+  update public.training_sessions set title = 'Eski (düzeltildi)', scheduled_at = scheduled_at - interval '1 hour'
+  where id = '60000000-0000-4000-8000-0000000000a1' returning 1
+$q$, 'SEC-37 geçmiş antrenmanın başlığı ve aynı gün içinde saati düzeltilir');
+select pg_temp.login('00000000-0000-4000-8000-000000000006');
+insert into tap (line) select throws_ok($q$
+  insert into public.training_sessions (team_id, fighter_id, type, title, scheduled_at, duration_min)
+  values ('aaaaaaaa-0000-4000-8000-000000000001', '00000000-0000-4000-8000-000000000005', 'strength', 'X', now() - interval '3 days', 60)
+$q$, 'PT400', null, 'SEC-37 Branş Antrenörü de geçmiş güne ekleyemez');
+reset role;
+delete from public.training_sessions where id::text like '60000000-0000-4000-8000-0000000000a_';
+
+-- ── SEC-38 İşaretlenmiş antrenman kilitli (0021, BR-16) ────────────────
+insert into public.training_sessions (id, team_id, fighter_id, type, title, scheduled_at, duration_min, status, rpe)
+values ('60000000-0000-4000-8000-0000000000b1', 'aaaaaaaa-0000-4000-8000-000000000001', '00000000-0000-4000-8000-000000000005',
+        'strength', 'Tamam', now() - interval '3 days', 60, 'completed', 6),
+       ('60000000-0000-4000-8000-0000000000b2', 'aaaaaaaa-0000-4000-8000-000000000001', '00000000-0000-4000-8000-000000000005',
+        'strength', 'Boş', now() - interval '3 days', 60, 'planned', null);
+select pg_temp.login('00000000-0000-4000-8000-000000000001');
+insert into tap (line) select throws_ok($q$
+  update public.training_sessions set scheduled_at = now() + interval '1 day' where id = '60000000-0000-4000-8000-0000000000b1'
+$q$, 'PT423', null, 'SEC-38 Baş Antrenör tamamlanan antrenmanı ileri tarihe taşıyamaz');
+insert into tap (line) select throws_ok($q$
+  update public.training_sessions set status = 'cancelled' where id = '60000000-0000-4000-8000-0000000000b1'
+$q$, 'PT423', null, 'SEC-38 Baş Antrenör tamamlanan antrenmanı iptal edemez');
+insert into tap (line) select throws_ok($q$
+  delete from public.training_sessions where id = '60000000-0000-4000-8000-0000000000b1'
+$q$, 'PT423', null, 'SEC-38 Baş Antrenör tamamlanan antrenmanı silemez');
+insert into tap (line) select isnt_empty($q$
+  update public.training_sessions set scheduled_at = now() + interval '1 day' where id = '60000000-0000-4000-8000-0000000000b2' returning 1
+$q$, 'SEC-38 işaretlenmemiş eski antrenman yarına ertelenir');
+select pg_temp.login('00000000-0000-4000-8000-000000000006');
+insert into tap (line) select throws_ok($q$
+  update public.training_sessions set title = 'x' where id = '60000000-0000-4000-8000-0000000000b1'
+$q$, 'PT423', null, 'SEC-38 Branş Antrenörü tamamlanan antrenmanı değiştiremez');
+select pg_temp.login('00000000-0000-4000-8000-000000000005');
+insert into tap (line) select isnt_empty($q$
+  update public.training_sessions set status = 'missed', rpe = null where id = '60000000-0000-4000-8000-0000000000b1' returning 1
+$q$, 'SEC-38 dövüşçü kendi işaretini düzeltir');
+reset role;
+delete from public.training_sessions where id::text like '60000000-0000-4000-8000-0000000000b_';
 
 -- ── SEC-28 Sparring (adım 8b) ──────────────────────────────────────────
 -- 05'te "no_sparring" bayrağı var (test verisi); bitişini dün yapıp açıyoruz.

@@ -436,6 +436,11 @@ begin
        or new.status = 'cancelled' or old.status = 'cancelled') then
     raise exception 'yetkisiz alan' using errcode = '42501';
   end if;
+  -- Bitmemiş antrenman işaretlenemez (0019, 0021, BR-14)
+  if public.my_role(old.team_id) = 'fighter' and new.status in ('completed', 'missed')
+     and old.scheduled_at + make_interval(mins => old.duration_min) > now() then
+    raise exception 'antrenman bitmedi' using errcode = 'PT422';
+  end if;
   return new;
 end $$;
 create trigger training_guard before update on public.training_sessions
@@ -545,7 +550,7 @@ Bağımsız inceleme sonrası (`supabase/migrations/0005_require_consent.sql`).
 | 15 | Telefon hiç kimseye görünmediği için işlevsizdi | `0008_team_phones.sql`: aynı takımın aktif üyeleri `team_phones(takım)` ile görür (dövüşçü yine diğer dövüşçüleri görmez). Rıza zamanı gizli kalır |
 
 ## Adım 9 ve sonrası
-`supabase/migrations/0014_injury_physio_only.sql`, `0015_camp_no_overlap.sql`, `0016_restriction_no_overlap.sql`, `0018_conditioning_coach.sql`.
+`supabase/migrations/0014_injury_physio_only.sql`, `0015_camp_no_overlap.sql`, `0016_restriction_no_overlap.sql`, `0018_conditioning_coach.sql`, `0019_training_report_day.sql`, `0020_training_no_past_plan.sql`, `0021_training_lock_reported.sql`.
 
 | # | Sorun / karar | Uygulama |
 |---|---|---|
@@ -553,6 +558,9 @@ Bağımsız inceleme sonrası (`supabase/migrations/0005_require_consent.sql`).
 | 17 | Biten kampla aynı tarihlerde yeni kamp açılabiliyor, iki kampta aynı kayıtlar görünüyordu | `0015`: `check_camp_overlap` tetikleyicisi (iptal edilen kamp sayılmaz) |
 | 18 | Baş Antrenör ve Fizyo aynı yasağı ayrı ayrı koyabiliyor, biri bitirilse de diğeri açık kalıyordu | `0016`: `check_restriction_overlap` tetikleyicisi (aynı seviye, kesişen tarih). AFTER tetikleyici: yetkisiz kullanıcı bayrağın varlığını hata kodundan öğrenemez |
 | 19 | Fizyoterapist ile kondisyoner aynı roldeydi; kondisyoner sakatlık yazabiliyor, fizyoterapist antrenman planlayabiliyordu (karar 24.12.2026) | `0018`: `physio_sc` yalnız fizyoterapisttir ve antrenmanı yalnız okur. Kondisyoner, branşı `conditioning` olan Branş Antrenörüdür; kondisyon, kuvvet ve toparlanma yazar, ağrı, sakatlık ve kiloyu göremez. Rol kodu `physio_sc` değişmedi |
+| 20 | Dövüşçü gelecekteki antrenmanı "tamamlandı" yapabiliyordu (karar 25.12.2026, BR-14) | `0019`: `guard_training_update` günü gelmemiş antrenmanda durumu `PT422` ile reddeder. Sonradan işaretlemek serbesttir |
+| 21 | Antrenman 1 yıl geriye kadar planlanabiliyordu (karar 25.12.2026, BR-15) | `0020`: `guard_training_day` tetikleyicisi, uygulama kullanıcısının geçmiş güne eklemesini ve taşımasını `PT400` ile reddeder. Yönetim işlemleri (SQL Editor, test verisi) etkilenmez |
+| 22 | İşaretlenmiş antrenman ileri tarihe taşınınca "tamamlandı" ve RPE üstünde kalıyordu; Baş Antrenör API ile silebiliyordu; dövüşçü aynı gün, saati gelmeden işaretleyebiliyordu (karar 25.12.2026, BR-14, BR-16) | `0021`: `guard_training_locked` işaretlenmiş kaydı antrenöre kapatır (`PT423`; dövüşçünün kendi alanları açık). `guard_training_update` artık antrenmanın bitişine bakar |
 
 ## Hesap silme
 Mağaza kuralları gereği uygulama içinden yapılır (S08). `delete-account` Edge Function, çağıranın kimliğini doğrular ve yalnız o hesabı `service_role` ile siler (anahtar sunucuda kalır). Üyesi olduğu herhangi bir takımda başka üyeler varken tek Baş Antrenör ise silinemez; önce devretmelidir.

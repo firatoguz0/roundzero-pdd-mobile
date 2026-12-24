@@ -38,6 +38,34 @@ TrainingSession _session({
   rpe: rpe,
 );
 
+/// Bugünden [days] gün sonrası (eksi: öncesi), saat 10.00.
+TrainingSession _daysFromToday(
+  int days, {
+  String status = 'planned',
+  int? rpe,
+}) {
+  final now = DateTime.now();
+  return TrainingSession(
+    id: 's1',
+    version: 1,
+    fighterId: 'u2',
+    type: 'striking',
+    title: 'Pad çalışması',
+    scheduledAt: DateTime(now.year, now.month, now.day + days, 10),
+    durationMin: 60,
+    status: status,
+    rpe: rpe,
+  );
+}
+
+/// Formdaki tarih düğmesine dokunur, açılan takvimi döndürür.
+Future<DatePickerDialog> _openDatePicker(WidgetTester tester) async {
+  await tester.ensureVisible(find.byIcon(Icons.event));
+  await tester.tap(find.byIcon(Icons.event));
+  await tester.pumpAndSettle();
+  return tester.widget<DatePickerDialog>(find.byType(DatePickerDialog));
+}
+
 Future<TestApp> _open(
   WidgetTester tester, {
   required TeamRole role,
@@ -55,7 +83,10 @@ Future<TestApp> _open(
   );
   app.trainings.sessions = sessions;
   app.fighters.fighters = [
-    const Fighter(fullName: 'Ali Yılmaz', profile: FighterProfile(userId: 'u2')),
+    const Fighter(
+      fullName: 'Ali Yılmaz',
+      profile: FighterProfile(userId: 'u2'),
+    ),
   ];
   await app.pump(tester);
   app.container.read(routerProvider).go(path);
@@ -148,10 +179,115 @@ void main() {
       );
       expect(
         TrainingRepository.failure(
+          const PostgrestException(message: 'x', code: 'PT422'),
+        ).message,
+        'Antrenman bitmeden işaretlenemez.',
+      );
+      expect(
+        TrainingRepository.failure(
+          const PostgrestException(message: 'x', code: 'PT423'),
+        ).message,
+        'İşaretlenen antrenman değiştirilemez.',
+      );
+      expect(
+        TrainingRepository.failure(
+          const PostgrestException(message: 'x', code: 'PT400'),
+        ).message,
+        'Geçmiş bir güne antrenman planlanamaz.',
+      );
+      expect(
+        TrainingRepository.failure(
           const PostgrestException(message: 'x', code: '42501'),
         ).message,
         'Bu işlem için yetkin yok.',
       );
+    });
+  });
+
+  group('işaretleme zamanı (BR-14)', () {
+    final now = DateTime(2026, 12, 25, 12);
+
+    TrainingSession at(DateTime time, {String status = 'planned'}) =>
+        TrainingSession(
+          id: 's',
+          version: 1,
+          fighterId: 'u2',
+          type: 'striking',
+          title: 'Pad',
+          scheduledAt: time,
+          durationMin: 60,
+          status: status,
+        );
+
+    test('bitmeden işaretlenemez; bittiği an ve sonrası olur', () {
+      // Süre 60 dk, şimdi 12.00.
+      expect(at(DateTime(2026, 12, 26)).canBeReported(now), isFalse);
+      expect(at(DateTime(2026, 12, 25, 18)).canBeReported(now), isFalse);
+      expect(at(DateTime(2026, 12, 25, 11, 1)).canBeReported(now), isFalse);
+      expect(at(DateTime(2026, 12, 25, 11)).canBeReported(now), isTrue);
+      expect(at(DateTime(2026, 11, 1)).canBeReported(now), isTrue);
+      expect(
+        at(DateTime(2026, 12, 1), status: 'cancelled').canBeReported(now),
+        isFalse,
+      );
+    });
+
+    test('gece yarısını aşan antrenman bitmeden "İşaretlenmedi" olmaz', () {
+      final late = at(DateTime(2026, 12, 24, 23, 30));
+      expect(late.statusLabel(DateTime(2026, 12, 25, 0, 10)), 'Planlı');
+      expect(late.statusLabel(DateTime(2026, 12, 25, 0, 30)), 'İşaretlenmedi');
+    });
+
+    test('yalnız günü geçmiş planlı kayıt "İşaretlenmedi" olur', () {
+      expect(at(DateTime(2026, 12, 24, 23)).statusLabel(now), 'İşaretlenmedi');
+      expect(at(DateTime(2026, 12, 25, 8)).statusLabel(now), 'Planlı');
+      expect(at(DateTime(2026, 12, 26)).statusLabel(now), 'Planlı');
+      expect(
+        at(DateTime(2026, 12, 1), status: 'missed').statusLabel(now),
+        'Kaçırıldı',
+      );
+    });
+
+    testWidgets('yarınki antrenmanda dövüşçü form görmez', (tester) async {
+      await _open(
+        tester,
+        role: TeamRole.fighter,
+        path: '/training/s1',
+        userId: 'u2',
+        sessions: [_daysFromToday(1)],
+      );
+      expect(find.textContaining('Antrenman bitince ('), findsOneWidget);
+      expect(find.text('Antrenmanı değerlendir'), findsNothing);
+      expect(find.text('Kaydet'), findsNothing);
+      expect(find.text('Planlı'), findsOneWidget);
+    });
+
+    testWidgets('dünkü antrenman "İşaretlenmedi" yazar ve işaretlenebilir', (
+      tester,
+    ) async {
+      await _open(
+        tester,
+        role: TeamRole.fighter,
+        path: '/training/s1',
+        userId: 'u2',
+        sessions: [_daysFromToday(-1)],
+      );
+      expect(find.text('İşaretlenmedi'), findsOneWidget);
+      expect(find.text('Antrenmanı değerlendir'), findsOneWidget);
+    });
+
+    testWidgets('takvimde antrenör işaretlenmeyeni ve sayısını görür', (
+      tester,
+    ) async {
+      await _open(
+        tester,
+        role: TeamRole.headCoach,
+        path: '/training?fighter=u2',
+        sessions: [_daysFromToday(-1)],
+      );
+      expect(find.textContaining('· İşaretlenmedi'), findsOneWidget);
+      expect(find.textContaining('İşaretlenmedi: 1'), findsOneWidget);
+      expect(find.byIcon(Icons.help_outline), findsOneWidget);
     });
   });
 
@@ -178,7 +314,11 @@ void main() {
       expect(find.text('Pad çalışması'), findsOneWidget);
       expect(find.text('Güreş drili'), findsOneWidget);
       expect(find.text('Uyum: %100'), findsOneWidget);
-      expect(find.text('Haftalık yük (RPE × dk): 360'), findsOneWidget);
+      // Güne göre ikinci satır ("İşaretlenmedi: 1") da olabilir.
+      expect(
+        find.textContaining('Haftalık yük (RPE × dk): 360'),
+        findsOneWidget,
+      );
       expect(find.text('Plan ekle'), findsNothing);
     });
 
@@ -215,7 +355,7 @@ void main() {
         role: TeamRole.fighter,
         path: '/training/s1',
         userId: 'u2',
-        sessions: [_session()],
+        sessions: [_daysFromToday(-1)],
       );
       expect(find.text('Planı değiştir'), findsNothing);
 
@@ -248,7 +388,7 @@ void main() {
         role: TeamRole.fighter,
         path: '/training/s1',
         userId: 'u2',
-        sessions: [_session(rpe: 5, status: 'completed')],
+        sessions: [_daysFromToday(-1, rpe: 5, status: 'completed')],
       );
       await tester.tap(find.text('Kaçırıldı'));
       await tester.pumpAndSettle();
@@ -340,7 +480,9 @@ void main() {
         discipline: 'conditioning',
         path: '/training/new',
       );
-      await tester.tap(find.widgetWithText(DropdownButtonFormField<String>, 'Tür'));
+      await tester.tap(
+        find.widgetWithText(DropdownButtonFormField<String>, 'Tür'),
+      );
       await tester.pumpAndSettle();
       expect(find.text('Kondisyon'), findsWidgets);
       expect(find.text('Toparlanma'), findsWidgets);
@@ -383,7 +525,9 @@ void main() {
       expect(find.text('Tür seç.'), findsOneWidget);
       expect(find.text('Başlık yazmalısın.'), findsOneWidget);
 
-      await tester.tap(find.widgetWithText(DropdownButtonFormField<String>, 'Tür'));
+      await tester.tap(
+        find.widgetWithText(DropdownButtonFormField<String>, 'Tür'),
+      );
       await tester.pumpAndSettle();
       await tester.tap(find.text('Güreş').last);
       await tester.pumpAndSettle();
@@ -408,6 +552,61 @@ void main() {
       expect(find.widgetWithText(AppBar, 'Antrenman takvimi'), findsOneWidget);
     });
 
+    testWidgets('işaretlenmiş antrenman antrenöre kilitli (BR-16)', (
+      tester,
+    ) async {
+      for (final status in ['completed', 'missed']) {
+        await _open(
+          tester,
+          role: TeamRole.headCoach,
+          path: '/training/s1',
+          sessions: [_daysFromToday(-1, status: status)],
+        );
+        expect(find.textContaining('artık değiştirilemez'), findsOneWidget);
+        expect(find.text('Planı değiştir'), findsNothing);
+        expect(find.text('Antrenmanı iptal et'), findsNothing);
+        await tester.pumpWidget(const SizedBox());
+      }
+    });
+
+    testWidgets('yeni planda geçmiş gün seçilemez (BR-15)', (tester) async {
+      await _open(tester, role: TeamRole.headCoach, path: '/training/new');
+      final picker = await _openDatePicker(tester);
+      final today = DateUtils.dateOnly(DateTime.now());
+      expect(picker.firstDate, today);
+      expect(picker.selectableDayPredicate!(today), isTrue);
+      expect(
+        picker.selectableDayPredicate!(
+          DateTime(today.year, today.month, today.day - 1),
+        ),
+        isFalse,
+      );
+    });
+
+    testWidgets('eski antrenmanda yalnız kendi günü ve bugünden sonrası', (
+      tester,
+    ) async {
+      final old = _daysFromToday(-3);
+      await _open(
+        tester,
+        role: TeamRole.headCoach,
+        path: '/training/s1',
+        sessions: [old],
+      );
+      final picker = await _openDatePicker(tester);
+      final day = DateUtils.dateOnly(old.scheduledAt);
+      final today = DateUtils.dateOnly(DateTime.now());
+      expect(picker.initialDate, day);
+      expect(picker.selectableDayPredicate!(day), isTrue);
+      expect(
+        picker.selectableDayPredicate!(
+          DateTime(day.year, day.month, day.day + 1),
+        ),
+        isFalse,
+      );
+      expect(picker.selectableDayPredicate!(today), isTrue);
+    });
+
     testWidgets('süre aralık dışındaysa kaydedilmez', (tester) async {
       final app = await _open(
         tester,
@@ -425,9 +624,7 @@ void main() {
       expect(app.trainings.planUpdates, isEmpty);
     });
 
-    testWidgets('Baş Antrenör iptal eder', (
-      tester,
-    ) async {
+    testWidgets('Baş Antrenör iptal eder', (tester) async {
       final app = await _open(
         tester,
         role: TeamRole.headCoach,

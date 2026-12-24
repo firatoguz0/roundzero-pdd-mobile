@@ -34,6 +34,9 @@ Takım A: baş, branş, fizyo, dövüşçü1, dövüşçü2. Takım B: baş, dö
 | T-26 | Resmi tartı gir (hedef altı / üstü) | "Tartıdan geçti" / "Kilo kaçırıldı: +x kg" |
 | T-27 | Aynı dövüşçünün biten ve aktif kampının detayına gir | Her kampta yalnız kendi tarihlerindeki antrenman ve sparring; biten kampta ekleme düğmesi yok |
 | T-28 | Dört rolle ve takımsız dövüşçüyle S32'de "PDF indir" | Uyarı çıkar; seçilen yere kaydedilir ve açılır; dosyada yalnız rolün gördüğü bölümler var; Türkçe harfler doğru |
+| T-29 | Dövüşçü ileri tarihli, bitmiş ve geçen günün antrenmanını açar | İleri tarihlide form yok, ne zaman değerlendireceği yazar; diğer ikisi işaretlenir; işaretlenmeyen eski antrenman "İşaretlenmedi" görünür |
+| T-30 | Baş Antrenör yeni antrenman formunda ve eski bir antrenmanı düzenlerken tarih seçer | Geçmiş günler seçilemez; eski antrenman kendi günüyle kaydedilir |
+| T-31 | Baş Antrenör "Tamamlandı" işaretli antrenmanı açar | Plan formu ve iptal düğmesi yok, değiştirilemeyeceği yazar |
 
 ## Güvenlik testleri (zorunlu, arayüzsüz)
 | ID | Deneme | Beklenen |
@@ -66,6 +69,9 @@ Takım A: baş, branş, fizyo, dövüşçü1, dövüşçü2. Takım B: baş, dö
 | SEC-33 | Branş antrenörü analizi düzenler ve yayınlar; eski sürümle kayıt, aynı raunt veya maça ikinci analiz; fizyo, başka takım ve başka dövüşçü okur; maçın dövüşçüsü taslağı ve yayını okur, yazmayı dener | Başarılı; ret (`PT409`, `23505`); 0 satır; taslak 0 satır, yayın görünür ve bildirim gider, yazma ret |
 | SEC-34 | Sekiz bildirim olayı ayrı bir deneme takımında üretilir; kullanıcı başkasının bildirimini okur veya okundu yapar, başlığı değiştirir | Her olayda alıcı listesi tam tutar (işlemi yapana, başka dövüşçüye, çıkarılan üyeye gitmez; sakatlık metninde teşhis yok; taslak analizde bildirim yok); 0 satır; ret (`42501`) |
 | SEC-35 | Kamp açılmadan girilen (`camp_id` boş) ve aralık dışındaki antrenman, sparring varken rapor view'ları okunur; fizyo, başka takım, oturumsuz | Yalnız aralıktakiler sayılır; fizyoda sparring 0 satır; 0 satır; ret (`42501`) |
+| SEC-36 | Dövüşçü bitmemiş antrenmanı tamamlandı veya kaçırıldı yapar; yeni biten ve eski antrenmanı işaretler | Ret (`PT422`), kayıt değişmez; başarılı |
+| SEC-37 | Baş ve Branş Antrenörü dünkü güne antrenman ekler veya planı geçmiş güne taşır; geçmiş antrenmanın başlığını ve aynı gün içinde saatini değiştirir; bugüne ekler | Ret (`PT400`); başarılı; başarılı |
+| SEC-38 | Baş ve Branş Antrenörü işaretlenmiş antrenmanı değiştirir, iptal eder, siler; dövüşçü işaretini düzeltir; antrenör işaretlenmemiş eski antrenmanı yarına erteler | Ret (`PT423`); başarılı; başarılı |
 | SEC-30 | Baş Antrenör sakatlık kaydı açar, günceller veya güncelleme notu yazar; sakatlığı okur; bayrak koyar | Ret / 0 satır / ret; 1 satır; başarılı |
 | SEC-29 | Güreş antrenörü vuruş, striking antrenörü güreş, kondisyon antrenörü güreş antrenmanı yazar; Baş Antrenör branşı "Kondisyon" yapar | Ret; kendi türünde kayıt açılır; başarılı |
 

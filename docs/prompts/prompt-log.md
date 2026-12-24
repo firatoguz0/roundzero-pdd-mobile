@@ -159,11 +159,19 @@ Parçalar: (a) antrenman S22/S23, (b) sparring S24/S25.
 ## Görsel elden geçirme (25.12.2026)
 - (logo 1) Üretilen: `widgets/brand_logo.dart` (`ZeroMark` ve `BrandName`, `CustomPainter` ile), S01, S02 ve S03'te logo; Android `ic_launcher_foreground.xml`, `ic_launcher.xml`, `launch_background.xml`, `values-v31/styles.xml`; iPhone simge ve açılış PNG'leri; `brand_logo_test.dart` (5 test). Flutter'ın hazır simgeleri kaldırıldı. analyze temiz, 395 test. Yeni migration veya paket yok. Commit `bc5b15d`.
 - Kararlar: simge ve açılış her zaman koyu; açık temada "Round" koyu yazılır; açılıştaki logo telefonun kendi açılışındakiyle aynı yer ve boyda.
-- Karar (sıradaki iş): antrenman günü gelmeden işaretlenemez, sonradan işaretlenebilir; günü geçen boş kayıt "İşaretlenmedi" görünür, kendiliğinden "kaçırıldı" olmaz.
+- (işaretleme kuralı, BR-14) Üretilen: `0019_training_report_day.sql`, `rls_test.sql` SEC-36, `canBeReported` / `isUnmarked` (`models/training_session.dart`), S22, S23, ana sayfa şeridi ve PDF. analyze temiz, 401 test; yerel PostgreSQL 18'de 213/213, `0019` olmadan SEC-36'nın 3 kontrolü kalıyor.
+- Kararlar: aynı gün zorunluluğu yok (unutulan antrenman yükten düşmesin); günü geçen boş kayıt "İşaretlenmedi" görünür, kendiliğinden "kaçırıldı" olmaz, uyuma girmez; gün Türkiye saatine göre.
+- (planlama günü, BR-15) Kullanıcı fark etti: antrenman 1 yıl geriye kadar planlanabiliyordu. Üretilen: `0020_training_no_past_plan.sql`, `rls_test.sql` SEC-37, S23 tarih seçicisinde geçmiş günlerin kapatılması. analyze temiz, 403 test; yerel PostgreSQL 18'de 218/218, `0020` olmadan SEC-37'nin 3 kontrolü kalıyor. `0019` ve `0020` Supabase'e yüklendi, `rls_test.sql` 218/218.
+- (kilit, BR-16) Kullanıcı denerken fark etti: işaretlenmiş antrenman yeni tarihe taşınınca işareti kalıyordu ve aynı gün saati gelmeden işaretlenebiliyordu. Üretilen: `0021_training_lock_reported.sql`, `rls_test.sql` SEC-38 ve SEC-36'nın bitiş saatine göre yenilenmesi, S23'te kilit yazısı ve "Antrenman bitince (…) değerlendirebilirsin". Baş Antrenörün API ile silebilmesi de kapandı. analyze temiz, 405 test; yerel PostgreSQL 18'de 224/224, `0021` olmadan 8 kontrol kalıyor. `0021` Supabase'e yüklendi, `rls_test.sql` 224/224.
+- Karar: işareti silmek yerine kilit, çünkü silinseydi RPE, yük ve rapor geriye dönük değişirdi; işaretleme başlangıçta değil bitişte açılır, çünkü RPE antrenmandan sonra verilir.
+- Karar: planda olmayan antrenman sonradan eklenemez (bilinen kayıp; gerekirse ayrı bir işlem olarak eklenir).
 
 ## Doküman değişiklikleri
 | Tarih | Değişiklik |
 |---|---|
+| 2026-12-25 | Antrenman işaretleme zamanı, BR-14 (02, 06, 07, 08 T-29 ve SEC-36, modules/training-sparring, modules/dashboard, prompts/training-sparring, 0019) |
+| 2026-12-25 | Geçmiş güne antrenman planlanamaz, BR-15 (02, 06, 07, 08 T-30 ve SEC-37, modules/training-sparring, prompts/training-sparring, 0020) |
+| 2026-12-25 | İşaretlenen antrenman antrenöre kilitli, BR-16; işaretleme bitiş saatinden sonra, BR-14 (02, 06, 07, 08 T-29, T-31, SEC-36 ve SEC-38, modules/training-sparring, prompts/training-sparring, 0021) |
 | 2026-12-25 | Logo: yandan sıfır ve yumruğun kullanım yerleri, koyu zemin, açık temada yazı rengi (05, modules/user-management) |
 | 2026-12-24 | Kondisyon antrenörünün ana sayfasında "Sparring ekle" yerine "Antrenman planla" (05, modules/dashboard) |
 | 2026-12-24 | Fizyoterapist ve kondisyoner ayrıldı: Fizyo antrenmanı yalnız okur, kondisyoner "Kondisyon" branşlı Branş Antrenörüdür (README, 01, 04, 05, 06, 08 SEC-27 ve SEC-29, 09, modules/dashboard, modules/role-management, modules/training-sparring, prompts/training-sparring, seed, 0018) |

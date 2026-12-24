@@ -27,9 +27,7 @@ class TrainingFormScreen extends ConsumerWidget {
     if (plannableTypes(team.role, team.discipline).isEmpty) {
       return Scaffold(
         appBar: appBar,
-        body: const EmptyState(
-          message: 'Antrenmanı antrenörler planlar.',
-        ),
+        body: const EmptyState(message: 'Antrenmanı antrenörler planlar.'),
       );
     }
     return Scaffold(
@@ -73,8 +71,7 @@ class _TrainingPlanFormState extends ConsumerState<TrainingPlanForm> {
   late final _session = widget.session;
   late final _allowed = [
     for (final type in trainingTypeLabels.keys)
-      if (plannableTypes(widget.role, widget.discipline).contains(type))
-        type,
+      if (plannableTypes(widget.role, widget.discipline).contains(type)) type,
   ];
   late final _title = TextEditingController(text: _session?.title ?? '');
   late final _duration = TextEditingController(
@@ -104,11 +101,21 @@ class _TrainingPlanFormState extends ConsumerState<TrainingPlanForm> {
 
   Future<void> _pickDate() async {
     final today = DateUtils.dateOnly(DateTime.now());
+    // Geçmiş güne plan yapılmaz ve taşınmaz (BR-15). Eski antrenman
+    // düzenlenirken yalnız kendi günü seçili kalabilir.
+    final original = _session == null
+        ? null
+        : DateUtils.dateOnly(_session.scheduledAt);
+    bool allowed(DateTime day) => !day.isBefore(today) || day == original;
+    final day = DateUtils.dateOnly(_when);
     final picked = await showDatePicker(
       context: context,
-      initialDate: _when,
-      firstDate: DateTime(today.year - 1),
+      initialDate: allowed(day) ? day : today,
+      firstDate: original != null && original.isBefore(today)
+          ? original
+          : today,
       lastDate: DateTime(today.year + 2),
+      selectableDayPredicate: allowed,
     );
     if (picked == null || !mounted) return;
     setState(

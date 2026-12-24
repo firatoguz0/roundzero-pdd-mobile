@@ -70,11 +70,11 @@ Kamp detayındaki Antrenman ve Sparring sekmeleri dövüşçünün tüm kayıtla
 - (f2) Fizyoterapist ve kondisyoner ayrımı, uygulama: **commit `32f134f`, 390 test geçti, analyze temiz (24.12.2026). Yeni migration veya paket yok.** Rol adı "Fizyoterapist"; S11'de "Kondisyon" branşı; `plannableTypes` (Fizyo boş, kondisyon antrenörü üç tür); `/training/new` yalnız Baş ve Branş Antrenörüne açık; kondisyon antrenörünün ana sayfasında "Antrenman planla".
 
 ## Sıradaki adım
-**Buradan devam:** İşaretleme kuralı (aşağıda 2). Logo parça 1 tamamlandı.
+**Buradan devam:** Antrenman tarih kurallarının el denemesi ve commit (aşağıda 2). Logo parça 1 tamamlandı.
 
 Genel görsel elden geçirme, sıra (karar 25.12.2026):
 1. Logo parça 1, yandan sıfır (Android ve iPhone simgesi ve açılışı, S01, S02, S03): **tamamlandı, commit `bc5b15d`, 395 test geçti, analyze temiz (25.12.2026). Yeni migration veya paket yok.** `lib/widgets/brand_logo.dart`; Android `ic_launcher_foreground.xml` ve `values-v31`; iPhone PNG'leri.
-2. Antrenman işaretleme kuralı: dövüşçü antrenmanı günü gelmeden işaretleyemez, sonradan işaretleyebilir. Günü geçen ve işaretlenmeyen antrenman dövüşçüye ve antrenöre "İşaretlenmedi" görünür; kendiliğinden "kaçırıldı" olmaz. Önce dokümanlar, sonra `0019` (veritabanı da engeller) ve ekranlar.
+2. Antrenman tarih kuralları (BR-14, BR-15, BR-16): **kod yazıldı, 405 test geçti, analyze temiz; yerel PostgreSQL 18'de 224/224 (25.12.2026). `0019`, `0020` ve `0021` Supabase'e yüklendi, `rls_test.sql` 224/224. Sırada: emülatörde denenecek; sonra tek commit.** Antrenman bitmeden işaretlenemez, sonradan işaretlenebilir; günü geçip boş kalan "İşaretlenmedi" görünür; geçmiş güne antrenman planlanamaz ve taşınamaz; işaretlenen antrenman antrenöre kilitlidir. Yeni paket yok.
 3. Logo parça 2, yumruk (`docs/logo/yumruk.svg`): antrenman ve sparring boş ekranları (arama sonucu boşsa çıkmaz) ve dövüşçünün "tamamlandı" kartı. Kart antrenmanın kendi haftasını sayar: "Bu hafta 4 antrenmanın 3'ü tamam", eski haftada "O hafta…". Örnek: `docs/logo/yerlesim-ornegi.png`.
 
 Logo kuralları `docs/05` "Logo" bölümündedir.

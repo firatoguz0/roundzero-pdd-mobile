@@ -20,14 +20,17 @@ Türler: `striking`, `wrestling`, `bjj`, `sparring`, `conditioning`, `strength`,
 | Ekran | Davranış | Boş durum |
 |---|---|---|
 | S22 Takvim | Haftalık görünüm, tür ve durum ikonu; haftanın uyumu ve yükü. `?fighter=` ile tek dövüşçü. Kamp detayının "Antrenman" sekmesinde de aynı görünüm (o dövüşçü, yalnız kampın tarihleri; hafta gezinme kamp dışına çıkmaz, biten kamp son haftasından açılır) | "Bu hafta antrenman yok" |
-| S23 Detay / form | Yetkili plan yapar (`/training/new?fighter=`); dövüşçü tamamlandı/kaçırıldı, RPE, not girer | – |
+| S23 Detay / form | Yetkili plan yapar (`/training/new?fighter=`); dövüşçü tamamlandı/kaçırıldı, RPE, not girer; antrenman bitmediyse form yerine ne zaman değerlendirebileceği yazar. İşaretlenmiş antrenman antrenöre salt okunur | – |
 | S24 Sparring listesi | Partner araması, tarih aralığı ve yoğunluk filtresi, 20'şer yükleme. `?fighter=` ile tek dövüşçü; kamp detayının "Sparring" sekmesinde de aynı görünüm (yalnız kampın tarihleri, tarih süzgeci kamp aralığıyla sınırlı). Yeni kayıt `/sparring/new?fighter=` (yalnız B, A) | "Sparring kaydı yok" |
 | S25 Rauntlar | Kayıt bilgisi, vuruş farkı, raunt kartları, +/- sayaçlar; B ve A düzenler ve siler (onaylı); dövüşçüde salt okunur | "Raunt ekle" |
 
 Tüm ekranlarda yükleniyor iskeleti ve hata + Tekrar dene.
 
 ## 5. Kullanıcı işlemleri ve iş kuralları
-- BR-06, 08, 10.
+- BR-06, 08, 10, 14, 15, 16.
+- **Kilit (BR-16, karar 25.12.2026):** işaretlenen antrenman geçmiş kaydıdır; antrenör plan formunu ve iptali görmez, veritabanı da engeller (`guard_training_locked`, `0021`). İşareti silip yeniden planlamak yerine kilit seçildi: silinseydi RPE, haftalık yük ve rapor geriye dönük değişirdi.
+- **Planlama günü (BR-15, karar 25.12.2026):** yeni plan bugün veya ileri bir güne yapılır; var olan plan geçmiş güne taşınamaz. S23 formunda geçmiş günler seçilemez (eski antrenman düzenlenirken kendi günü seçili kalabilir); veritabanı da engeller (`guard_training_day`, `0020`). Planda olmayan antrenmanı sonradan eklemek kapsam dışıdır.
+- **İşaretleme zamanı (BR-14, karar 25.12.2026):** bitmemiş antrenman (başlangıç + süre) işaretlenemez, çünkü RPE antrenmandan sonra verilir (veritabanı da engeller: `guard_training_update`, `0019`, `0021`). Aynı gün zorunluluğu yoktur: unutulan antrenman sonradan işaretlenir, yoksa haftalık yük eksik kalırdı. Günü geçip `planned` kalan kayıt "İşaretlenmedi" görünür (S22, S23, PDF); veritabanında ayrı durum değildir, tarihten hesaplanır. Tek dövüşçünün haftalık özetinde uyumun altında sayısı yazar, çünkü uyuma girmez.
 - Fizyo antrenman planlamaz; takvimi ve ayrıntıyı yalnız okur (karar 24.12.2026). Yüke bayrakla müdahale eder.
 - Dövüşçü yalnız `status`, `rpe`, `fighter_note` alanlarını değiştirir; iptal edemez. RPE yalnız "tamamlandı"da girilir.
 - Antrenman silinmez, "iptal" edilir (planlayan rol). İptal edilen kayıt uygulamada salt okunurdur (dövüşçü için veritabanı da engeller: `guard_training_update`).
@@ -54,7 +57,7 @@ Tüm ekranlarda yükleniyor iskeleti ve hata + Tekrar dene.
 | Antrenman | CRUD | okur; kendi branşında ekler ve değiştirir | okur | durum, RPE, not |
 | Sparring | CRUD | CRUD | – | okur |
 
-Veritabanı: `ts_coach_*` politikaları (`coach_can_plan`), `guard_training_update`, `guard_sparring` tetikleyicileri.
+Veritabanı: `ts_coach_*` politikaları (`coach_can_plan`), `guard_training_update`, `guard_training_day`, `guard_training_locked`, `guard_sparring` tetikleyicileri.
 
 ## 8. Validasyon ve hata yönetimi
 | Kural | Kod | Mesaj |
@@ -62,6 +65,9 @@ Veritabanı: `ts_coach_*` politikaları (`coach_can_plan`), `guard_training_upda
 | Süre 10–300 dk, RPE 1–10, raunt 1–20, puan 1–10 | 23514 | "Değer aralık dışında" |
 | Aynı raunt numarası | 23505 | "Bu raunt zaten var" |
 | Sparring yasağı | 23514 | "Dövüşçüde sparring yasağı var" |
+| Geçmiş güne planlama veya taşıma | PT400 | "Geçmiş bir güne antrenman planlanamaz" |
+| Bitmemiş antrenmanı işaretleme | PT422 | "Antrenman bitmeden işaretlenemez" |
+| İşaretlenmiş antrenmanı değiştirme, iptal, silme | PT423 | "İşaretlenen antrenman değiştirilemez" |
 | Eski sürüm | PT409 | "Kayıt değişti, yenile" |
 | Yetkisiz alan | 42501 | "Bu işlem için yetkin yok" |
 
@@ -75,6 +81,9 @@ Veritabanı: `ts_coach_*` politikaları (`coach_can_plan`), `guard_training_upda
 - Kondisyon antrenörü kuvvet antrenmanı oluşturur, güreş oluşturamaz.
 - Güreş antrenörü vuruş antrenmanı oluşturamaz.
 - Yasaklı dövüşçüye sparring kaydı reddedilir.
+- Dövüşçü bitmemiş antrenmanı işaretleyemez; biteni ve eskiyi işaretler (SEC-36).
+- Antrenör işaretlenmiş antrenmanı değiştiremez, iptal edemez, silemez; dövüşçü kendi işaretini düzeltir (SEC-38).
+- Geçmiş güne antrenman planlanamaz ve taşınamaz; geçmiş antrenmanın başlığı düzeltilir (SEC-37).
 - Haftalık yük elle hesapla aynı çıkar.
 
 ## 11. Kodlama ve mimari

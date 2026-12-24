@@ -187,6 +187,18 @@ void main() {
       expect(strip.days[1].isToday, isFalse);
     });
 
+    test('haftalık şerit: günü geçip işaretlenmeyen ayrı durumdur', () {
+      final strip = weekStrip([
+        _session('1', DateTime(2026, 12, 21, 8)),
+        _session('2', DateTime(2026, 12, 22, 8), status: 'completed'),
+        _session('3', DateTime(2026, 12, 22, 18)),
+        _session('4', DateTime(2026, 12, 25, 8)),
+      ], DateTime(2026, 12, 23));
+      expect(strip.days[0].state, DayState.unmarked);
+      expect(strip.days[1].state, DayState.unmarked);
+      expect(strip.days[4].state, DayState.planned);
+    });
+
     test('son 7 gün: uyku, yorgunluk ve ağrı günlere dağıtılır', () {
       final wellness = wellnessWeek(
         [

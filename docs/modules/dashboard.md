@@ -28,7 +28,7 @@ Her kart bağımsız yüklenir: iskelet, "kayıt yok" metni veya hata + Tekrar d
 - Karta dokununca ilgili ekran açılır.
 - Kartlar yalnız aktif takımın verisini gösterir.
 - Kilo kartı yalnız aktif kampı olan dövüşçüde vardır ve sade tutulur (karar 21.12.2026): son sabah kilosu, "N kg kaldı" ve kampın başlangıç kilosundan hedef kilosuna ilerleme çubuğu (üzerinde mevcut kiloyu gösteren işaret). İlerleme = (başlangıç kilosu − son sabah kilosu) / (başlangıç − hedef), 0–%100 arasına sıkıştırılır; hedefteyse "Hedefte". Hedef eğrisi, fark ve uyarı ayrıntıları karta dokununca açılan Kilo sekmesindedir; ana sayfada günlük veya haftalık hedef yazılmaz.
-- "Bu hafta" şeridi (pazartesi–pazar, iptal edilmeyen antrenmanlar): gün kutusu; kaçırılan varsa kırmızı, planlı varsa gri, hepsi tamamsa yeşil, antrenmansız gün kesikli, bugün çerçeveli. Sayaç: tamamlanan / iptal edilmeyen toplam.
+- "Bu hafta" şeridi (pazartesi–pazar, iptal edilmeyen antrenmanlar): gün kutusu; kaçırılan varsa kırmızı, günü geçip işaretlenmeyen varsa soru işareti ve altında hatırlatma yazısı (BR-14), planlı varsa gri, hepsi tamamsa yeşil, antrenmansız gün kesikli, bugün çerçeveli. Sayaç: tamamlanan / iptal edilmeyen toplam.
 - "Son 7 gün" kartı (bugün dahil): `daily_checkins` uyku (çubuk) ve yorgunluk (nokta), `pain_reports` olan günde ağrı simgesi; ağrı bildirimlerinin ayrıntısı yalnız Sağlığım'dadır.
 - Aktif bayrak: `starts_on ≤ bugün` ve (`ends_on` boş veya `≥ bugün`).
 - Son sparringler: en yeni 3 kayıt ve S24'e giden "Tümü" bağlantısı (karar 20.12.2026).

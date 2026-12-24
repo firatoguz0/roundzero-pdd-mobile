@@ -46,8 +46,8 @@
 ## Antrenman, sparring, analiz
 | ID | Gereksinim | Öncelik |
 |---|---|---|
-| FR-24 | Antrenman planlama | P1 |
-| FR-25 | Tamamlandı/kaçırıldı ve RPE | P1 |
+| FR-24 | Antrenman planlama (BR-15, BR-16) | P1 |
+| FR-25 | Tamamlandı/kaçırıldı ve RPE (BR-14) | P1 |
 | FR-26 | Sparring ve raunt istatistiği girişi (antrenörler) | P1 |
 | FR-27 | Sparring arama/filtre | P2 |
 | FR-28 | Maç planı ve raunt bazlı rakip analizi | P1 |
@@ -78,6 +78,9 @@
 | BR-11 | Eski sürüme dayanan güncelleme reddedilir; kullanıcıya "kayıt değişti, yenile" gösterilir |
 | BR-12 | Kampın bitiş tarihi resmi tartı günüdür. Son kesme isteğe bağlıdır; kesme başlangıcı kamp başlangıcıyla bitiş arasında (bitiş hariç), kesmeye başlama kilosu hedef kilo ile başlangıç kilosu arasındadır. Kesme başlangıcından tartı gününe kadar BR-07 uygulanmaz. Uygulama kesme yöntemi önermez |
 | BR-13 | Resmi tartıyı yalnız Baş Antrenör girer ve düzeltir. Kampın hedef kilosunun üstündeki her değer "kilo kaçırıldı" sayılır (tolerans yok) |
+| BR-14 | Dövüşçü antrenmanı bitmeden (başlangıç + süre) "tamamlandı" veya "kaçırıldı" yapamaz; bittikten sonra süre sınırı olmadan işaretler. Günü geçip işaretlenmeyen antrenman "İşaretlenmedi" görünür, kendiliğinden "kaçırıldı" olmaz ve uyuma girmez (karar 25.12.2026) |
+| BR-15 | Antrenman geçmiş bir güne planlanamaz, var olan plan geçmiş bir güne taşınamaz; bugün serbesttir. Geçmiş ve işaretlenmemiş antrenmanın başlığı, notu veya saati, günü değişmeden düzeltilebilir; antrenman bugüne veya ileriye ertelenebilir. Planda olmayan antrenman sonradan eklenemez (karar 25.12.2026). Gün, Türkiye saatine göredir |
+| BR-16 | "Tamamlandı" veya "kaçırıldı" işaretlenmiş antrenman antrenöre kilitlidir: değiştirilemez, ertelenemez, iptal edilemez, silinemez. Dövüşçü kendi işaretini, RPE'sini ve notunu düzeltebilir. Tekrarı için yeni antrenman planlanır (karar 25.12.2026) |
 
 ## Fonksiyonel olmayan
 | ID | Gereksinim |

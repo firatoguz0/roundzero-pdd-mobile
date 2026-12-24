@@ -21,6 +21,9 @@ const trainingStatusLabels = {
   'cancelled': 'İptal',
 };
 
+/// Günü geçip işaretlenmeyen antrenmanın yazısı (BR-14).
+const unmarkedLabel = 'İşaretlenmedi';
+
 /// Rolün planlayabildiği türler. Boşsa rol plan yapamaz (Fizyoterapist ve
 /// dövüşçü yalnız okur). [discipline] yalnız Branş Antrenörü içindir
 /// (veritabanında `coach_can_plan`).
@@ -108,6 +111,28 @@ class TrainingSession {
   final String? fighterNote;
 
   bool get isCancelled => status == 'cancelled';
+
+  /// Dövüşçü "tamamlandı" veya "kaçırıldı" dedi. Kayıt artık geçmiştir:
+  /// antrenör değiştiremez (BR-16, veritabanında `guard_training_locked`).
+  bool get isReported => status == 'completed' || status == 'missed';
+
+  /// Başlangıç + süre.
+  DateTime get endsAt => scheduledAt.add(Duration(minutes: durationMin));
+
+  /// Dövüşçü antrenmanı bitince işaretler, çünkü RPE sonunda verilir; sonrası
+  /// serbesttir (BR-14). Asıl kontrol veritabanındadır (`guard_training_update`).
+  bool canBeReported(DateTime now) => !isCancelled && !endsAt.isAfter(now);
+
+  /// Günü geçti ama dövüşçü "tamamlandı" veya "kaçırıldı" demedi. Veritabanında
+  /// ayrı bir durum değildir (`planned` kalır), tarihten anlaşılır.
+  bool isUnmarked(DateTime now) =>
+      status == 'planned' &&
+      canBeReported(now) &&
+      isoDate(scheduledAt).compareTo(isoDate(now)) < 0;
+
+  /// Ekranda ve PDF'te yazan durum.
+  String statusLabel(DateTime now) =>
+      isUnmarked(now) ? unmarkedLabel : trainingStatusLabels[status] ?? status;
 
   factory TrainingSession.fromJson(Map<String, dynamic> json) =>
       TrainingSession(

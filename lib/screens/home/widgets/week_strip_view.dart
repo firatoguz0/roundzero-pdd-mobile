@@ -14,6 +14,7 @@ const _stateLabels = {
   DayState.planned: 'planlı',
   DayState.done: 'tamamlandı',
   DayState.missed: 'kaçırıldı',
+  DayState.unmarked: 'işaretlenmedi',
 };
 
 /// "Bu hafta" kartının içi: sayaç, yedi günlük şerit ve bugünün antrenmanları.
@@ -43,6 +44,13 @@ class WeekStripView extends StatelessWidget {
         Row(
           children: [for (final day in strip.days) Expanded(child: _Day(day))],
         ),
+        if (strip.days.any((d) => d.state == DayState.unmarked)) ...[
+          const SizedBox(height: 8),
+          Text(
+            'İşaretlemediğin antrenman var. Antrenman sekmesinden işaretle.',
+            style: text.bodySmall?.copyWith(color: colors.onSurfaceVariant),
+          ),
+        ],
         const Divider(height: 24),
         if (week.today.isEmpty)
           Text(
@@ -69,6 +77,10 @@ class _Day extends StatelessWidget {
       DayState.done => (AppColors.success, Icons.check),
       DayState.missed => (AppColors.accent, Icons.close),
       DayState.planned => (colors.surfaceContainerHighest, Icons.schedule),
+      DayState.unmarked => (
+        colors.surfaceContainerHighest,
+        Icons.question_mark,
+      ),
       DayState.none => (Colors.transparent, null),
     };
     final name = weekdayShort[day.date.weekday - 1];
@@ -95,9 +107,11 @@ class _Day extends StatelessWidget {
                   : Icon(
                       icon,
                       size: 16,
-                      color: day.state == DayState.planned
-                          ? colors.onSurfaceVariant
-                          : Colors.white,
+                      color: switch (day.state) {
+                        DayState.planned => colors.onSurfaceVariant,
+                        DayState.unmarked => colors.onSurface,
+                        _ => Colors.white,
+                      },
                     ),
             ),
             const SizedBox(height: 4),
@@ -153,10 +167,7 @@ class _SessionRow extends StatelessWidget {
               ),
             ),
             const SizedBox(width: 8),
-            Text(
-              trainingStatusLabels[session.status] ?? session.status,
-              style: text.labelMedium,
-            ),
+            Text(session.statusLabel(DateTime.now()), style: text.labelMedium),
           ],
         ),
       ),

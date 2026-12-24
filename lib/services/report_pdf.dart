@@ -377,7 +377,7 @@ List<pw.Widget> _tables(CampReportData data) => [
             s.title,
             '${s.durationMin} dk',
             s.rpe == null ? '–' : '${s.rpe}',
-            trainingStatusLabels[s.status] ?? s.status,
+            s.statusLabel(DateTime.now()),
           ],
       ],
       widths: {0: 2, 1: 1.4, 2: 3, 3: 1, 4: 0.8, 5: 1.6},

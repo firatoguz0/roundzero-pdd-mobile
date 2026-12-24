@@ -235,10 +235,18 @@ class _Summary extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final rate = adherence(list);
+    final now = DateTime.now();
+    final unmarked = list.where((s) => s.isUnmarked(now)).length;
     return Card(
       child: ListTile(
         title: Text('Uyum: ${rate == null ? '–' : '%${(rate * 100).round()}'}'),
-        subtitle: Text('Haftalık yük (RPE × dk): ${trainingLoad(list)}'),
+        subtitle: Text(
+          [
+            'Haftalık yük (RPE × dk): ${trainingLoad(list)}',
+            // Uyuma girmez; gizli kalmasın diye ayrıca yazılır (BR-14).
+            if (unmarked > 0) '$unmarkedLabel: $unmarked',
+          ].join('\n'),
+        ),
       ),
     );
   }
@@ -253,6 +261,8 @@ class TrainingTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final s = session;
+    final now = DateTime.now();
+    final unmarked = s.isUnmarked(now);
     return Card(
       child: ListTile(
         leading: Icon(trainingTypeIcons[s.type]),
@@ -268,11 +278,12 @@ class TrainingTile extends StatelessWidget {
             '${s.durationMin} dk',
             trainingTypeLabels[s.type] ?? s.type,
             ?fighterName,
+            if (unmarked) unmarkedLabel,
           ].join(' · '),
         ),
         trailing: Icon(
-          trainingStatusIcons[s.status],
-          semanticLabel: trainingStatusLabels[s.status],
+          unmarked ? Icons.help_outline : trainingStatusIcons[s.status],
+          semanticLabel: s.statusLabel(now),
         ),
         onTap: () => context.go('/training/${s.id}'),
       ),

@@ -126,6 +126,12 @@ class TrainingRepository {
       switch (error.code) {
         case '23514':
           return const AppFailure('Değer aralık dışında.');
+        case 'PT400':
+          return const AppFailure('Geçmiş bir güne antrenman planlanamaz.');
+        case 'PT422':
+          return const AppFailure('Antrenman bitmeden işaretlenemez.');
+        case 'PT423':
+          return const AppFailure('İşaretlenen antrenman değiştirilemez.');
         case 'PT409':
           return const AppFailure('Kayıt değişti, yenile.');
       }
