@@ -157,7 +157,7 @@ Parçalar: (a) antrenman S22/S23, (b) sparring S24/S25.
 - (f2) Üretilen: `conditioningDiscipline` ve "Kondisyon" etiketi (`models/team_member.dart`), `plannableTypes`, rol adı, `screens.dart` S23 erişimi, `home_screen.dart` "Antrenman planla" düğmesi; test güncellemeleri ve 3 yeni test. analyze temiz, 390 test. Yeni migration veya paket yok. Commit `32f134f`.
 
 ## Görsel elden geçirme (25.12.2026)
-- (logo 1) Üretilen: `widgets/brand_logo.dart` (`ZeroMark` ve `BrandName`, `CustomPainter` ile), S01, S02 ve S03'te logo; Android `ic_launcher_foreground.xml`, `ic_launcher.xml`, `launch_background.xml`, `values-v31/styles.xml`; iPhone simge ve açılış PNG'leri; `brand_logo_test.dart` (5 test). Flutter'ın hazır simgeleri kaldırıldı. analyze temiz, 395 test. Yeni migration veya paket yok.
+- (logo 1) Üretilen: `widgets/brand_logo.dart` (`ZeroMark` ve `BrandName`, `CustomPainter` ile), S01, S02 ve S03'te logo; Android `ic_launcher_foreground.xml`, `ic_launcher.xml`, `launch_background.xml`, `values-v31/styles.xml`; iPhone simge ve açılış PNG'leri; `brand_logo_test.dart` (5 test). Flutter'ın hazır simgeleri kaldırıldı. analyze temiz, 395 test. Yeni migration veya paket yok. Commit `bc5b15d`.
 - Kararlar: simge ve açılış her zaman koyu; açık temada "Round" koyu yazılır; açılıştaki logo telefonun kendi açılışındakiyle aynı yer ve boyda.
 - Karar (sıradaki iş): antrenman günü gelmeden işaretlenemez, sonradan işaretlenebilir; günü geçen boş kayıt "İşaretlenmedi" görünür, kendiliğinden "kaçırıldı" olmaz.
 
