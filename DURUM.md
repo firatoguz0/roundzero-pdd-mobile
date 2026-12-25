@@ -70,7 +70,7 @@ Kamp detayındaki Antrenman ve Sparring sekmeleri dövüşçünün tüm kayıtla
 - (f2) Fizyoterapist ve kondisyoner ayrımı, uygulama: **commit `32f134f`, 390 test geçti, analyze temiz (24.12.2026). Yeni migration veya paket yok.** Rol adı "Fizyoterapist"; S11'de "Kondisyon" branşı; `plannableTypes` (Fizyo boş, kondisyon antrenörü üç tür); `/training/new` yalnız Baş ve Branş Antrenörüne açık; kondisyon antrenörünün ana sayfasında "Antrenman planla".
 
 ## Sıradaki adım
-**Buradan devam:** Renk dilinin el denemesi ve commit; sonra haftalık yük kartı kararı ve adım 13.
+**Buradan devam:** Kondisyonerin yetkileri (karar bekliyor); sonra haftalık yük kartı kararı ve adım 13.
 
 Genel görsel elden geçirme, sıra (karar 25.12.2026):
 1. Logo parça 1, yandan sıfır (Android ve iPhone simgesi ve açılışı, S01, S02, S03): **tamamlandı, commit `bc5b15d`, 395 test geçti, analyze temiz (25.12.2026). Yeni migration veya paket yok.** `lib/widgets/brand_logo.dart`; Android `ic_launcher_foreground.xml` ve `values-v31`; iPhone PNG'leri.
@@ -80,9 +80,10 @@ Genel görsel elden geçirme, sıra (karar 25.12.2026):
 Logo kuralları `docs/05` "Logo" bölümündedir.
 
 Sonra gelenler, sırayla; her parçaya başlamadan kullanıcı onayı alınır:
-1. Renk dili: aynı renk her ekranda aynı anlamda (`05` "Renk dili"): **kod yazıldı, 422 test geçti, analyze temiz (25.12.2026). Yeni migration veya paket yok.** Durum renkleri `lib/widgets/status_tag.dart`, veri rengi `AppColors.data`; düğmeler kırmızı kaldı.
-2. Kondisyon antrenörünün ana sayfasına haftalık yük kartı.
-3. Adım 13: testler ve bağımsız inceleme (`docs/prompts/testing.md`).
+1. Renk dili: aynı renk her ekranda aynı anlamda (`05` "Renk dili"): **kod yazıldı, 422 test geçti, analyze temiz (25.12.2026). Yeni migration veya paket yok.** Durum renkleri `lib/widgets/status_tag.dart`, veri rengi `AppColors.data`; düğmeler kırmızı kaldı. Rol etiketinde branş da yazar. Commit `2d43810`.
+2. Kondisyonerin yetkileri (karar bekliyor): şu an sparring ve rakip/maç planı yazabiliyor, sağlık verisini göremiyor. Ayrıca "Sparring yasak" bayrağı olan dövüşçüye sparring planlanırken uyarı çıkmıyor.
+3. Kondisyon antrenörünün ana sayfasına haftalık yük kartı.
+4. Adım 13: testler ve bağımsız inceleme (`docs/prompts/testing.md`).
 
 Emülatör açılınca denenecek (f2): üye detayında branşı "Kondisyon" yapma; kondisyon antrenöründe "Antrenman planla" ve formda üç tür; Fizyoterapistte "Plan ekle" düğmesinin olmaması.
 

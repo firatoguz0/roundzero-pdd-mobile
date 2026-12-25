@@ -29,7 +29,7 @@ Her çalıştırmadan sonra bir satır ekle. Prompt metni değişirse sürümün
 | 2026-12-24 | 11 dashboard-reporting (f) fizyoterapist ve kondisyoner ayrımı | v2 | Claude Code / Opus 5.6, Sonnet 5.6 | 390 test, analyze temiz; `rls_test.sql` 207/207 | `0018` SQL Editor'den yüklendi | 08 (SEC-27, SEC-29), modules/role-management, modules/training-sparring | `89b993d`, `32f134f` |
 | 2026-12-25 | 07 training-sparring, antrenman tarih kuralları | v5 | Claude Code / Opus 5.6, Sonnet 5.6 | 405 test, analyze temiz; `rls_test.sql` 224/224; emülatörde denendi | `0019`–`0021` SQL Editor'den yüklendi | 02, 06, 07, 08, modules/training-sparring | `cd2bb68` |
 | 2026-12-25 | Logo ve yumruk (prompt dosyası yok; `05` "Logo") | - | Claude Code / Opus 5.6 | 414 test, analyze temiz | - | 05, modules/training-sparring | `bc5b15d`, `6ee021c` |
-| 2026-12-25 | Renk dili (prompt dosyası yok; `05` "Renk dili") | - | Claude Code / Opus 5.6 | 420 test, analyze temiz | - | 05, 07, 08 (T-32), modules/dashboard | |
+| 2026-12-25 | Renk dili (prompt dosyası yok; `05` "Renk dili") | - | Claude Code / Opus 5.6 | 422 test, analyze temiz | - | 05, 07, 08 (T-32), modules/dashboard | `2d43810` |
 
 ## Çalıştırma notları
 Her prompt'un etkisi, sonradan istenenler ve düzeltmeler.
