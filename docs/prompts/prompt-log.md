@@ -32,6 +32,7 @@ Her çalıştırmadan sonra bir satır ekle. Prompt metni değişirse sürümün
 | 2026-12-25 | Renk dili (prompt dosyası yok; `05` "Renk dili") | - | Claude Code / Opus 5.6 | 422 test, analyze temiz | - | 05, 07, 08 (T-32), modules/dashboard | `2d43810` |
 | 2026-12-25 | 07 training-sparring, "Kondisyon" branşının kaldırılması | v5 | Claude Code / Opus 5.6 | 420 test, analyze temiz; `rls_test.sql` 221/221 | `0022` SQL Editor'den yüklendi | 01, 04, 05, 06, 08 (SEC-29), modules/dashboard, role-management, training-sparring | `9539404` |
 | 2026-12-25 | 07 training-sparring, sparring planı yalnız Baş Antrenörde; planda bayrak uyarısı | v5 | Claude Code / Opus 5.6 | 421 test, analyze temiz; `rls_test.sql` 224/224 | `0023` SQL Editor'den yüklendi | 06, 07, 08 (SEC-29, T-33), modules/training-sparring | `922d6c5` |
+| 2026-12-25 | 07 training-sparring, sparring antrenman türü değil | v5 | Claude Code / Opus 5.6 | 422 test, analyze temiz; `rls_test.sql` 226/226 | `0024` SQL Editor'den yüklendi | 06, 08 (SEC-29, T-33), modules/training-sparring | |
 
 ## Çalıştırma notları
 Her prompt'un etkisi, sonradan istenenler ve düzeltmeler.
@@ -185,6 +186,7 @@ Parçalar: (a) antrenman S22/S23, (b) sparring S24/S25.
 - Karar: ana düğmeler kırmızı kalır (logoyla uyum); tehlike kırmızısı düğmeden etiket, simge ve yazıyla ayrılır.
 - (kondisyon branşı) Sorun: kondisyoner, Branş Antrenörü rolünü paylaştığı için sparring ve rakip analizi de yazabiliyordu. Karar: branş kaldırıldı, bu türleri Baş Antrenör planlar; 4 rol kalır. Üretilen: `0022_remove_conditioning.sql`, SEC-29 yeniden yazıldı, S11'de üç branş, Branş Antrenörü ana sayfasında tek düğme düzeni.
 - (sparring planı) Sorun: Branş Antrenöründe sparring hem antrenman planında hem "Sparring ekle"de çıkıyordu. Karar: takvime sparringi yalnız Baş Antrenör planlar. Üretilen: `0023_coach_no_sparring_plan.sql`, 3 güvenlik testi; antrenman formunda bayrak uyarısı (`RestrictionBanner`), 1 yeni test.
+- (sparring türü) Karar: sparring antrenman değildir; iki antrenör de yalnız "Sparring ekle" ile oluşturur. Üretilen: `0024_sparring_not_training.sql`, antrenman formundan tür ve bayrak uyarısı çıkarıldı, SEC-29 güncellendi.
 
 ## Doküman değişiklikleri
 | Tarih | Değişiklik |
@@ -192,6 +194,7 @@ Parçalar: (a) antrenman S22/S23, (b) sparring S24/S25.
 | 2026-12-25 | Antrenman işaretleme zamanı, BR-14 (02, 06, 07, 08 T-29 ve SEC-36, modules/training-sparring, modules/dashboard, prompts/training-sparring, 0019) |
 | 2026-12-25 | Geçmiş güne antrenman planlanamaz, BR-15 (02, 06, 07, 08 T-30 ve SEC-37, modules/training-sparring, prompts/training-sparring, 0020) |
 | 2026-12-25 | İşaretlenen antrenman antrenöre kilitli, BR-16; işaretleme bitiş saatinden sonra, BR-14 (02, 06, 07, 08 T-29, T-31, SEC-36 ve SEC-38, modules/training-sparring, prompts/training-sparring, 0021) |
+| 2026-12-25 | Sparring antrenman türü değil (06, 08, modules/training-sparring) |
 | 2026-12-25 | Sparring planı yalnız Baş Antrenörde, planda bayrak uyarısı (06, 07, 08, modules/training-sparring) |
 | 2026-12-25 | "Kondisyon" branşı kaldırıldı (01, 04, 05, 06, 08, modules) |
 | 2026-12-25 | Renk dili kuralları (05, 08 T-32, modules/dashboard) |

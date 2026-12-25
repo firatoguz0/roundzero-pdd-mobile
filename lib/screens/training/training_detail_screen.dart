@@ -42,7 +42,12 @@ class TrainingDetailScreen extends ConsumerWidget {
           }
           final canPlan =
               !session.isCancelled &&
-              plannableTypes(team.role, team.discipline).contains(session.type);
+              (plannableTypes(
+                    team.role,
+                    team.discipline,
+                  ).contains(session.type) ||
+                  // Sparring türündeki eski planı iptal edebilsin.
+                  team.role == TeamRole.headCoach);
           // İşaretlenmiş antrenman antrenöre kilitlidir (BR-16).
           final locked = session.isReported;
           final canReport =

@@ -25,13 +25,14 @@ const unmarkedLabel = 'İşaretlenmedi';
 
 /// Rolün planlayabildiği türler. Boşsa rol plan yapamaz (Fizyoterapist ve
 /// dövüşçü yalnız okur). [discipline] yalnız Branş Antrenörü içindir
-/// (veritabanında `coach_can_plan`). Sparring, kondisyon, kuvvet ve
-/// toparlanmayı yalnız Baş Antrenör planlar.
+/// (veritabanında `coach_can_plan`). Kondisyon, kuvvet ve toparlanmayı
+/// yalnız Baş Antrenör planlar. Sparring antrenman türü değildir, "Sparring
+/// ekle" ile oluşturulur; yalnız eski kayıtlarda bulunur.
 ///
 /// Yalnız arayüz içindir; asıl kontrol RLS'tedir.
 Set<String> plannableTypes(TeamRole role, [String? discipline]) =>
     switch (role) {
-      TeamRole.headCoach => trainingTypeLabels.keys.toSet(),
+      TeamRole.headCoach => trainingTypeLabels.keys.toSet()..remove('sparring'),
       TeamRole.assistantCoach => switch (discipline) {
         'striking' => const {'striking'},
         'wrestling' || 'bjj' => const {'wrestling', 'bjj'},

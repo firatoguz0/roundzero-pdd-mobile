@@ -11,7 +11,7 @@ Antrenman yükü ve sparring performansı. (FR-24…27)
 | `SparringSession` | id, version, teamId, fighterId, campId?, trainingSessionId?, sessionDate, partnerName, intensity, note? |
 | `SparringRound` | id, version, sparringId, roundNo, strikesLanded, strikesAbsorbed, takedownsLanded, takedownsConceded, subAttempts, rating?, note? |
 
-Türler: `striking`, `wrestling`, `bjj`, `sparring`, `conditioning`, `strength`, `recovery`. Yoğunluk: `light`, `medium`, `hard`.
+Türler: `striking`, `wrestling`, `bjj`, `sparring`, `conditioning`, `strength`, `recovery`. `sparring` yalnız eski kayıtlardadır, yeni antrenmanda seçilemez (`0024`). Yoğunluk: `light`, `medium`, `hard`.
 
 ## 3. Veritabanı tabloları
 `training_sessions`, `sparring_sessions`, `sparring_rounds`, `training_restrictions` (okuma)
@@ -37,9 +37,9 @@ Tüm ekranlarda yükleniyor iskeleti ve hata + Tekrar dene.
 - Antrenman silinmez, "iptal" edilir (planlayan rol). İptal edilen kayıt uygulamada salt okunurdur (dövüşçü için veritabanı da engeller: `guard_training_update`).
 - Plan eklenirken dövüşçünün aktif kampı varsa ve antrenman günü kamp tarihleri içindeyse `camp_id` o kamp olur (karar 17.12.2026).
 - Baş Antrenör takvime S15'teki "Antrenmanlar" düğmesinden veya kamp detayından girer (alt menüsünde Antrenman yok).
-- Branş Antrenörü kendi branşının antrenmanını planlar, düzenler, iptal eder (karar 17.12.2026): Striking → Vuruş; Güreş veya BJJ → Güreş, BJJ; branş seçilmemişse Vuruş, Güreş, BJJ. Diğer türleri yalnız okur; Sparring, Kondisyon, Kuvvet ve Toparlanmayı yalnız Baş Antrenör planlar (karar 25.12.2026). Sparringin sonucunu Branş Antrenörü S24/S25'te girer. Branş, S11'de Baş Antrenör tarafından seçilir (`team_members.discipline`).
+- Branş Antrenörü kendi branşının antrenmanını planlar, düzenler, iptal eder (karar 17.12.2026): Striking → Vuruş; Güreş veya BJJ → Güreş, BJJ; branş seçilmemişse Vuruş, Güreş, BJJ. Diğer türleri yalnız okur; Kondisyon, Kuvvet ve Toparlanmayı yalnız Baş Antrenör planlar (karar 25.12.2026). Branş, S11'de Baş Antrenör tarafından seçilir (`team_members.discipline`).
 - Sparring formunda aktif bayrak üstte gösterilir: "Sparring Yasak" kaydı engeller, "Hafif Temas" `light` önerir ve uyarır.
-- Antrenman formunda tür "Sparring" seçilince, dövüşçünün o güne denk gelen bayrağı aynı kartla gösterilir. Yalnız uyarır, planı engellemez: yasak o güne kadar kalkabilir (karar 25.12.2026).
+- Sparring antrenman türü değildir: Baş ve Branş Antrenörü yalnız "Sparring ekle" ile oluşturur, antrenman planında çıkmaz (karar 25.12.2026).
 - Sparring eklenirken dövüşçünün aktif kampı varsa ve gün kamp tarihleri içindeyse `camp_id` o kamp olur.
 - Kamp detayı kayıtları `camp_id` ile değil kampın tarih aralığıyla süzer (karar 19.12.2026): kamp açılmadan önce planlanan kayıtlarda `camp_id` boştur. Biten veya iptal edilen kampın sekmelerinde yeni kayıt düğmesi yoktur.
 - Antrenörler S15'teki "Sparring" düğmesinden veya kamp detayından girer (Baş Antrenörün alt menüsünde Sparring yok).

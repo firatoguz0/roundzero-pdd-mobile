@@ -501,7 +501,7 @@ $q$, 'SEC-29 güreş antrenörü BJJ antrenmanı ekler');
 insert into tap (line) select throws_ok($q$
   insert into public.training_sessions (team_id, fighter_id, type, title, scheduled_at, duration_min)
   values ('aaaaaaaa-0000-4000-8000-000000000001', '00000000-0000-4000-8000-000000000005', 'sparring', 'X', now(), 60)
-$q$, '42501', null, 'SEC-29 güreş antrenörü sparring planlayamaz (0023)');
+$q$, '23514', null, 'SEC-29 güreş antrenörü sparring antrenmanı planlayamaz');
 insert into tap (line) select is_empty($q$
   update public.training_sessions set title = 'x' where type = 'conditioning' returning 1
 $q$, 'SEC-29 güreş antrenörü kondisyon antrenmanını değiştiremez');
@@ -523,7 +523,7 @@ $q$, '42501', null, 'SEC-29 striking antrenörü kuvvet antrenmanı ekleyemez');
 insert into tap (line) select throws_ok($q$
   insert into public.training_sessions (team_id, fighter_id, type, title, scheduled_at, duration_min)
   values ('aaaaaaaa-0000-4000-8000-000000000001', '00000000-0000-4000-8000-000000000005', 'sparring', 'X', now(), 60)
-$q$, '42501', null, 'SEC-29 striking antrenörü sparring planlayamaz (0023)');
+$q$, '23514', null, 'SEC-29 striking antrenörü sparring antrenmanı planlayamaz');
 insert into tap (line) select is(
   (select count(*) from injuries where team_id = 'aaaaaaaa-0000-4000-8000-000000000001') + (select count(*) from pain_reports where team_id = 'aaaaaaaa-0000-4000-8000-000000000001')
   + (select count(*) from weight_logs where team_id = 'aaaaaaaa-0000-4000-8000-000000000001')
@@ -540,10 +540,23 @@ insert into tap (line) select lives_ok($q$
   insert into public.training_sessions (team_id, fighter_id, type, title, scheduled_at, duration_min)
   values ('aaaaaaaa-0000-4000-8000-000000000001', '00000000-0000-4000-8000-000000000005', 'strength', 'Ağırlık', now(), 60)
 $q$, 'SEC-29 Baş Antrenör kuvvet antrenmanı planlar');
-insert into tap (line) select lives_ok($q$
+-- Sparring antrenman türü değil (0024); eski kayıtlar düzenlenebilir
+insert into tap (line) select throws_ok($q$
   insert into public.training_sessions (team_id, fighter_id, type, title, scheduled_at, duration_min)
-  values ('aaaaaaaa-0000-4000-8000-000000000001', '00000000-0000-4000-8000-000000000005', 'sparring', 'Sparring', now(), 60)
-$q$, 'SEC-29 Baş Antrenör sparring planlar');
+  values ('aaaaaaaa-0000-4000-8000-000000000001', '00000000-0000-4000-8000-000000000005', 'sparring', 'X', now(), 60)
+$q$, '23514', null, 'SEC-29 Baş Antrenör sparring antrenmanı planlayamaz (0024)');
+insert into tap (line) select throws_ok($q$
+  update public.training_sessions set type = 'sparring' where id = '60000000-0000-4000-8000-000000000002'
+$q$, '23514', null, 'SEC-29 var olan antrenman sparringe çevrilemez (0024)');
+reset role;
+insert into public.training_sessions (id, team_id, fighter_id, type, title, scheduled_at, duration_min)
+values ('60000000-0000-4000-8000-0000000000c1', 'aaaaaaaa-0000-4000-8000-000000000001', '00000000-0000-4000-8000-000000000005', 'sparring', 'Eski', now(), 60);
+select pg_temp.login('00000000-0000-4000-8000-000000000001');
+insert into tap (line) select isnt_empty($q$
+  update public.training_sessions set type = 'sparring', status = 'cancelled' where id = '60000000-0000-4000-8000-0000000000c1' returning 1
+$q$, 'SEC-29 Baş Antrenör eski sparring planını iptal eder');
+reset role;
+delete from public.training_sessions where id = '60000000-0000-4000-8000-0000000000c1';
 select pg_temp.login('00000000-0000-4000-8000-000000000005');
 insert into tap (line) select throws_ok($q$
   insert into public.training_sessions (team_id, fighter_id, type, title, scheduled_at, duration_min)
