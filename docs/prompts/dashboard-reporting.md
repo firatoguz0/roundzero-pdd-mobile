@@ -12,6 +12,7 @@ Görev: S06 (dört rol varyantı) ve S32'yi geliştir.
 - Ek (22.12.2026): rapor view'ları camp_id yerine kampın tarih aralığıyla sayar (0017).
 - Ek (22.12.2026): kamp raporu PDF olarak indirilir (FR-38, `pdf` paketi); bölümler role göre, yapay zekâ yorumu yok.
 - Ek (24.12.2026): Fizyo antrenmanı yalnız okur; branşı "Kondisyon" olan Branş Antrenörü planlar (0018).
+- Ek (25.12.2026): "Kondisyon" branşı kaldırıldı; kondisyon türlerini yalnız Baş Antrenör planlar (0022).
 ```
 
 ## Kabul kriterleri

@@ -12,9 +12,9 @@ RoundZero; MMA dövüşçüleri ve teknik ekipleri için maç öncesi hazırlık
 Gerekenler: Flutter (3.47 ile geliştirildi), Android emülatör veya cihaz, bir Supabase projesi.
 
 **1. Veritabanı** (Supabase SQL Editor, her dosya bir kez ve sırayla):
-1. `supabase/migrations/0001` → `0021`
+1. `supabase/migrations/0001` → `0022`
 2. `supabase/seed.sql`
-3. İsteğe bağlı güvenlik testi: `supabase/tests/rls_test.sql`. Sonuç bilerek hata kutusunda görünür; beklenen `224 geçti, 0 kaldı`.
+3. İsteğe bağlı güvenlik testi: `supabase/tests/rls_test.sql`. Sonuç bilerek hata kutusunda görünür; beklenen `221 geçti, 0 kaldı`.
 
 **2. Supabase ayarları**
 - Authentication: "Confirm email" kapalı, en az şifre uzunluğu 8.

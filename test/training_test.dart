@@ -138,14 +138,13 @@ void main() {
       expect(plannableTypes(coach, 'striking'), {'striking', 'sparring'});
       expect(plannableTypes(coach, 'bjj'), {'wrestling', 'bjj', 'sparring'});
       expect(plannableTypes(coach, 'wrestling'), plannableTypes(coach, 'bjj'));
-      expect(plannableTypes(coach, 'conditioning'), {
-        'conditioning',
-        'strength',
-        'recovery',
-      });
+      // Kondisyon türleri yalnız Baş Antrenöründür.
+      const headOnly = {'conditioning', 'strength', 'recovery'};
+      for (final d in [null, 'striking', 'wrestling', 'bjj']) {
+        expect(plannableTypes(coach, d).intersection(headOnly), isEmpty);
+      }
       // Branş seçilmemişse dört teknik tür.
       expect(plannableTypes(coach), hasLength(4));
-      expect(plannableTypes(coach), isNot(contains('conditioning')));
     });
 
     test('süre 10–300 dakika', () {
@@ -435,22 +434,6 @@ void main() {
       expect(find.text('Plan ekle'), findsNothing);
     });
 
-    testWidgets('kondisyon antrenörü kondisyon antrenmanını değiştirir', (
-      tester,
-    ) async {
-      final app = await _open(
-        tester,
-        role: TeamRole.assistantCoach,
-        discipline: 'conditioning',
-        path: '/training/s2',
-        sessions: [_session(id: 's2', type: 'conditioning', title: 'Koşu')],
-      );
-      expect(find.text('Planı değiştir'), findsOneWidget);
-      await tester.tap(find.text('Değişiklikleri kaydet'));
-      await tester.pumpAndSettle();
-      expect(app.trainings.planUpdates.single.plan.type, 'conditioning');
-    });
-
     testWidgets('Branş Antrenörü kendi türünü değiştirir, formda yalnız '
         'teknik türler var', (tester) async {
       await _open(
@@ -469,25 +452,6 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Güreş'), findsWidgets);
       expect(find.text('Kondisyon'), findsNothing);
-    });
-
-    testWidgets('kondisyon antrenörünün formunda yalnız kendi türleri var', (
-      tester,
-    ) async {
-      await _open(
-        tester,
-        role: TeamRole.assistantCoach,
-        discipline: 'conditioning',
-        path: '/training/new',
-      );
-      await tester.tap(
-        find.widgetWithText(DropdownButtonFormField<String>, 'Tür'),
-      );
-      await tester.pumpAndSettle();
-      expect(find.text('Kondisyon'), findsWidgets);
-      expect(find.text('Toparlanma'), findsWidgets);
-      expect(find.text('Güreş'), findsNothing);
-      expect(find.text('Vuruş'), findsNothing);
     });
 
     testWidgets('Baş Antrenör plan ekler; aktif kampa bağlanır', (

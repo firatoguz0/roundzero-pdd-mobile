@@ -79,7 +79,7 @@ Takım A: baş, branş, fizyo, dövüşçü1, dövüşçü2. Takım B: baş, dö
 | SEC-37 | Baş ve Branş Antrenörü dünkü güne antrenman ekler veya planı geçmiş güne taşır; geçmiş antrenmanın başlığını ve aynı gün içinde saatini değiştirir; bugüne ekler | Ret (`PT400`); başarılı; başarılı |
 | SEC-38 | Baş ve Branş Antrenörü işaretlenmiş antrenmanı değiştirir, iptal eder, siler; dövüşçü işaretini düzeltir; antrenör işaretlenmemiş eski antrenmanı yarına erteler | Ret (`PT423`); başarılı; başarılı |
 | SEC-30 | Baş Antrenör sakatlık kaydı açar, günceller veya güncelleme notu yazar; sakatlığı okur; bayrak koyar | Ret / 0 satır / ret; 1 satır; başarılı |
-| SEC-29 | Güreş antrenörü vuruş, striking antrenörü güreş, kondisyon antrenörü güreş antrenmanı yazar; Baş Antrenör branşı "Kondisyon" yapar | Ret; kendi türünde kayıt açılır; başarılı |
+| SEC-29 | Güreş antrenörü vuruş, striking antrenörü güreş ve kuvvet antrenmanı yazar; Baş Antrenör kuvvet antrenmanı planlar; branşı "Kondisyon" yapmayı dener | Ret (kendi türünde kayıt açılır); başarılı; ret (`23514`) |
 
 Örnek (SQL Editor):
 ```sql

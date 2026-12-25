@@ -512,36 +512,26 @@ insert into tap (line) select lives_ok($q$
   insert into public.training_sessions (team_id, fighter_id, type, title, scheduled_at, duration_min)
   values ('aaaaaaaa-0000-4000-8000-000000000001', '00000000-0000-4000-8000-000000000005', 'striking', 'Pad', now(), 60)
 $q$, 'SEC-29 striking antrenörü vuruş antrenmanı ekler');
--- Kondisyoner: branşı "conditioning" olan Branş Antrenörü (0018)
+insert into tap (line) select throws_ok($q$
+  insert into public.training_sessions (team_id, fighter_id, type, title, scheduled_at, duration_min)
+  values ('aaaaaaaa-0000-4000-8000-000000000001', '00000000-0000-4000-8000-000000000005', 'strength', 'X', now(), 60)
+$q$, '42501', null, 'SEC-29 striking antrenörü kuvvet antrenmanı ekleyemez');
+insert into tap (line) select is(
+  (select count(*) from injuries where team_id = 'aaaaaaaa-0000-4000-8000-000000000001') + (select count(*) from pain_reports where team_id = 'aaaaaaaa-0000-4000-8000-000000000001')
+  + (select count(*) from weight_logs where team_id = 'aaaaaaaa-0000-4000-8000-000000000001')
+  + (select count(*) from daily_checkins where team_id = 'aaaaaaaa-0000-4000-8000-000000000001'), 0::bigint,
+  'SEC-29 branş antrenörü sakatlık, ağrı, kilo ve günlük durum görmez');
+-- "Kondisyon" branşı yok (0022): bu türleri Baş Antrenör planlar
 select pg_temp.login('00000000-0000-4000-8000-000000000001');
-insert into tap (line) select lives_ok($q$
+insert into tap (line) select throws_ok($q$
   select public.manage_member(
     (select id from public.team_members where user_id = '00000000-0000-4000-8000-000000000006'
        and team_id = 'aaaaaaaa-0000-4000-8000-000000000001' and status = 'active'), 'assistant_coach', 'conditioning', false)
-$q$, 'SEC-29 Baş Antrenör branşı Kondisyon yapar');
-select pg_temp.login('00000000-0000-4000-8000-000000000006');
+$q$, '23514', null, 'SEC-29 branş "Kondisyon" yapılamaz');
 insert into tap (line) select lives_ok($q$
   insert into public.training_sessions (team_id, fighter_id, type, title, scheduled_at, duration_min)
   values ('aaaaaaaa-0000-4000-8000-000000000001', '00000000-0000-4000-8000-000000000005', 'strength', 'Ağırlık', now(), 60)
-$q$, 'SEC-29 kondisyon antrenörü kuvvet antrenmanı ekler');
-insert into tap (line) select lives_ok($q$
-  insert into public.training_sessions (team_id, fighter_id, type, title, scheduled_at, duration_min)
-  values ('aaaaaaaa-0000-4000-8000-000000000001', '00000000-0000-4000-8000-000000000005', 'recovery', 'Esneme', now(), 60)
-$q$, 'SEC-29 kondisyon antrenörü toparlanma antrenmanı ekler');
-insert into tap (line) select isnt_empty($q$
-  update public.training_sessions set title = 'Uzun koşu' where id = '60000000-0000-4000-8000-000000000002' returning 1
-$q$, 'SEC-29 kondisyon antrenörü kondisyon antrenmanını değiştirir');
-insert into tap (line) select throws_ok($q$
-  insert into public.training_sessions (team_id, fighter_id, type, title, scheduled_at, duration_min)
-  values ('aaaaaaaa-0000-4000-8000-000000000001', '00000000-0000-4000-8000-000000000005', 'wrestling', 'X', now(), 60)
-$q$, '42501', null, 'SEC-29 kondisyon antrenörü güreş antrenmanı ekleyemez');
-insert into tap (line) select is_empty($q$
-  update public.training_sessions set title = 'x' where id = '60000000-0000-4000-8000-000000000001' returning 1
-$q$, 'SEC-29 kondisyon antrenörü güreş antrenmanını değiştiremez');
-insert into tap (line) select is(
-  (select count(*) from injuries where team_id = 'aaaaaaaa-0000-4000-8000-000000000001') + (select count(*) from pain_reports where team_id = 'aaaaaaaa-0000-4000-8000-000000000001')
-  + (select count(*) from weight_logs where team_id = 'aaaaaaaa-0000-4000-8000-000000000001'), 0::bigint,
-  'SEC-29 kondisyon antrenörü sakatlık, ağrı ve kilo görmez');
+$q$, 'SEC-29 Baş Antrenör kuvvet antrenmanı planlar');
 select pg_temp.login('00000000-0000-4000-8000-000000000005');
 insert into tap (line) select throws_ok($q$
   insert into public.training_sessions (team_id, fighter_id, type, title, scheduled_at, duration_min)
@@ -632,7 +622,7 @@ delete from public.training_sessions where id::text like '60000000-0000-4000-800
 -- ── SEC-38 İşaretlenmiş antrenman kilitli (0021, BR-16) ────────────────
 insert into public.training_sessions (id, team_id, fighter_id, type, title, scheduled_at, duration_min, status, rpe)
 values ('60000000-0000-4000-8000-0000000000b1', 'aaaaaaaa-0000-4000-8000-000000000001', '00000000-0000-4000-8000-000000000005',
-        'strength', 'Tamam', now() - interval '3 days', 60, 'completed', 6),
+        'striking', 'Tamam', now() - interval '3 days', 60, 'completed', 6),
        ('60000000-0000-4000-8000-0000000000b2', 'aaaaaaaa-0000-4000-8000-000000000001', '00000000-0000-4000-8000-000000000005',
         'strength', 'Boş', now() - interval '3 days', 60, 'planned', null);
 select pg_temp.login('00000000-0000-4000-8000-000000000001');

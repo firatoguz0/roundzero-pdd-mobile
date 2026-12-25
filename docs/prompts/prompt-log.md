@@ -30,6 +30,7 @@ Her çalıştırmadan sonra bir satır ekle. Prompt metni değişirse sürümün
 | 2026-12-25 | 07 training-sparring, antrenman tarih kuralları | v5 | Claude Code / Opus 5.6, Sonnet 5.6 | 405 test, analyze temiz; `rls_test.sql` 224/224; emülatörde denendi | `0019`–`0021` SQL Editor'den yüklendi | 02, 06, 07, 08, modules/training-sparring | `cd2bb68` |
 | 2026-12-25 | Logo ve yumruk (prompt dosyası yok; `05` "Logo") | - | Claude Code / Opus 5.6 | 414 test, analyze temiz | - | 05, modules/training-sparring | `bc5b15d`, `6ee021c` |
 | 2026-12-25 | Renk dili (prompt dosyası yok; `05` "Renk dili") | - | Claude Code / Opus 5.6 | 422 test, analyze temiz | - | 05, 07, 08 (T-32), modules/dashboard | `2d43810` |
+| 2026-12-25 | 07 training-sparring, "Kondisyon" branşının kaldırılması | v5 | Claude Code / Opus 5.6 | 420 test, analyze temiz; `rls_test.sql` 221/221 | `0022` SQL Editor'den yüklendi | 01, 04, 05, 06, 08 (SEC-29), modules/dashboard, role-management, training-sparring | |
 
 ## Çalıştırma notları
 Her prompt'un etkisi, sonradan istenenler ve düzeltmeler.
@@ -181,6 +182,7 @@ Parçalar: (a) antrenman S22/S23, (b) sparring S24/S25.
 - (renk dili) Üretilen: `05` "Renk dili" tablosu, `AppColors.data` (mavi), `StatusTone` ortak klasöre taşındı (`widgets/status_tag.dart`), `color_language_test.dart` (6 test). Düzeltilen 8 yer: rol etiketi gri; hafif temas şeridi ve kilo uyarı kartı sarı; dövüşçünün kilo çubuğu antrenördeki gibi yeşil veya sarı ("Planın dışında" yazısıyla); kilo, uyku ve haftalık yük grafikleri mavi (PDF dahil); maça 14 gün ve altı sarı; antrenman takviminde durum simgeleri renkli; "Tartıdan geçti" ortak yeşil. analyze temiz, 420 test. Yeni migration veya paket yok.
 - (branş etiketi) Kondisyon antrenörünün ana sayfasında yalnız "Branş Antrenörü" yazıyordu; etikette ve takım seçicide branş da yazar (`Membership.roleLabel`); sığmazsa etiket adın altına iner. 2 yeni test, toplam 422.
 - Karar: ana düğmeler kırmızı kalır (logoyla uyum); tehlike kırmızısı düğmeden etiket, simge ve yazıyla ayrılır.
+- (kondisyon branşı) Sorun: kondisyoner, Branş Antrenörü rolünü paylaştığı için sparring ve rakip analizi de yazabiliyordu. Karar: branş kaldırıldı, bu türleri Baş Antrenör planlar; 4 rol kalır. Üretilen: `0022_remove_conditioning.sql`, SEC-29 yeniden yazıldı, S11'de üç branş, Branş Antrenörü ana sayfasında tek düğme düzeni.
 
 ## Doküman değişiklikleri
 | Tarih | Değişiklik |
@@ -188,6 +190,7 @@ Parçalar: (a) antrenman S22/S23, (b) sparring S24/S25.
 | 2026-12-25 | Antrenman işaretleme zamanı, BR-14 (02, 06, 07, 08 T-29 ve SEC-36, modules/training-sparring, modules/dashboard, prompts/training-sparring, 0019) |
 | 2026-12-25 | Geçmiş güne antrenman planlanamaz, BR-15 (02, 06, 07, 08 T-30 ve SEC-37, modules/training-sparring, prompts/training-sparring, 0020) |
 | 2026-12-25 | İşaretlenen antrenman antrenöre kilitli, BR-16; işaretleme bitiş saatinden sonra, BR-14 (02, 06, 07, 08 T-29, T-31, SEC-36 ve SEC-38, modules/training-sparring, prompts/training-sparring, 0021) |
+| 2026-12-25 | "Kondisyon" branşı kaldırıldı (01, 04, 05, 06, 08, modules) |
 | 2026-12-25 | Renk dili kuralları (05, 08 T-32, modules/dashboard) |
 | 2026-12-25 | Eksik kayıtlar tamamlandı: README sayıları, bu tabloda adım 12, `07`'ye test dosyaları, `08`'e SEC-19…23, dört kabul kriterinin denenmesi |
 | 2026-12-25 | 11 dashboard-reporting v3: adım 12'de sonradan istenenler tarihli ek olarak yazıldı, v2 metni aynen duruyor (prompts/dashboard-reporting) |

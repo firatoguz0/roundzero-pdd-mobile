@@ -72,18 +72,29 @@ void main() {
       expect(call.remove, isFalse);
     });
 
-    testWidgets('branş "Kondisyon" seçilip kaydedilir', (tester) async {
+    testWidgets('branş seçilip kaydedilir; "Kondisyon" listede yok', (tester) async {
       final app = await _open(tester, '/team/members/m2');
       await tester.tap(find.text('BJJ'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Kondisyon').last);
+      expect(find.text('Kondisyon'), findsNothing);
+      await tester.tap(find.text('Güreş').last);
       await tester.pumpAndSettle();
       await tester.tap(find.text('Kaydet'));
       await tester.pumpAndSettle();
 
       final call = app.teams.manageCalls.single;
       expect(call.role, TeamRole.assistantCoach);
-      expect(call.discipline, 'conditioning');
+      expect(call.discipline, 'wrestling');
+    });
+
+    testWidgets('kaldırılmış branşı olan üye listede ve detayda açılır', (tester) async {
+      const old = TeamMember(id: 'm4', userId: 'u4', fullName: 'Ece Su', role: TeamRole.assistantCoach, discipline: 'conditioning');
+      await _open(tester, '/team', members: const [_me, old]);
+      expect(tester.takeException(), isNull);
+      await tester.tap(find.text('Ece Su'));
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      expect(find.text('Branş'), findsOneWidget);
     });
 
     testWidgets('çıkarma onay ister', (tester) async {

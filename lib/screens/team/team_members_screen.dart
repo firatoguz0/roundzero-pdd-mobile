@@ -16,10 +16,7 @@ class TeamMembersScreen extends ConsumerWidget {
 
   /// Branş ve telefon; ikisi de yoksa alt satır çizilmez.
   static Widget? _subtitle(TeamMember member) {
-    final parts = [
-      if (member.discipline != null) disciplineLabels[member.discipline]!,
-      ?member.phone,
-    ];
+    final parts = [?disciplineLabels[member.discipline], ?member.phone];
     return parts.isEmpty ? null : Text(parts.join(' · '));
   }
 

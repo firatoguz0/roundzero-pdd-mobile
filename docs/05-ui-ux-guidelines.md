@@ -42,7 +42,7 @@ Aynı renk her ekranda aynı anlama gelir. Anlam taşıyan her rengin yanında s
 - Kafes çizimi hiçbir yerde kullanılmaz.
 
 ## Ana sayfa üst başlığı (karar 21.12.2026)
-Dört rolde aynı: üst çubukta "RoundZero" yerine **aktif takımın adı** büyük ve vurgulu yazılır, yanında aşağı ok; sağda rapor simgesi (S32, karar 22.12.2026) ve bildirim zili. Çizgiyle ayrılmış alt satırda **giriş yapan kişinin adı** (baş harfleri yuvarlak içinde) ve rolü gri etiketle ("Dövüşçü", "Baş Antrenör"…) bulunur. Branş Antrenöründe branş da yazar: "Branş Antrenörü · Kondisyon" (takım seçicide de; karar 25.12.2026). Takım adına dokununca takım seçici açılır.
+Dört rolde aynı: üst çubukta "RoundZero" yerine **aktif takımın adı** büyük ve vurgulu yazılır, yanında aşağı ok; sağda rapor simgesi (S32, karar 22.12.2026) ve bildirim zili. Çizgiyle ayrılmış alt satırda **giriş yapan kişinin adı** (baş harfleri yuvarlak içinde) ve rolü gri etiketle ("Dövüşçü", "Baş Antrenör"…) bulunur. Branş Antrenöründe branş da yazar: "Branş Antrenörü · Güreş" (takım seçicide de; karar 25.12.2026). Takım adına dokununca takım seçici açılır.
 
 ## Takım seçici
 Aktif takımın adına (ana sayfa üst çubuğu) dokununca üyelikler, "Takım üyeleri" (S10) ve "Takım ekle" açılır. "Takım üyeleri" dört rolde de görünür (yalnız Baş Antrenörde alt menüde ayrıca "Takım" sekmesi vardır). Takım değişince ana sayfaya dönülür, alt menü o takımdaki role göre kurulur. Tablolardaki yetkiler **aktif takımdaki** role göredir.
@@ -252,4 +252,4 @@ Renkler: kırmızı = sparring yasak veya incelenmemiş yeni ağrı, sarı = haf
 │ Ana · Dövüşçüler · Sparring · Rakipler · Profil│
 └──────────────────────────────┘
 ```
-Halka Fizyo ana sayfasındakiyle aynıdır; altında en çok 5 bayraklı dövüşçü (kalan gün, "Tümü" S28) vardır. Sparring çubuklarında solda yenilen vuruş (kırmızı), sağda atılan vuruş (yeşil) ve fark yazılır; çubuklar üç kaydın en büyük sayısına göre ölçeklenir. Branş Antrenörü kilo ve tanı ayrıntısı görmez; bayraklarda yalnız seviye ve herkese açık not vardır. Kondisyon antrenöründe "Sparring ekle" yerine "Antrenman planla" düğmesi vardır.
+Halka Fizyo ana sayfasındakiyle aynıdır; altında en çok 5 bayraklı dövüşçü (kalan gün, "Tümü" S28) vardır. Sparring çubuklarında solda yenilen vuruş (kırmızı), sağda atılan vuruş (yeşil) ve fark yazılır; çubuklar üç kaydın en büyük sayısına göre ölçeklenir. Branş Antrenörü kilo ve tanı ayrıntısı görmez; bayraklarda yalnız seviye ve herkese açık not vardır.

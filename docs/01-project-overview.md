@@ -10,11 +10,11 @@ Her takımın kendi kapalı alanı vardır. Antrenör veya fizyoterapist tek hes
 | Rol | Kod | Ne yapar | Ne yapamaz |
 |---|---|---|---|
 | Baş Antrenör | `head_coach` | Takımı kurar, davet eder, kamp açar; çoğu modülde okur/yazar; sakatlığı okur, bayrak koyar | Başka takımı göremez; sakatlık kaydı açıp güncelleyemez (yalnız Fizyo) |
-| Branş Antrenörü | `assistant_coach` | Kendi branşının (Striking, Güreş, BJJ, Kondisyon) antrenmanını planlar; sparring ve rakip analizi girer; uyarı bayraklarını görür | Tıbbi detayı göremez, kamp ayarlarını değiştiremez |
+| Branş Antrenörü | `assistant_coach` | Kendi branşının (Striking, Güreş, BJJ) antrenmanını planlar; sparring ve rakip analizi girer; uyarı bayraklarını görür | Tıbbi detayı göremez, kamp ayarlarını değiştiremez |
 | Fizyoterapist | `physio_sc` | Sakatlık kaydı ve rehabilitasyonu (tek yazar), bayrak, ağrı bildirimlerini inceleme | Antrenman planlayamaz, kiloyu değiştiremez (ikisi de salt okunur) |
 | Dövüşçü | `fighter` | Sabah/akşam kilo, uyku, yorgunluk, ağrı girer; hedef, sparring ve analizi okur | Başka dövüşçüyü göremez |
 
-Kondisyoner ayrı bir rol değildir: Branş Antrenörü olarak katılır, branşı "Kondisyon" seçilir (karar 24.12.2026).
+Kondisyoner rolü veya branşı yoktur: kondisyon, kuvvet ve toparlanma antrenmanlarını Baş Antrenör planlar (karar 25.12.2026).
 
 ## Örnek senaryo
 **Kişiler:** Murat (Baş Antrenör), Ece (güreş antrenörü), Deniz (fizyoterapist), Emre (dövüşçü, Lightweight).

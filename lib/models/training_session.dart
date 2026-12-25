@@ -1,6 +1,5 @@
 import '../core/constants/team_role.dart';
 import 'fight_camp.dart' show isoDate;
-import 'team_member.dart' show conditioningDiscipline;
 
 /// Antrenman türleri (`training_sessions.type`).
 const trainingTypeLabels = {
@@ -26,7 +25,8 @@ const unmarkedLabel = 'İşaretlenmedi';
 
 /// Rolün planlayabildiği türler. Boşsa rol plan yapamaz (Fizyoterapist ve
 /// dövüşçü yalnız okur). [discipline] yalnız Branş Antrenörü içindir
-/// (veritabanında `coach_can_plan`).
+/// (veritabanında `coach_can_plan`). Kondisyon, kuvvet ve toparlanma yalnız
+/// Baş Antrenöründür.
 ///
 /// Yalnız arayüz içindir; asıl kontrol RLS'tedir.
 Set<String> plannableTypes(TeamRole role, [String? discipline]) =>
@@ -35,11 +35,6 @@ Set<String> plannableTypes(TeamRole role, [String? discipline]) =>
       TeamRole.assistantCoach => switch (discipline) {
         'striking' => const {'striking', 'sparring'},
         'wrestling' || 'bjj' => const {'wrestling', 'bjj', 'sparring'},
-        conditioningDiscipline => const {
-          'conditioning',
-          'strength',
-          'recovery',
-        },
         // Branş seçilmemiş: ayar beklemeden dövüş türlerini planlayabilir.
         _ => const {'striking', 'wrestling', 'bjj', 'sparring'},
       },

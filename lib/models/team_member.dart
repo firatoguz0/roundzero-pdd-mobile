@@ -1,14 +1,10 @@
 import '../core/constants/team_role.dart';
 
-/// Kondisyoner, bu branştaki Branş Antrenörüdür (karar 24.12.2026).
-const conditioningDiscipline = 'conditioning';
-
 /// Branş Antrenörünün branşı (`team_members.discipline`).
 const disciplineLabels = {
   'striking': 'Striking',
   'wrestling': 'Güreş',
   'bjj': 'BJJ',
-  conditioningDiscipline: 'Kondisyon',
 };
 
 /// Takımdaki bir aktif üye (`team_members` + `roles` + `profiles.full_name`).

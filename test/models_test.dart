@@ -44,8 +44,8 @@ void main() {
         discipline: discipline,
       );
       expect(
-        of(TeamRole.assistantCoach, 'conditioning').roleLabel,
-        'Branş Antrenörü · Kondisyon',
+        of(TeamRole.assistantCoach, 'wrestling').roleLabel,
+        'Branş Antrenörü · Güreş',
       );
       expect(of(TeamRole.assistantCoach).roleLabel, 'Branş Antrenörü');
       expect(of(TeamRole.fighter).roleLabel, 'Dövüşçü');

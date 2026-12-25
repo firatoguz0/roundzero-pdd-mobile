@@ -1408,35 +1408,14 @@ void main() {
     });
 
     testWidgets('branşlı etiket dar ekranda taşmaz, kesilmez', (tester) async {
-      await open(
-        tester,
-        discipline: 'conditioning',
-        size: const Size(360, 2000),
-      );
+      await open(tester, discipline: 'striking', size: const Size(360, 2000));
       expect(tester.takeException(), isNull);
-      final label = find.text('Branş Antrenörü · Kondisyon');
+      final label = find.text('Branş Antrenörü · Striking');
       expect(tester.getRect(label).right, lessThanOrEqualTo(360));
       expect(
         tester.renderObject<RenderParagraph>(label).didExceedMaxLines,
         isFalse,
       );
-    });
-
-    testWidgets('kondisyon antrenörü ana sayfadan antrenman planlar', (
-      tester,
-    ) async {
-      await open(tester, discipline: 'conditioning');
-      expect(find.text('Branş Antrenörü · Kondisyon'), findsOneWidget);
-      expect(find.text('Sparring ekle'), findsNothing);
-      expect(find.text('Bayraklar'), findsOneWidget);
-      expect(find.text('Ağrı ve sakatlık haritası'), findsNothing);
-
-      await tester.tap(find.text('Antrenman planla'));
-      await tester.pumpAndSettle();
-      expect(find.text('Yeni antrenman'), findsOneWidget);
-      await tester.pageBack();
-      await tester.pumpAndSettle();
-      expect(find.text('Antrenman planla'), findsOneWidget);
     });
 
     testWidgets('360 dp genişlikte taşma olmaz', (tester) async {

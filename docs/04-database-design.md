@@ -129,7 +129,7 @@ create table public.team_members (
   team_id uuid not null references public.teams on delete cascade,
   user_id uuid not null references public.profiles on delete cascade,
   role_id smallint not null references public.roles,
-  discipline text check (discipline in ('striking','wrestling','bjj','conditioning')),
+  discipline text check (discipline in ('striking','wrestling','bjj')),
   is_fighter boolean not null default false,  -- tetikleyici doldurur
   status text not null default 'active' check (status in ('active','left','removed')),
   joined_at timestamptz not null default now(),

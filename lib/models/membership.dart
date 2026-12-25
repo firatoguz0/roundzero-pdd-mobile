@@ -19,7 +19,7 @@ class Membership {
   /// Yalnız Branş Antrenörü için; anahtarlar [disciplineLabels] içindedir.
   final String? discipline;
 
-  /// Rol ve varsa branş: "Branş Antrenörü · Kondisyon".
+  /// Rol ve varsa branş: "Branş Antrenörü · Güreş".
   String get roleLabel =>
       [role.label, ?disciplineLabels[discipline]].join(' · ');
 

@@ -57,7 +57,12 @@ class _MemberForm extends ConsumerStatefulWidget {
 
 class _MemberFormState extends ConsumerState<_MemberForm> {
   late TeamRole _role = widget.member.role;
-  late String? _discipline = widget.member.discipline;
+
+  /// Listede olmayan (kaldırılmış) branş boş sayılır; açılır liste çökmez.
+  late String? _discipline =
+      disciplineLabels.containsKey(widget.member.discipline)
+      ? widget.member.discipline
+      : null;
   bool _busy = false;
   String? _error;
 
@@ -69,13 +74,15 @@ class _MemberFormState extends ConsumerState<_MemberForm> {
     final messenger = ScaffoldMessenger.of(context);
     final router = GoRouter.of(context);
     try {
-      await ref.read(teamActionsProvider).manageMember(
-        teamId: widget.teamId,
-        member: widget.member,
-        role: remove ? widget.member.role : _role,
-        discipline: _role == TeamRole.assistantCoach ? _discipline : null,
-        remove: remove,
-      );
+      await ref
+          .read(teamActionsProvider)
+          .manageMember(
+            teamId: widget.teamId,
+            member: widget.member,
+            role: remove ? widget.member.role : _role,
+            discipline: _role == TeamRole.assistantCoach ? _discipline : null,
+            remove: remove,
+          );
       messenger.showSnackBar(
         SnackBar(content: Text(remove ? 'Üye çıkarıldı' : 'Kaydedildi')),
       );
