@@ -6,12 +6,15 @@ import 'package:intl/intl.dart';
 import '../../core/constants/team_role.dart';
 import '../../core/errors/app_failure.dart';
 import '../../models/fight_camp.dart' show formatDate;
+import '../../models/sparring.dart';
 import '../../models/training_session.dart';
 import '../../providers/fighter_provider.dart';
+import '../../providers/sparring_provider.dart';
 import '../../providers/team_provider.dart';
 import '../../providers/training_provider.dart';
 import '../../widgets/auth_form_scaffold.dart';
 import '../../widgets/empty_state.dart';
+import '../../widgets/restriction_banner.dart';
 
 /// S23 — Yeni antrenman planı (`/training/new`).
 class TrainingFormScreen extends ConsumerWidget {
@@ -190,6 +193,22 @@ class _TrainingPlanFormState extends ConsumerState<TrainingPlanForm> {
     final fighters = chooseFighter
         ? ref.watch(teamFightersProvider(widget.teamId)).value ?? const []
         : const [];
+    // Yalnız uyarır, planı engellemez: yasak o güne kadar kalkabilir.
+    final fighter = _fighterId;
+    final restriction = _type != 'sparring' || fighter == null
+        ? null
+        : restrictionOn(
+            ref
+                    .watch(
+                      fighterRestrictionsProvider((
+                        teamId: widget.teamId,
+                        fighterId: fighter,
+                      )),
+                    )
+                    .value ??
+                const [],
+            _when,
+          );
 
     return Form(
       key: _formKey,
@@ -207,7 +226,7 @@ class _TrainingPlanFormState extends ConsumerState<TrainingPlanForm> {
                 for (final f in fighters)
                   DropdownMenuItem(value: f.userId, child: Text(f.fullName)),
               ],
-              onChanged: _busy ? null : (v) => _fighterId = v,
+              onChanged: _busy ? null : (v) => setState(() => _fighterId = v),
             ),
             gap,
           ],
@@ -223,9 +242,18 @@ class _TrainingPlanFormState extends ConsumerState<TrainingPlanForm> {
                   child: Text(trainingTypeLabels[type]!),
                 ),
             ],
-            onChanged: _busy ? null : (v) => _type = v,
+            onChanged: _busy ? null : (v) => setState(() => _type = v),
           ),
           gap,
+          if (restriction != null) ...[
+            RestrictionBanner(
+              restriction,
+              title: restriction.level == noSparring
+                  ? 'Bu tarihte sparring yasağı var'
+                  : 'Hafif temas: yalnız hafif sparring',
+            ),
+            gap,
+          ],
           TextFormField(
             controller: _title,
             enabled: !_busy,

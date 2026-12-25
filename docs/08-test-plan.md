@@ -38,6 +38,7 @@ Takım A: baş, branş, fizyo, dövüşçü1, dövüşçü2. Takım B: baş, dö
 | T-30 | Baş Antrenör yeni antrenman formunda ve eski bir antrenmanı düzenlerken tarih seçer | Geçmiş günler seçilemez; eski antrenman kendi günüyle kaydedilir |
 | T-31 | Baş Antrenör "Tamamlandı" işaretli antrenmanı açar | Plan formu ve iptal düğmesi yok, değiştirilemeyeceği yazar |
 | T-32 | Aynı durum farklı ekranlarda açılır (hafif temas, kilo uyarısı, kaçırılan antrenman; iki tema) | Renk her yerde aynı anlamda, yazısı okunur (`05` "Renk dili") |
+| T-33 | "Sparring Yasak" bayrağı olan dövüşçüye o güne sparring planlanır; tür veya gün değiştirilir | Uyarı kartı çıkar, plan kaydedilebilir; tür veya gün uymayınca kart kaybolur |
 
 ## Güvenlik testleri (zorunlu, arayüzsüz)
 | ID | Deneme | Beklenen |
@@ -79,7 +80,7 @@ Takım A: baş, branş, fizyo, dövüşçü1, dövüşçü2. Takım B: baş, dö
 | SEC-37 | Baş ve Branş Antrenörü dünkü güne antrenman ekler veya planı geçmiş güne taşır; geçmiş antrenmanın başlığını ve aynı gün içinde saatini değiştirir; bugüne ekler | Ret (`PT400`); başarılı; başarılı |
 | SEC-38 | Baş ve Branş Antrenörü işaretlenmiş antrenmanı değiştirir, iptal eder, siler; dövüşçü işaretini düzeltir; antrenör işaretlenmemiş eski antrenmanı yarına erteler | Ret (`PT423`); başarılı; başarılı |
 | SEC-30 | Baş Antrenör sakatlık kaydı açar, günceller veya güncelleme notu yazar; sakatlığı okur; bayrak koyar | Ret / 0 satır / ret; 1 satır; başarılı |
-| SEC-29 | Güreş antrenörü vuruş, striking antrenörü güreş ve kuvvet antrenmanı yazar; Baş Antrenör kuvvet antrenmanı planlar; branşı "Kondisyon" yapmayı dener | Ret (kendi türünde kayıt açılır); başarılı; ret (`23514`) |
+| SEC-29 | Güreş antrenörü vuruş ve sparring, striking antrenörü güreş, kuvvet ve sparring antrenmanı planlar; Baş Antrenör kuvvet ve sparring planlar; branşı "Kondisyon" yapmayı dener | Ret (kendi türünde kayıt açılır); başarılı; ret (`23514`) |
 
 Örnek (SQL Editor):
 ```sql

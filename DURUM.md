@@ -82,7 +82,8 @@ Logo kuralları `docs/05` "Logo" bölümündedir.
 Sonra gelenler, sırayla; her parçaya başlamadan kullanıcı onayı alınır:
 1. Renk dili: aynı renk her ekranda aynı anlamda (`05` "Renk dili"): **kod yazıldı, 422 test geçti, analyze temiz (25.12.2026). Yeni migration veya paket yok.** Durum renkleri `lib/widgets/status_tag.dart`, veri rengi `AppColors.data`; düğmeler kırmızı kaldı. Rol etiketinde branş da yazar. Commit `2d43810`.
 2. "Kondisyon" branşı kaldırıldı (karar 25.12.2026; f1 ve f2'deki kondisyoner kuralının yerine): **420 test geçti, analyze temiz; yerel PostgreSQL 18'de 221/221. `0022` Supabase'e yüklendi, `rls_test.sql` 221/221 (25.12.2026).** Kondisyon, kuvvet ve toparlanmayı yalnız Baş Antrenör planlar; bu branştaki üyelerin branşı boşalır, kayıtlar kalır. `0022_remove_conditioning.sql`; yeni paket yok. Haftalık yük kartı bu yüzden yapılmayacak. Commit `9539404`.
-3. Adım 13: testler ve bağımsız inceleme (`docs/prompts/testing.md`). Ele alınacak: "Sparring yasak" bayrağı olan dövüşçüye sparring planlanırken formda uyarı çıkmıyor (kayıt zaten engelleniyor).
+3. Takvime sparringi yalnız Baş Antrenör planlar (karar 25.12.2026); Branş Antrenörü sparring sonucunu yine girer. Antrenman formunda sparring planlanırken o günün bayrağı uyarı kartıyla görünür, planı engellemez. **421 test geçti, analyze temiz; yerel PostgreSQL 18'de 224/224. `0023` Supabase'e yüklendi, `rls_test.sql` 224/224 (25.12.2026).** `0023_coach_no_sparring_plan.sql`; yeni paket yok.
+4. Adım 13: testler ve bağımsız inceleme (`docs/prompts/testing.md`). Fark listesine: `sparring_sessions.training_session_id` veritabanında ve dokümanda var, uygulama kullanmıyor.
 
 Emülatörde denenecek (f2): Fizyoterapistte "Plan ekle" düğmesinin olmaması.
 

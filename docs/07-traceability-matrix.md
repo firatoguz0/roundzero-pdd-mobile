@@ -13,7 +13,7 @@
 | FR-13 | opponents | S29, S30 | 09A | T-19 | opponents | Yapıldı |
 | FR-16…20 | weight_targets, weight_logs, daily_checkins | S18–S20 | 05, 06 | T-11, T-12 | weight, daily_entry, camps | Yapıldı |
 | FR-21…23 | pain_reports, injuries, injury_updates, training_restrictions | S21, S26–S28 | 08 | T-13, T-14 | health | Yapıldı |
-| FR-24, 25 | training_sessions | S22, S23 | 07 | T-15, T-29, SEC-27, SEC-29, SEC-36…38, T-30, T-31 | training, fist_mark | Yapıldı |
+| FR-24, 25 | training_sessions | S22, S23 | 07 | T-15, T-29, SEC-27, SEC-29, SEC-36…38, T-30, T-31, T-33 | training, fist_mark | Yapıldı |
 | FR-26, 27 | sparring_sessions, sparring_rounds | S24, S25 | 07 | T-16, SEC-28 | sparring | Yapıldı |
 | FR-28, 29 | opponent_analyses, round_analyses | S31 | 09B | T-17 | analysis | Yapıldı |
 | FR-30 | notifications | S09 | 10 | T-18 | notifications | Yapıldı |

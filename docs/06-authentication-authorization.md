@@ -209,7 +209,7 @@ end $$;
 
 -- Fizyoterapistin antrenmanda yazma izni yoktur, yalnız okur (0018).
 -- Branş antrenörü yalnız kendi branşının antrenmanını yazar (0013).
--- coach_can_plan'in geçerli hali: supabase/migrations/0022_remove_conditioning.sql
+-- coach_can_plan'in geçerli hali: supabase/migrations/0023_coach_no_sparring_plan.sql
 create policy ts_coach_ins on public.training_sessions as restrictive for insert to authenticated
   with check (public.my_role(team_id) <> 'assistant_coach' or public.coach_can_plan(team_id, type));
 create policy ts_coach_upd on public.training_sessions as restrictive for update to authenticated
@@ -550,7 +550,7 @@ Bağımsız inceleme sonrası (`supabase/migrations/0005_require_consent.sql`).
 | 15 | Telefon hiç kimseye görünmediği için işlevsizdi | `0008_team_phones.sql`: aynı takımın aktif üyeleri `team_phones(takım)` ile görür (dövüşçü yine diğer dövüşçüleri görmez). Rıza zamanı gizli kalır |
 
 ## Adım 9 ve sonrası
-`supabase/migrations/0014_injury_physio_only.sql`, `0015_camp_no_overlap.sql`, `0016_restriction_no_overlap.sql`, `0018_conditioning_coach.sql`, `0019_training_report_day.sql`, `0020_training_no_past_plan.sql`, `0021_training_lock_reported.sql`, `0022_remove_conditioning.sql`.
+`supabase/migrations/0014_injury_physio_only.sql`, `0015_camp_no_overlap.sql`, `0016_restriction_no_overlap.sql`, `0018_conditioning_coach.sql`, `0019_training_report_day.sql`, `0020_training_no_past_plan.sql`, `0021_training_lock_reported.sql`, `0022_remove_conditioning.sql`, `0023_coach_no_sparring_plan.sql`.
 
 | # | Sorun / karar | Uygulama |
 |---|---|---|
@@ -562,6 +562,7 @@ Bağımsız inceleme sonrası (`supabase/migrations/0005_require_consent.sql`).
 | 21 | Antrenman 1 yıl geriye kadar planlanabiliyordu (karar 25.12.2026, BR-15) | `0020`: `guard_training_day` tetikleyicisi, uygulama kullanıcısının geçmiş güne eklemesini ve taşımasını `PT400` ile reddeder. Yönetim işlemleri (SQL Editor, test verisi) etkilenmez |
 | 22 | İşaretlenmiş antrenman ileri tarihe taşınınca "tamamlandı" ve RPE üstünde kalıyordu; Baş Antrenör API ile silebiliyordu; dövüşçü aynı gün, saati gelmeden işaretleyebiliyordu (karar 25.12.2026, BR-14, BR-16) | `0021`: `guard_training_locked` işaretlenmiş kaydı antrenöre kapatır (`PT423`; dövüşçünün kendi alanları açık). `guard_training_update` artık antrenmanın bitişine bakar |
 | 23 | Kondisyoner, Branş Antrenörü rolünü paylaştığı için sparring ve rakip analizi de yazabiliyordu (karar 25.12.2026) | `0022`: "Kondisyon" branşı kaldırıldı; bu türleri yalnız Baş Antrenör planlar. O branştaki üyelerin branşı boşalır, antrenman kayıtları kalır |
+| 24 | Branş Antrenöründe sparring iki yerde çıkıyordu: antrenman planı ve sparring kaydı (karar 25.12.2026) | `0023`: takvime sparringi yalnız Baş Antrenör planlar (`coach_can_plan`). Branş Antrenörü sparring kaydını (`sparring_sessions`) yine yazar |
 
 ## Hesap silme
 Mağaza kuralları gereği uygulama içinden yapılır (S08). `delete-account` Edge Function, çağıranın kimliğini doğrular ve yalnız o hesabı `service_role` ile siler (anahtar sunucuda kalır). Üyesi olduğu herhangi bir takımda başka üyeler varken tek Baş Antrenör ise silinemez; önce devretmelidir.

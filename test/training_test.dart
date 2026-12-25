@@ -5,6 +5,7 @@ import 'package:roundzero/core/router/app_router.dart';
 import 'package:roundzero/models/fight_camp.dart';
 import 'package:roundzero/models/fighter.dart';
 import 'package:roundzero/models/fighter_profile.dart';
+import 'package:roundzero/models/sparring.dart';
 import 'package:roundzero/models/training_session.dart';
 import 'package:roundzero/repositories/training_repository.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -135,16 +136,16 @@ void main() {
 
     test('branş antrenörü kendi türlerini planlar', () {
       const coach = TeamRole.assistantCoach;
-      expect(plannableTypes(coach, 'striking'), {'striking', 'sparring'});
-      expect(plannableTypes(coach, 'bjj'), {'wrestling', 'bjj', 'sparring'});
+      expect(plannableTypes(coach, 'striking'), {'striking'});
+      expect(plannableTypes(coach, 'bjj'), {'wrestling', 'bjj'});
       expect(plannableTypes(coach, 'wrestling'), plannableTypes(coach, 'bjj'));
-      // Kondisyon türleri yalnız Baş Antrenöründür.
-      const headOnly = {'conditioning', 'strength', 'recovery'};
+      // Bu türler yalnız Baş Antrenöründür.
+      const headOnly = {'sparring', 'conditioning', 'strength', 'recovery'};
       for (final d in [null, 'striking', 'wrestling', 'bjj']) {
         expect(plannableTypes(coach, d).intersection(headOnly), isEmpty);
       }
-      // Branş seçilmemişse dört teknik tür.
-      expect(plannableTypes(coach), hasLength(4));
+      // Branş seçilmemişse üç teknik tür.
+      expect(plannableTypes(coach), hasLength(3));
     });
 
     test('süre 10–300 dakika', () {
@@ -452,6 +453,64 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Güreş'), findsWidgets);
       expect(find.text('Kondisyon'), findsNothing);
+      // Yalnız alt menüdeki sekme; tür listesinde yok.
+      expect(
+        find.widgetWithText(DropdownMenuItem<String>, 'Sparring'),
+        findsNothing,
+      );
+    });
+
+    testWidgets('sparring planında o günün bayrağı uyarır, engellemez', (
+      tester,
+    ) async {
+      final app = await _open(
+        tester,
+        role: TeamRole.headCoach,
+        path: '/training/new?fighter=u2',
+      );
+      final today = DateUtils.dateOnly(DateTime.now());
+      app.sparrings.restrictions = [
+        Restriction(
+          fighterId: 'u2',
+          level: noSparring,
+          startsOn: today,
+          endsOn: today,
+        ),
+      ];
+      const warning = 'Bu tarihte sparring yasağı var';
+      Future<void> pick(String type) async {
+        await tester.tap(
+          find.widgetWithText(DropdownButtonFormField<String>, 'Tür'),
+        );
+        await tester.pumpAndSettle();
+        await tester.tap(find.text(type).last);
+        await tester.pumpAndSettle();
+      }
+
+      await pick('Vuruş');
+      expect(find.text(warning), findsNothing);
+      await pick('Sparring');
+      expect(find.text(warning), findsOneWidget);
+
+      // Yasağın bitişinden sonraki güne alınınca uyarı kalkar.
+      Future<void> move(DateTime day) async {
+        await _openDatePicker(tester);
+        Navigator.of(tester.element(find.byType(DatePickerDialog))).pop(day);
+        await tester.pumpAndSettle();
+      }
+
+      await move(DateTime(today.year, today.month, today.day + 1));
+      expect(find.text(warning), findsNothing);
+      await move(today);
+      expect(find.text(warning), findsOneWidget);
+      await tester.enterText(
+        find.widgetWithText(TextFormField, 'Başlık'),
+        'Sparring',
+      );
+      // Uyarı görünürken de kaydedilir.
+      await tester.tap(find.text('Kaydet'));
+      await tester.pumpAndSettle();
+      expect(app.trainings.created.single.plan.type, 'sparring');
     });
 
     testWidgets('Baş Antrenör plan ekler; aktif kampa bağlanır', (
