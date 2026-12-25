@@ -29,6 +29,7 @@ Her çalıştırmadan sonra bir satır ekle. Prompt metni değişirse sürümün
 | 2026-12-24 | 11 dashboard-reporting (f) fizyoterapist ve kondisyoner ayrımı | v2 | Claude Code / Opus 5.6, Sonnet 5.6 | 390 test, analyze temiz; `rls_test.sql` 207/207 | `0018` SQL Editor'den yüklendi | 08 (SEC-27, SEC-29), modules/role-management, modules/training-sparring | `89b993d`, `32f134f` |
 | 2026-12-25 | 07 training-sparring, antrenman tarih kuralları | v5 | Claude Code / Opus 5.6, Sonnet 5.6 | 405 test, analyze temiz; `rls_test.sql` 224/224; emülatörde denendi | `0019`–`0021` SQL Editor'den yüklendi | 02, 06, 07, 08, modules/training-sparring | `cd2bb68` |
 | 2026-12-25 | Logo ve yumruk (prompt dosyası yok; `05` "Logo") | - | Claude Code / Opus 5.6 | 414 test, analyze temiz | - | 05, modules/training-sparring | `bc5b15d`, `6ee021c` |
+| 2026-12-25 | Renk dili (prompt dosyası yok; `05` "Renk dili") | - | Claude Code / Opus 5.6 | 420 test, analyze temiz | - | 05, 07, 08 (T-32), modules/dashboard | |
 
 ## Çalıştırma notları
 Her prompt'un etkisi, sonradan istenenler ve düzeltmeler.
@@ -177,6 +178,9 @@ Parçalar: (a) antrenman S22/S23, (b) sparring S24/S25.
 - Karar: planda olmayan antrenman sonradan eklenemez (bilinen kayıp; gerekirse ayrı bir işlem olarak eklenir).
 - (logo 2) Üretilen: `widgets/fist_mark.dart` (`CustomPainter`), `EmptyState`'e çizim ve yönlendirme, `AsyncView.empty`, `well_done_dialog.dart`, `WeekProgress` ve `ofSuffix`, `TrainingActions.weekProgress`; `fist_mark_test.dart` (9 test). analyze temiz, 414 test. Yeni migration veya paket yok. Commit `6ee021c`.
 - Kararlar: kart yalnız ilk "Tamamlandı"da çıkar; sayı antrenmanın kendi haftasınındır; hafta 5 saniyede okunamazsa kart sayısız açılır, çünkü kayıt zaten yapılmıştır.
+- (renk dili) Üretilen: `05` "Renk dili" tablosu, `AppColors.data` (mavi), `StatusTone` ortak klasöre taşındı (`widgets/status_tag.dart`), `color_language_test.dart` (6 test). Düzeltilen 8 yer: rol etiketi gri; hafif temas şeridi ve kilo uyarı kartı sarı; dövüşçünün kilo çubuğu antrenördeki gibi yeşil veya sarı ("Planın dışında" yazısıyla); kilo, uyku ve haftalık yük grafikleri mavi (PDF dahil); maça 14 gün ve altı sarı; antrenman takviminde durum simgeleri renkli; "Tartıdan geçti" ortak yeşil. analyze temiz, 420 test. Yeni migration veya paket yok.
+- (branş etiketi) Kondisyon antrenörünün ana sayfasında yalnız "Branş Antrenörü" yazıyordu; etikette ve takım seçicide branş da yazar (`Membership.roleLabel`); sığmazsa etiket adın altına iner. 2 yeni test, toplam 422.
+- Karar: ana düğmeler kırmızı kalır (logoyla uyum); tehlike kırmızısı düğmeden etiket, simge ve yazıyla ayrılır.
 
 ## Doküman değişiklikleri
 | Tarih | Değişiklik |
@@ -184,6 +188,7 @@ Parçalar: (a) antrenman S22/S23, (b) sparring S24/S25.
 | 2026-12-25 | Antrenman işaretleme zamanı, BR-14 (02, 06, 07, 08 T-29 ve SEC-36, modules/training-sparring, modules/dashboard, prompts/training-sparring, 0019) |
 | 2026-12-25 | Geçmiş güne antrenman planlanamaz, BR-15 (02, 06, 07, 08 T-30 ve SEC-37, modules/training-sparring, prompts/training-sparring, 0020) |
 | 2026-12-25 | İşaretlenen antrenman antrenöre kilitli, BR-16; işaretleme bitiş saatinden sonra, BR-14 (02, 06, 07, 08 T-29, T-31, SEC-36 ve SEC-38, modules/training-sparring, prompts/training-sparring, 0021) |
+| 2026-12-25 | Renk dili kuralları (05, 08 T-32, modules/dashboard) |
 | 2026-12-25 | Eksik kayıtlar tamamlandı: README sayıları, bu tabloda adım 12, `07`'ye test dosyaları, `08`'e SEC-19…23, dört kabul kriterinin denenmesi |
 | 2026-12-25 | 11 dashboard-reporting v3: adım 12'de sonradan istenenler tarihli ek olarak yazıldı, v2 metni aynen duruyor (prompts/dashboard-reporting) |
 | 2026-12-25 | "Eline sağlık!" kartının kuralları ve boş ekran yönlendirmesi (05, modules/training-sparring) |

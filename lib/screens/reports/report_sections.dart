@@ -13,7 +13,7 @@ import '../../providers/health_provider.dart';
 import '../../providers/report_provider.dart';
 import '../../providers/weight_provider.dart';
 import '../home/widgets/dashboard_card.dart';
-import '../home/widgets/status_tag.dart';
+import '../../widgets/status_tag.dart';
 import '../weight/weight_chart.dart';
 import 'report_charts.dart';
 

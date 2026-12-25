@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../models/dashboard.dart';
 import '../../../models/fight_camp.dart';
+import '../../../widgets/status_tag.dart';
 
 /// Kilo kartının içi: son sabah kilosu ve başlangıçtan tartı hedefine ilerleme
 /// çubuğu. Ayrıntılar Kilo sekmesindedir (karta dokununca açılır).
@@ -43,7 +44,10 @@ class WeightProgress extends StatelessWidget {
         ),
         if (summary.progress != null) ...[
           const SizedBox(height: 16),
-          _ProgressBar(progress: summary.progress!),
+          _ProgressBar(
+            progress: summary.progress!,
+            tone: summary.hasWarning ? StatusTone.warning : StatusTone.success,
+          ),
           const SizedBox(height: 6),
           Row(
             children: [
@@ -63,6 +67,15 @@ class WeightProgress extends StatelessWidget {
             ],
           ),
         ],
+        // Sarı renk tek başına kalmasın; nedeni Kilo sekmesinde yazar.
+        if (summary.hasWarning) ...[
+          const SizedBox(height: 8),
+          const StatusTag(
+            tone: StatusTone.warning,
+            icon: Icons.warning_amber,
+            label: 'Planın dışında',
+          ),
+        ],
       ],
     );
   }
@@ -70,9 +83,10 @@ class WeightProgress extends StatelessWidget {
 
 /// Dolgulu çubuk ve üzerinde mevcut kiloyu gösteren yuvarlak işaret.
 class _ProgressBar extends StatelessWidget {
-  const _ProgressBar({required this.progress});
+  const _ProgressBar({required this.progress, required this.tone});
 
   final double progress;
+  final StatusTone tone;
 
   static const _height = 12.0;
   static const _thumb = 22.0;
@@ -104,7 +118,7 @@ class _ProgressBar extends StatelessWidget {
                     width: fill,
                     height: _height,
                     decoration: BoxDecoration(
-                      color: colors.primary,
+                      color: tone.color,
                       borderRadius: BorderRadius.circular(_height / 2),
                     ),
                   ),
@@ -119,7 +133,7 @@ class _ProgressBar extends StatelessWidget {
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
                         color: colors.surface,
-                        border: Border.all(color: colors.primary, width: 4),
+                        border: Border.all(color: tone.color, width: 4),
                       ),
                     ),
                   ),

@@ -21,6 +21,7 @@ class WeightSummary {
     required this.latest,
     required this.startKg,
     required this.goalKg,
+    this.hasWarning = false,
   });
 
   /// Son sabah tartısı.
@@ -29,6 +30,9 @@ class WeightSummary {
   /// Kampın başlangıç ve hedef (resmi tartı) kilosu.
   final double startKg;
   final double goalKg;
+
+  /// BR-07 kilo uyarısı var mı (çubuk sarı olur).
+  final bool hasWarning;
 
   /// Başlangıçtan hedefe ilerleme, 0–1. Başlangıç hedefin üstünde değilse `null`.
   double? get progress => startKg > goalKg
@@ -54,6 +58,7 @@ WeightSummary? weightSummary(FightCamp camp, List<WeightLog> logs) {
     latest: latest,
     startKg: camp.startKg,
     goalKg: camp.targetKg,
+    hasWarning: weightWarning(camp, logs) != null,
   );
 }
 

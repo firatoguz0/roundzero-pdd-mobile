@@ -14,7 +14,7 @@ import 'widgets/dashboard_card.dart';
 import 'widgets/dashboard_list_card.dart';
 import 'widgets/person_row.dart';
 import 'widgets/readiness_ring.dart';
-import 'widgets/status_tag.dart';
+import '../../widgets/status_tag.dart';
 import 'widgets/today_timeline.dart';
 import 'widgets/upcoming_fight_row.dart';
 

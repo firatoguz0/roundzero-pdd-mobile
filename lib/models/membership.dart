@@ -1,4 +1,5 @@
 import '../core/constants/team_role.dart';
+import 'team_member.dart' show disciplineLabels;
 
 /// Kullanıcının bir takımdaki aktif üyeliği (`team_members` + `teams` + `roles`).
 class Membership {
@@ -15,8 +16,12 @@ class Membership {
   final String teamName;
   final TeamRole role;
 
-  /// Yalnız Branş Antrenörü için: striking, wrestling veya bjj.
+  /// Yalnız Branş Antrenörü için; anahtarlar [disciplineLabels] içindedir.
   final String? discipline;
+
+  /// Rol ve varsa branş: "Branş Antrenörü · Kondisyon".
+  String get roleLabel =>
+      [role.label, ?disciplineLabels[discipline]].join(' · ');
 
   /// `from('team_members').select('id, team_id, discipline, teams(name), roles(code)')`
   /// sorgusunun bir satırından üretir. Rolü tanınmayan satır için `null` döner.

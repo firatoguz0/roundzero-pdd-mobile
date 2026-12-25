@@ -11,6 +11,7 @@ import '../../providers/training_provider.dart';
 import '../../widgets/async_view.dart';
 import '../../widgets/empty_state.dart';
 import '../../widgets/fist_mark.dart';
+import '../../widgets/status_tag.dart';
 
 /// Tür simgeleri (S22 takvimi ve S23).
 const trainingTypeIcons = <String, IconData>{
@@ -289,6 +290,11 @@ class TrainingTile extends StatelessWidget {
         ),
         trailing: Icon(
           unmarked ? Icons.help_outline : trainingStatusIcons[s.status],
+          color: switch (s.status) {
+            'completed' => StatusTone.success.color,
+            'missed' => StatusTone.danger.color,
+            _ => null,
+          },
           semanticLabel: s.statusLabel(now),
         ),
         onTap: () => context.go('/training/${s.id}'),

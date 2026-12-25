@@ -4,7 +4,7 @@ import 'package:intl/intl.dart';
 
 import '../../../models/dashboard.dart';
 import '../../../models/training_session.dart';
-import 'status_tag.dart';
+import '../../../widgets/status_tag.dart';
 
 /// Bugünün antrenmanları zaman çizgisi olarak: saat, nokta, tür ve dövüşçü.
 /// Tamamlanan yeşil dolu, kaçırılan kırmızı dolu, planlı boş nokta; durum

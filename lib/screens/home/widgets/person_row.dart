@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../models/sparring.dart' show Restriction, noSparring;
 import '../../../widgets/team_switcher.dart';
-import 'status_tag.dart';
+import '../../../widgets/status_tag.dart';
 
 /// Baş harfler, ad, ayrıntı ve sağda etiket veya çizgi (Fizyo ve Branş ana
 /// sayfası).

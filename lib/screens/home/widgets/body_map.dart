@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../models/dashboard.dart';
-import 'status_tag.dart';
+import '../../../widgets/status_tag.dart';
 
 /// Haritanın yanındaki listede en çok bölge ve bölge başına en çok kişi.
 const bodyRegionLimit = 4;

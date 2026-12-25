@@ -4,10 +4,11 @@ import 'package:intl/intl.dart';
 
 import '../../models/daily_entry.dart';
 import '../../models/fight_camp.dart';
+import '../../core/theme/app_theme.dart';
 import '../../models/report.dart';
-import '../home/widgets/status_tag.dart';
+import '../../widgets/status_tag.dart';
 
-const _sleepColor = Colors.lightBlueAccent;
+const _sleepColor = AppColors.data;
 
 /// Kamp boyunca uyku (saat) ve yorgunluk (1–5) çizgileri, altında ortalamalar.
 class CheckinTrend extends StatelessWidget {
@@ -165,7 +166,7 @@ class WeeklyLoadChart extends StatelessWidget {
                       barRods: [
                         BarChartRodData(
                           toY: week.load.toDouble(),
-                          color: Theme.of(context).colorScheme.primary,
+                          color: AppColors.data,
                           width: 14,
                           borderRadius: BorderRadius.circular(4),
                         ),

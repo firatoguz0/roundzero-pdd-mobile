@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../models/dashboard.dart';
 import '../../../models/sparring.dart' show intensityLabels, signed;
-import 'status_tag.dart';
+import '../../../widgets/status_tag.dart';
 
 /// Çubukların altındaki küçük açıklama.
 class SparringLegend extends StatelessWidget {

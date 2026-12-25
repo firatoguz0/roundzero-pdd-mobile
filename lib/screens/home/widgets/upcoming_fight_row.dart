@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../models/dashboard.dart';
 import '../../../models/fight_camp.dart';
-import 'status_tag.dart';
+import '../../../widgets/status_tag.dart';
 
 /// Yaklaşan maç: dövüşçü, rakip ve kalan gün; altında başlangıç kilosundan
 /// hedefe ilerleme çubuğu. Kilo planın dışındaysa çubuk sarıdır ve nedeni
@@ -65,7 +65,9 @@ class UpcomingFightRow extends StatelessWidget {
                   style: text.titleMedium?.copyWith(
                     fontWeight: FontWeight.bold,
                     color: fight.isUrgent(today)
-                        ? StatusTone.danger.tag(Theme.of(context).brightness).$2
+                        ? StatusTone.warning
+                              .tag(Theme.of(context).brightness)
+                              .$2
                         : null,
                   ),
                 ),

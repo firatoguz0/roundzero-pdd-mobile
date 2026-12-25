@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 
-import '../../../core/theme/app_theme.dart';
+import '../core/theme/app_theme.dart';
 
-/// Fizyo ana sayfasının üç rengi (docs/05): kırmızı, sarı, yeşil.
+/// Durum renkleri (docs/05 "Renk dili"): kırmızı sorun, sarı dikkat, yeşil iyi.
 enum StatusTone {
   danger(AppColors.accent),
   warning(AppColors.warning),

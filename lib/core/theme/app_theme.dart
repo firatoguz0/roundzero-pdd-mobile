@@ -8,6 +8,9 @@ abstract final class AppColors {
   static const success = Color(0xFF2FBF71);
   static const warning = Color(0xFFF4A300);
 
+  /// Grafiklerde yalnız veri gösterir, iyi veya kötü demez (docs/05 "Renk dili").
+  static const data = Color(0xFF3B82F6);
+
   /// Logonun gölgeli yan yüzü ve iç duvarı (docs/logo/yandan-sifir.svg).
   static const logoSide = Color(0xFF9E2226);
   static const logoInner = Color(0xFF5E1417);
@@ -31,10 +34,15 @@ abstract final class AppTheme {
     required Color surface,
     required Color card,
   }) {
-    final scheme = ColorScheme.fromSeed(
-      seedColor: AppColors.accent,
-      brightness: brightness,
-    ).copyWith(primary: AppColors.accent, onPrimary: Colors.white, surface: surface);
+    final scheme =
+        ColorScheme.fromSeed(
+          seedColor: AppColors.accent,
+          brightness: brightness,
+        ).copyWith(
+          primary: AppColors.accent,
+          onPrimary: Colors.white,
+          surface: surface,
+        );
 
     return ThemeData(
       colorScheme: scheme,

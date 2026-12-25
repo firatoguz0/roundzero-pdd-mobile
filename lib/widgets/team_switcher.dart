@@ -75,7 +75,7 @@ class _TeamSheet extends ConsumerWidget {
               ListTile(
                 minTileHeight: 56,
                 title: Text(m.teamName),
-                subtitle: Text(m.role.label),
+                subtitle: Text(m.roleLabel),
                 trailing: m.teamId == activeId ? const Icon(Icons.check) : null,
                 onTap: () async {
                   final router = GoRouter.of(context);
@@ -134,8 +134,8 @@ class UserBadge extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final role = ref.watch(activeTeamProvider).value?.role;
-    if (role == null) return const SizedBox.shrink();
+    final team = ref.watch(activeTeamProvider).value;
+    if (team == null) return const SizedBox.shrink();
     final name = ref.watch(currentProfileProvider).value?.fullName;
     final colors = Theme.of(context).colorScheme;
     final text = Theme.of(context).textTheme;
@@ -149,25 +149,36 @@ class UserBadge extends ConsumerWidget {
             child: Text(initials(name), style: text.labelMedium),
           ),
           const SizedBox(width: 10),
-          Flexible(
-            child: Text(
-              name,
-              style: text.titleMedium,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-            ),
-          ),
-          const SizedBox(width: 8),
         ],
-        Container(
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 2),
-          decoration: BoxDecoration(
-            color: colors.primary.withValues(alpha: 0.18),
-            borderRadius: BorderRadius.circular(12),
-          ),
-          child: Text(
-            role.label,
-            style: text.labelMedium?.copyWith(color: colors.primary),
+        // Yan yana sığmazsa etiket adın altına iner; branş kesilmez.
+        Expanded(
+          child: Wrap(
+            spacing: 8,
+            runSpacing: 4,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              if (name != null)
+                Text(
+                  name,
+                  style: text.titleMedium,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 2,
+                ),
+                decoration: BoxDecoration(
+                  color: colors.surfaceContainerHighest,
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Text(
+                  team.roleLabel,
+                  style: text.labelMedium?.copyWith(color: colors.onSurface),
+                ),
+              ),
+            ],
           ),
         ),
       ],

@@ -16,6 +16,7 @@ import '../models/weight_log.dart';
 import '../repositories/health_repository.dart' show painReportLimit;
 
 const _red = PdfColor.fromInt(0xFFE5383B);
+const _data = PdfColor.fromInt(0xFF3B82F6);
 const _ink = PdfColor.fromInt(0xFF1A1A1A);
 const _muted = PdfColor.fromInt(0xFF5E5E5E);
 const _line = PdfColor.fromInt(0xFFD9D9D9);
@@ -321,8 +322,8 @@ pw.Widget _weightChart(FightCamp camp, List<WeightLog> mornings) {
         ),
       pw.LineDataSet(
         data: actual,
-        color: _red,
-        pointColor: _red,
+        color: _data,
+        pointColor: _data,
         pointSize: 2,
         // Tek tartıda çizgi olmaz, nokta görünür.
         drawPoints: actual.length == 1,
@@ -352,7 +353,7 @@ pw.Widget _loadChart(List<TrainingWeek> weeks) {
     ),
     datasets: [
       pw.BarDataSet(
-        color: _red,
+        color: _data,
         width: 18,
         data: [
           for (final (i, w) in weeks.indexed)

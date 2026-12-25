@@ -10,11 +10,27 @@
 ## Seçilen stil: "Köşe" (13.12.2026)
 - Koyu zemin, köşeleri yuvarlak kartlar, kırmızı vurgu.
 - Ana sayfada tek büyük öğe: maça kalan gün (dövüşçü).
-- Uyarı bayrağı en üstte, kırmızı çerçeveli şerit; her zaman ikon + yazı.
+- Uyarı bayrağı en üstte, renkli şerit (sparring yasak kırmızı, hafif temas sarı); her zaman ikon + yazı.
 - Ana işlem dolu kırmızı buton, ikincil işlem çerçeveli buton.
 - Grafikler (`fl_chart`) yalnız S19 ve S32'de. Ana sayfada (karar 21.12.2026) grafik kütüphanesi kullanılmaz; basit çizimler vardır: kilo kartında hedefe ilerleme çubuğu, "Son 7 gün" kartında uyku çubukları ve yorgunluk noktaları, "Bu hafta" kartında antrenman şeridi, Fizyo ana sayfasında takım durumu halkası, vücut haritası ve kilo çizgisi (karar 22.12.2026). Günlük kilo dalgalanması ana sayfada gösterilmez; kart yalnız hedefe ilerlemeyi gösterir; hedef eğrisi ve fark Kilo sekmesindedir.
 - Renk tek başına anlam taşımaz: çizimlerin altında kısa açıklama satırı bulunur, ekran okuyucu her günü yazıyla okur.
 - Renkler koda sabit yazılmaz, temadan alınır (açık tema da çalışsın).
+
+## Renk dili (karar 25.12.2026)
+Aynı renk her ekranda aynı anlama gelir. Anlam taşıyan her rengin yanında simge veya yazı bulunur.
+
+| Renk | Anlamı | Örnek |
+|---|---|---|
+| Kırmızı: dolu düğme, logo, seçili öğe | Marka ve ana işlem | "Kamp aç", "Kaydet" |
+| Kırmızı: etiket, işaret, şerit | Sorun | Sparring yasak, yeni ağrı, kaçırılan antrenman, kaçırılan kilo, hata |
+| Sarı `#F4A300` | Dikkat | Hafif temas, aktif sakatlık, kilo uyarısı, maça 14 gün ve altı |
+| Yeşil `#2FBF71` | İyi | Hazır, tamamlandı, tartıdan geçti |
+| Mavi `#3B82F6` | Yalnız veri | Sabah tartısı, haftalık yük ve uyku grafikleri (PDF dahil) |
+| Gri | Nötr | Rol etiketi, planlı antrenman, akşam tartısı |
+
+- Kilo ilerleme çubuğu dövüşçüde ve antrenörde aynıdır: yeşil, BR-07 uyarısı varsa sarı ve nedeni yazılı.
+- Sparring çubuklarında atılan vuruş yeşil, yenilen kırmızıdır. "Günlük durum" grafiğinde yorgunluk çizgisi sarıdır; uykudan ayrılması içindir, uyarı değildir.
+- Kodda durum renkleri `StatusTone` (`lib/widgets/status_tag.dart`), veri rengi `AppColors.data`'dır.
 
 ## Logo (karar 25.12.2026)
 Çizimler `docs/logo/` klasöründedir. Uygulama içinde kodla çizilir, paket kullanılmaz.
@@ -26,7 +42,7 @@
 - Kafes çizimi hiçbir yerde kullanılmaz.
 
 ## Ana sayfa üst başlığı (karar 21.12.2026)
-Dört rolde aynı: üst çubukta "RoundZero" yerine **aktif takımın adı** büyük ve vurgulu yazılır, yanında aşağı ok; sağda rapor simgesi (S32, karar 22.12.2026) ve bildirim zili. Çizgiyle ayrılmış alt satırda **giriş yapan kişinin adı** (baş harfleri yuvarlak içinde) ve rolü kırmızı etiketle ("Dövüşçü", "Baş Antrenör"…) bulunur. Takım adına dokununca takım seçici açılır.
+Dört rolde aynı: üst çubukta "RoundZero" yerine **aktif takımın adı** büyük ve vurgulu yazılır, yanında aşağı ok; sağda rapor simgesi (S32, karar 22.12.2026) ve bildirim zili. Çizgiyle ayrılmış alt satırda **giriş yapan kişinin adı** (baş harfleri yuvarlak içinde) ve rolü gri etiketle ("Dövüşçü", "Baş Antrenör"…) bulunur. Branş Antrenöründe branş da yazar: "Branş Antrenörü · Kondisyon" (takım seçicide de; karar 25.12.2026). Takım adına dokununca takım seçici açılır.
 
 ## Takım seçici
 Aktif takımın adına (ana sayfa üst çubuğu) dokununca üyelikler, "Takım üyeleri" (S10) ve "Takım ekle" açılır. "Takım üyeleri" dört rolde de görünür (yalnız Baş Antrenörde alt menüde ayrıca "Takım" sekmesi vardır). Takım değişince ana sayfaya dönülür, alt menü o takımdaki role göre kurulur. Tablolardaki yetkiler **aktif takımdaki** role göredir.

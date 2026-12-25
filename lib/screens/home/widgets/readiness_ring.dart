@@ -3,7 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import '../../../models/dashboard.dart';
-import 'status_tag.dart';
+import '../../../widgets/status_tag.dart';
 
 /// Takım durumu: ortada "3/6 hazır" yazan halka ve yanında sayılı etiketler.
 class ReadinessView extends StatelessWidget {

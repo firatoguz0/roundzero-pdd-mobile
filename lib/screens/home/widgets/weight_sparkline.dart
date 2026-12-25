@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import 'status_tag.dart';
+import '../../../widgets/status_tag.dart';
 
 /// Kilo uyarısı satırındaki küçük çizgi: son 7 günün sabah tartıları, son
 /// tartı noktayla. Eksen yoktur; değer satırda yazılıdır.

@@ -37,6 +37,7 @@ Takım A: baş, branş, fizyo, dövüşçü1, dövüşçü2. Takım B: baş, dö
 | T-29 | Dövüşçü ileri tarihli, bitmiş ve geçen günün antrenmanını açar | İleri tarihlide form yok, ne zaman değerlendireceği yazar; diğer ikisi işaretlenir; işaretlenmeyen eski antrenman "İşaretlenmedi" görünür |
 | T-30 | Baş Antrenör yeni antrenman formunda ve eski bir antrenmanı düzenlerken tarih seçer | Geçmiş günler seçilemez; eski antrenman kendi günüyle kaydedilir |
 | T-31 | Baş Antrenör "Tamamlandı" işaretli antrenmanı açar | Plan formu ve iptal düğmesi yok, değiştirilemeyeceği yazar |
+| T-32 | Aynı durum farklı ekranlarda açılır (hafif temas, kilo uyarısı, kaçırılan antrenman; iki tema) | Renk her yerde aynı anlamda, yazısı okunur (`05` "Renk dili") |
 
 ## Güvenlik testleri (zorunlu, arayüzsüz)
 | ID | Deneme | Beklenen |

@@ -2,10 +2,11 @@ import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
+import '../../core/theme/app_theme.dart';
 import '../../models/fight_camp.dart';
 import '../../models/weight_log.dart';
 
-/// S19 grafiği: sabah çizgisi, mavi akşam noktaları, kesikli hedef çizgisi,
+/// S19 grafiği: mavi sabah çizgisi, gri akşam noktaları, kesikli hedef çizgisi,
 /// kesme bölgesi ve resmi tartı noktası.
 class WeightChart extends StatelessWidget {
   const WeightChart({super.key, required this.logs, this.camp});
@@ -37,10 +38,7 @@ class WeightChart extends StatelessWidget {
             FlSpot(x(camp.startDate), camp.startKg),
             for (final t in camp.targets) FlSpot(x(t.date), t.kg),
           ];
-    final all = [
-      for (final l in logs) l.kg,
-      for (final s in target) s.y,
-    ];
+    final all = [for (final l in logs) l.kg, for (final s in target) s.y];
     if (all.isEmpty) return const SizedBox.shrink();
     final low = all.reduce((a, b) => a < b ? a : b).floorToDouble() - 1;
     final high = all.reduce((a, b) => a > b ? a : b).ceilToDouble() + 1;
@@ -58,7 +56,7 @@ class WeightChart extends StatelessWidget {
     final morning = spots('morning');
     final evening = spots('evening');
     final weighIn = spots('weigh_in');
-    const eveningColor = Colors.lightBlueAccent;
+    final eveningColor = colors.onSurfaceVariant;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -102,9 +100,8 @@ class WeightChart extends StatelessWidget {
                     getTitlesWidget: (value, meta) => SideTitleWidget(
                       meta: meta,
                       child: Text(
-                        DateFormat('dd.MM').format(
-                          first.add(Duration(days: value.round())),
-                        ),
+                        DateFormat('dd.MM')
+                            .format(first.add(Duration(days: value.round()))),
                         style: Theme.of(context).textTheme.labelSmall,
                       ),
                     ),
@@ -123,7 +120,7 @@ class WeightChart extends StatelessWidget {
                 if (morning.isNotEmpty)
                   LineChartBarData(
                     spots: morning,
-                    color: colors.primary,
+                    color: AppColors.data,
                     barWidth: 3,
                   ),
                 if (weighIn.isNotEmpty) dots('weigh_in', colors.tertiary, 7),
@@ -135,9 +132,10 @@ class WeightChart extends StatelessWidget {
         Wrap(
           spacing: 16,
           children: [
-            _Legend(colors.primary, 'Sabah'),
+            const _Legend(AppColors.data, 'Sabah'),
             _Legend(eveningColor, 'Akşam'),
-            if (target.isNotEmpty) _Legend(colors.secondary, 'Hedef'),
+            if (target.isNotEmpty)
+              _Legend(colors.secondary, 'Hedef', icon: Icons.more_horiz),
             if (camp?.cutStart != null)
               _Legend(colors.tertiary.withValues(alpha: 0.4), 'Kesme dönemi'),
             if (weighIn.isNotEmpty) _Legend(colors.tertiary, 'Resmi tartı'),
@@ -149,16 +147,19 @@ class WeightChart extends StatelessWidget {
 }
 
 class _Legend extends StatelessWidget {
-  const _Legend(this.color, this.label);
+  const _Legend(this.color, this.label, {this.icon = Icons.circle});
 
   final Color color;
   final String label;
+
+  /// Kesikli hedef çizgisinde nokta yerine kesikli simge.
+  final IconData icon;
 
   @override
   Widget build(BuildContext context) => Row(
     mainAxisSize: MainAxisSize.min,
     children: [
-      Icon(Icons.circle, size: 10, color: color),
+      Icon(icon, size: icon == Icons.circle ? 10 : 16, color: color),
       const SizedBox(width: 4),
       Text(label, style: Theme.of(context).textTheme.labelMedium),
     ],

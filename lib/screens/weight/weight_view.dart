@@ -12,6 +12,7 @@ import '../../providers/weight_provider.dart';
 import '../../widgets/async_view.dart';
 import '../../widgets/empty_state.dart';
 import '../../widgets/kg_dialog.dart';
+import '../../widgets/status_tag.dart';
 import 'weight_chart.dart';
 
 /// S19'un gövdesi; hem Kilo sekmesinde hem kamp detayında kullanılır.
@@ -136,25 +137,24 @@ class _WarningCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
+    final (background, foreground) = StatusTone.warning.tag(
+      Theme.of(context).brightness,
+    );
     final reasons = [
       if (warning.overTarget) 'Sabah tartısı günün hedefinin %2 üstünde.',
       if (warning.fastDrop) '7 günde %1,5\'ten fazla düşüş var.',
     ].join(' ');
     return Card(
-      color: colors.errorContainer,
+      color: background,
       child: ListTile(
-        leading: Icon(Icons.warning_amber, color: colors.onErrorContainer),
+        leading: Icon(Icons.warning_amber, color: foreground),
         title: Text(
           isFighter
               ? 'Kilon planın dışında. Antrenörün ve sağlık uzmanınla görüş.'
               : 'Dövüşçünün kilosu planın dışında.',
-          style: TextStyle(color: colors.onErrorContainer),
+          style: TextStyle(color: foreground),
         ),
-        subtitle: Text(
-          reasons,
-          style: TextStyle(color: colors.onErrorContainer),
-        ),
+        subtitle: Text(reasons, style: TextStyle(color: foreground)),
       ),
     );
   }
@@ -183,9 +183,11 @@ class _Summary extends StatelessWidget {
     final now = DateTime.now();
     final days = camp == null || camp.status != 'active'
         ? null
-        : DateTime.utc(camp.endDate.year, camp.endDate.month, camp.endDate.day)
-              .difference(DateTime.utc(now.year, now.month, now.day))
-              .inDays;
+        : DateTime.utc(
+            camp.endDate.year,
+            camp.endDate.month,
+            camp.endDate.day,
+          ).difference(DateTime.utc(now.year, now.month, now.day)).inDays;
 
     final rows = {
       'Güncel kilo': '${formatKg(current.kg)} kg',

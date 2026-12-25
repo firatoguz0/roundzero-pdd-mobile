@@ -15,6 +15,7 @@ import '../../widgets/auth_form_scaffold.dart';
 import '../../widgets/confirm_dialog.dart';
 import '../../widgets/empty_state.dart';
 import '../../widgets/kg_dialog.dart';
+import '../../widgets/status_tag.dart';
 import '../health/camp_health_view.dart';
 import '../opponents/analysis_view.dart';
 import '../sparring/sparring_list_view.dart';
@@ -287,8 +288,8 @@ class _OverviewState extends ConsumerState<_Overview> {
             leading: Icon(
               over > 0 ? Icons.cancel : Icons.check_circle,
               color: over > 0
-                  ? Theme.of(context).colorScheme.error
-                  : Colors.green,
+                  ? StatusTone.danger.color
+                  : StatusTone.success.color,
             ),
             title: Text(
               over > 0

@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:roundzero/core/constants/team_role.dart';
 import 'package:roundzero/core/errors/app_failure.dart';
@@ -1406,10 +1407,26 @@ void main() {
       expect(find.text('Yeni sparring'), findsOneWidget);
     });
 
+    testWidgets('branşlı etiket dar ekranda taşmaz, kesilmez', (tester) async {
+      await open(
+        tester,
+        discipline: 'conditioning',
+        size: const Size(360, 2000),
+      );
+      expect(tester.takeException(), isNull);
+      final label = find.text('Branş Antrenörü · Kondisyon');
+      expect(tester.getRect(label).right, lessThanOrEqualTo(360));
+      expect(
+        tester.renderObject<RenderParagraph>(label).didExceedMaxLines,
+        isFalse,
+      );
+    });
+
     testWidgets('kondisyon antrenörü ana sayfadan antrenman planlar', (
       tester,
     ) async {
       await open(tester, discipline: 'conditioning');
+      expect(find.text('Branş Antrenörü · Kondisyon'), findsOneWidget);
       expect(find.text('Sparring ekle'), findsNothing);
       expect(find.text('Bayraklar'), findsOneWidget);
       expect(find.text('Ağrı ve sakatlık haritası'), findsNothing);

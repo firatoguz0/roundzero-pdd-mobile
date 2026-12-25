@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../models/dashboard.dart';
-import 'status_tag.dart';
+import '../../../widgets/status_tag.dart';
 
 /// Bitmeyen maç planı: solda maça kalan gün (14 gün ve altı kırmızı), yanda
 /// dövüşçü, rakip ve "N/M raunt yazıldı" ile raunt başına bir parça.
@@ -26,7 +26,7 @@ class DraftPlanRow extends StatelessWidget {
     final days = daysUntil(draft.fightDate, today);
     final urgent = item.isUrgent(today);
     final (background, foreground) = urgent
-        ? StatusTone.danger.tag(Theme.of(context).brightness)
+        ? StatusTone.warning.tag(Theme.of(context).brightness)
         : (colors.surfaceContainerHighest, colors.onSurface);
 
     return InkWell(

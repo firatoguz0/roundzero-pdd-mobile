@@ -24,4 +24,4 @@
 | FR-38 | (okuma) | S08, S32 | 11 | T-28 | reports, report_pdf, pdf_saver | Yapıldı |
 | FR-36, 37 | fight_camps, weight_targets, weight_logs | S17, S18, S19 | 05, 06 | T-24…26, SEC-25, SEC-26 | camps, camp_detail, weight | Yapıldı |
 
-Bir gereksinime değil bütün uygulamaya bakan testler: `async_view` (yükleniyor, hata, boş), `route_access` (rolün açabildiği ekranlar), `repository_order` (sıralama yönü), `models`, `brand_logo`.
+Bir gereksinime değil bütün uygulamaya bakan testler: `async_view` (yükleniyor, hata, boş), `route_access` (rolün açabildiği ekranlar), `repository_order` (sıralama yönü), `models`, `brand_logo`, `color_language` (renk dili, T-32).

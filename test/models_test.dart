@@ -35,6 +35,22 @@ void main() {
   });
 
   group('Membership', () {
+    test('etikette rol ve varsa branş yazar', () {
+      Membership of(TeamRole role, [String? discipline]) => Membership(
+        id: 'm',
+        teamId: 't',
+        teamName: 'T',
+        role: role,
+        discipline: discipline,
+      );
+      expect(
+        of(TeamRole.assistantCoach, 'conditioning').roleLabel,
+        'Branş Antrenörü · Kondisyon',
+      );
+      expect(of(TeamRole.assistantCoach).roleLabel, 'Branş Antrenörü');
+      expect(of(TeamRole.fighter).roleLabel, 'Dövüşçü');
+    });
+
     test('team_members satırından okunur', () {
       final membership = Membership.tryFromJson({
         'id': 'm1',
@@ -73,8 +89,12 @@ void main() {
 
   test('Permissions satırlardan kurulur', () {
     final permissions = Permissions.fromRows([
-      {'permissions': {'module': 'weight', 'action': 'read'}},
-      {'permissions': {'module': 'weight', 'action': 'create'}},
+      {
+        'permissions': {'module': 'weight', 'action': 'read'},
+      },
+      {
+        'permissions': {'module': 'weight', 'action': 'create'},
+      },
       {'permissions': null},
     ]);
     expect(permissions.can('weight', 'read'), isTrue);
@@ -95,12 +115,15 @@ void main() {
   group('AppFailure — kimlik doğrulama hataları', () {
     test('yanlış giriş hesabın varlığını belli etmez', () {
       expect(
-        AppFailure.from(const AuthApiException('x', code: 'invalid_credentials')).message,
+        AppFailure.from(
+          const AuthApiException('x', code: 'invalid_credentials'),
+        ).message,
         'E-posta veya şifre hatalı.',
       );
       // Eski sunucular kod yerine yalnız mesaj döner.
       expect(
-        AppFailure.from(const AuthApiException('Invalid login credentials')).message,
+        AppFailure.from(const AuthApiException('Invalid login credentials'))
+            .message,
         'E-posta veya şifre hatalı.',
       );
     });
