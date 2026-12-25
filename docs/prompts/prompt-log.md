@@ -35,6 +35,7 @@ Her çalıştırmadan sonra bir satır ekle. Prompt metni değişirse sürümün
 | 2026-12-25 | 07 training-sparring, sparring antrenman türü değil | v5 | Claude Code / Opus 5.6 | 422 test, analyze temiz; `rls_test.sql` 226/226 | `0024` SQL Editor'den yüklendi | 06, 08 (SEC-29, T-33), modules/training-sparring | `c3b9ffe` |
 | 2026-12-25 | 07 training-sparring, raunt sparring günü girilir; 03 authentication, Ayarlar'da şifre değiştirme | v5 | Claude Code / Opus 5.6 | 429 test, analyze temiz; `rls_test.sql` 234/234 | `0025` SQL Editor'den yüklendi | 02 (FR-03, BR-17), 05, 06, 07, 08 (SEC-39, T-34, T-35), 09, modules/training-sparring, user-management | `dbb1d39` |
 | 2026-12-26 | Geri dönüş (prompt dosyası yok; `05` "Geri dönüş") | - | Claude Code / Opus 5.6 | 440 test, analyze temiz | - | 05, 07, 08 (T-36), 09 | `3620aac` |
+| 2026-12-26 | 12 testing (1) gereksinim denetimi | v2 | Claude Code / Opus 5.6 | 440 test, analyze temiz; 36 gereksinim: 30 geçti, 1 kaldı, 5 test edilmedi | - | 07 |  |
 
 ## Çalıştırma notları
 Her prompt'un etkisi, sonradan istenenler ve düzeltmeler.
@@ -194,6 +195,10 @@ Parçalar: (a) antrenman S22/S23, (b) sparring S24/S25.
 - (geri dönüş) Sorun: düğmeler sayfaları `go` ile açtığı için geri oku çıkmıyor ya da gelinen sayfaya değil listeye dönüyordu. Üretilen: sayfa açan geçişler `push`; `back_navigation.dart` (`tabLeading`: sekmesi olmayan ekranda ok, `pageCloser`: kaydettikten sonra kapatma); `back_navigation_test.dart` (11 test; biri alt sayfanın `go` ile açılmasını yasaklar). Bildirimden açılanlar `go` ile kalır: menü dışından `push` uygulamayı çökertiyor.
 - `dashboard_test.dart`: iki testin verisi günün tarihine bağlıydı, sabit tarihe alındı.
 - (Ayarlar) Düğme sırası: Çıkış yap, Şifre değiştir, takımdan ayrıl, Hesabı sil.
+
+## Adım 13 — testing (26.12.2026)
+- (1) Üretilen: `07` her gereksinim için ayrı satır, durum ve kanıtla; `DURUM.md` "Adım 13" bölümünde fark listesi. Kod, test ve SQL değişmedi.
+- Ölçüt: sahte depoyla çalışan arayüz testi sunucudaki kuralın kanıtı sayılmadı; bu yüzden beş gereksinim "test edilmedi" kaldı.
 
 ## Doküman değişiklikleri
 | Tarih | Değişiklik |

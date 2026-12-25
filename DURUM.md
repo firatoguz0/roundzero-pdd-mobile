@@ -70,7 +70,7 @@ Kamp detayındaki Antrenman ve Sparring sekmeleri dövüşçünün tüm kayıtla
 - (f2) Fizyoterapist ve kondisyoner ayrımı, uygulama: **commit `32f134f`, 390 test geçti, analyze temiz (24.12.2026). Yeni migration veya paket yok.** Rol adı "Fizyoterapist"; S11'de "Kondisyon" branşı; `plannableTypes` (Fizyo boş, kondisyon antrenörü üç tür); `/training/new` yalnız Baş ve Branş Antrenörüne açık; kondisyon antrenörünün ana sayfasında "Antrenman planla".
 
 ## Sıradaki adım
-**Buradan devam:** Adım 13 (`docs/prompts/testing.md`).
+**Buradan devam:** Adım 13, parça 2 (`docs/prompts/testing.md`).
 
 Genel görsel elden geçirme, sıra (karar 25.12.2026):
 1. Logo parça 1, yandan sıfır (Android ve iPhone simgesi ve açılışı, S01, S02, S03): **tamamlandı, commit `bc5b15d`, 395 test geçti, analyze temiz (25.12.2026). Yeni migration veya paket yok.** `lib/widgets/brand_logo.dart`; Android `ic_launcher_foreground.xml` ve `values-v31`; iPhone PNG'leri.
@@ -86,11 +86,27 @@ Sonra gelenler, sırayla; her parçaya başlamadan kullanıcı onayı alınır:
 4. Sparring antrenman türü değildir (karar 25.12.2026; 3. maddenin yerine): Baş ve Branş Antrenörü yalnız "Sparring ekle" ile oluşturur, antrenman planında kimseye çıkmaz; plandaki bayrak uyarısı bu yüzden kaldırıldı. Eski sparring planları görünür ve iptal edilebilir. **422 test geçti, analyze temiz; yerel PostgreSQL 18'de 226/226. `0024` Supabase'e yüklendi, `rls_test.sql` 226/226 (25.12.2026).** `0024_sparring_not_training.sql`; yeni paket yok. Commit `c3b9ffe`.
 5. Raunt, sparring günü gelmeden girilemez; raundu girilmiş sparring ileri tarihe taşınamaz (BR-17, karar 25.12.2026). Ayarlar'a "Şifre değiştir" eklendi (FR-03): mevcut şifre sorulur. **429 test geçti, analyze temiz; yerel PostgreSQL 18'de 234/234. `0025` Supabase'e yüklendi, `rls_test.sql` 234/234 (25.12.2026).** `0025_round_after_sparring_day.sql`, `change_password_screen.dart`; yeni paket yok. Commit `dbb1d39`.
 6. Geri dönüş (karar 26.12.2026, `05` "Geri dönüş"): düğmeyle açılan sayfada geri oku gelinen sayfaya döner; kaydedince forma dönülmez. **440 test geçti, analyze temiz (26.12.2026). Yeni migration veya paket yok.** `lib/core/router/back_navigation.dart`, `test/back_navigation_test.dart`. Commit `3620aac`.
-7. Adım 13: testler ve bağımsız inceleme (`docs/prompts/testing.md`). Fark listesine: `sparring_sessions.training_session_id` veritabanında ve dokümanda var, uygulama kullanmıyor. Test verisindeki sabit tarihler gözden geçirilsin: `dashboard_test.dart`'ta iki test gün dönünce bozuldu (düzeltildi).
+7. Adım 13: testler ve bağımsız inceleme (`docs/prompts/testing.md`); ayrıntı aşağıdaki "Adım 13" bölümünde.
 
 Emülatörde denenecek (f2): Fizyoterapistte "Plan ekle" düğmesinin olmaması.
 
 Biten: adım 1–11 ve adım 12 (a)–(f). Hepsi commit edildi ve GitHub'da (`ef60773`).
+
+## Adım 13 — test ve doğrulama (`docs/prompts/testing.md`; dört parça, her parça ayrı onayla)
+- (1) Gereksinim denetimi: **tamamlandı (26.12.2026). 440 test geçti, analyze temiz; kod ve veritabanı değişmedi.** 36 gereksinim: 30 geçti, 1 kaldı (FR-23), 5 test edilmedi (FR-03, FR-07, FR-08, FR-13, FR-22). Durumlar ve eksik parçalar `docs/07`'de.
+- (2) 360 dp ve 430 dp taşma denetimi
+- (3) `docs/01` senaryosunun uçtan uca testi (`integration_test/` henüz yok)
+- (4) Bağımsız inceleme (`CLAUDE.md`)
+
+### Fark listesi (26.12.2026; hiçbiri düzeltilmedi, kararı kullanıcı verir)
+Test edilmeyen gereksinimlerin eksikleri `docs/07`'dedir.
+- [ ] S14 ve S15'te bayrak görünmüyor; `modules/fight-camp.md` istiyor (FR-23)
+- [ ] Alt menüdeki bir sekmedeyken telefonun geri hareketi uygulamayı kapatıyor. Öneri: önce Ana Sayfa'ya dönsün, yalnız Ana Sayfa'dan çıkılsın
+- [ ] Branş Antrenörü ana sayfasındaki "Son sparringler" henüz yapılmamış ileri tarihli sparringi de "Raunt girilmemiş" diye gösteriyor
+- [ ] Kullanılmayanlar: kampın "Planlı" durumu hiç oluşmuyor; `sparring_sessions.training_session_id` uygulamada yok
+- [ ] Parça 4'te bakılacak: `guard_sparring` ve `check_camp_overlap` RLS'ten önce çalışıyor (adım 9 notu); `oa_upd` `author_id` ve `fight_id` değişmesini engellemiyor (adım 10 notu)
+- [ ] Testler: sabit tarihler gün geçince bozulabilir (yaklaşık 190 yer); S24 tarih aralığı süzgeci, rekorun artması, NFR-07 ve NFR-09 denetlenmedi
+- [ ] Dokümanda eski veya eksik: `04` (`is_head_coach`), `05` (S20 yetkisi, "[Fizyo]" etiketi), `06` ("henüz çalıştırılmadı" notu), `09` §5 (`/new` rotaları), `modules/weight-cut.md` (akşam tartısının rengi gri), `modules/notification.md` (yinelenen satır, eski "adım 2" ifadesi)
 
 ## Adım 4 parçaları
 `docs/prompts/user-management.md` — takım, davet, profil (S05, S07, S08, S10–S12). **Parçalara bölündü** (karar 15.12.2026). Her parça (a, b, c, d) bitince commit + push (karar 16.12.2026):
