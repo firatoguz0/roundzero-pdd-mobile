@@ -31,7 +31,7 @@ Her çalıştırmadan sonra bir satır ekle. Prompt metni değişirse sürümün
 | 2026-12-25 | Logo ve yumruk (prompt dosyası yok; `05` "Logo") | - | Claude Code / Opus 5.6 | 414 test, analyze temiz | - | 05, modules/training-sparring | `bc5b15d`, `6ee021c` |
 | 2026-12-25 | Renk dili (prompt dosyası yok; `05` "Renk dili") | - | Claude Code / Opus 5.6 | 422 test, analyze temiz | - | 05, 07, 08 (T-32), modules/dashboard | `2d43810` |
 | 2026-12-25 | 07 training-sparring, "Kondisyon" branşının kaldırılması | v5 | Claude Code / Opus 5.6 | 420 test, analyze temiz; `rls_test.sql` 221/221 | `0022` SQL Editor'den yüklendi | 01, 04, 05, 06, 08 (SEC-29), modules/dashboard, role-management, training-sparring | `9539404` |
-| 2026-12-25 | 07 training-sparring, sparring planı yalnız Baş Antrenörde; planda bayrak uyarısı | v5 | Claude Code / Opus 5.6 | 421 test, analyze temiz; `rls_test.sql` 224/224 | `0023` SQL Editor'den yüklendi | 06, 07, 08 (SEC-29, T-33), modules/training-sparring | |
+| 2026-12-25 | 07 training-sparring, sparring planı yalnız Baş Antrenörde; planda bayrak uyarısı | v5 | Claude Code / Opus 5.6 | 421 test, analyze temiz; `rls_test.sql` 224/224 | `0023` SQL Editor'den yüklendi | 06, 07, 08 (SEC-29, T-33), modules/training-sparring | `922d6c5` |
 
 ## Çalıştırma notları
 Her prompt'un etkisi, sonradan istenenler ve düzeltmeler.
