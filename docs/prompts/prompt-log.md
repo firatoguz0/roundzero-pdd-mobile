@@ -33,7 +33,7 @@ Her çalıştırmadan sonra bir satır ekle. Prompt metni değişirse sürümün
 | 2026-12-25 | 07 training-sparring, "Kondisyon" branşının kaldırılması | v5 | Claude Code / Opus 5.6 | 420 test, analyze temiz; `rls_test.sql` 221/221 | `0022` SQL Editor'den yüklendi | 01, 04, 05, 06, 08 (SEC-29), modules/dashboard, role-management, training-sparring | `9539404` |
 | 2026-12-25 | 07 training-sparring, sparring planı yalnız Baş Antrenörde; planda bayrak uyarısı | v5 | Claude Code / Opus 5.6 | 421 test, analyze temiz; `rls_test.sql` 224/224 | `0023` SQL Editor'den yüklendi | 06, 07, 08 (SEC-29, T-33), modules/training-sparring | `922d6c5` |
 | 2026-12-25 | 07 training-sparring, sparring antrenman türü değil | v5 | Claude Code / Opus 5.6 | 422 test, analyze temiz; `rls_test.sql` 226/226 | `0024` SQL Editor'den yüklendi | 06, 08 (SEC-29, T-33), modules/training-sparring | `c3b9ffe` |
-| 2026-12-25 | 07 training-sparring, raunt sparring günü girilir; 03 authentication, Ayarlar'da şifre değiştirme | v5 | Claude Code / Opus 5.6 | 429 test, analyze temiz; `rls_test.sql` 234/234 | `0025` SQL Editor'den yüklendi | 02 (FR-03, BR-17), 05, 06, 07, 08 (SEC-39, T-34, T-35), 09, modules/training-sparring, user-management | - |
+| 2026-12-25 | 07 training-sparring, raunt sparring günü girilir; 03 authentication, Ayarlar'da şifre değiştirme | v5 | Claude Code / Opus 5.6 | 429 test, analyze temiz; `rls_test.sql` 234/234 | `0025` SQL Editor'den yüklendi | 02 (FR-03, BR-17), 05, 06, 07, 08 (SEC-39, T-34, T-35), 09, modules/training-sparring, user-management | `dbb1d39` |
 
 ## Çalıştırma notları
 Her prompt'un etkisi, sonradan istenenler ve düzeltmeler.
