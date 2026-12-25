@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 
 import '../../core/errors/app_failure.dart';
 import '../../models/fight_camp.dart' show formatDate;
+import '../../core/router/back_navigation.dart';
 import '../../models/fighter.dart';
 import '../../models/pain_report.dart' show canWriteRestriction;
 import '../../models/sparring.dart';
@@ -126,7 +126,7 @@ class _RestrictionFormState extends ConsumerState<_RestrictionForm> {
     final note = _note.text.trim();
     setState(() => _busy = true);
     final messenger = ScaffoldMessenger.of(context);
-    final router = GoRouter.of(context);
+    final close = pageCloser(context, '/health/restrictions');
     try {
       await ref
           .read(healthActionsProvider)
@@ -139,7 +139,7 @@ class _RestrictionFormState extends ConsumerState<_RestrictionForm> {
             publicNote: note.isEmpty ? null : note,
           );
       messenger.showSnackBar(const SnackBar(content: Text('Bayrak eklendi')));
-      router.canPop() ? router.pop() : router.go('/health/restrictions');
+      close();
     } catch (error) {
       // Form korunur (NFR-08); tekrar "Kaydet" denenebilir.
       if (mounted) setState(() => _error = AppFailure.from(error).message);

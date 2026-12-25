@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
 import '../../core/constants/team_role.dart';
 import '../../core/errors/app_failure.dart';
 import '../../models/fight_camp.dart' show formatDate;
+import '../../core/router/back_navigation.dart';
 import '../../models/training_session.dart';
 import '../../providers/fighter_provider.dart';
 import '../../providers/team_provider.dart';
@@ -165,14 +165,14 @@ class _TrainingPlanFormState extends ConsumerState<TrainingPlanForm> {
       _error = null;
     });
     final messenger = ScaffoldMessenger.of(context);
-    final router = GoRouter.of(context);
+    final close = pageCloser(context, '/training');
     final actions = ref.read(trainingActionsProvider);
     try {
       final session = _session;
       if (session == null) {
         await actions.create(plan);
         messenger.showSnackBar(const SnackBar(content: Text('Plan eklendi')));
-        router.canPop() ? router.pop() : router.go('/training');
+        close();
       } else {
         await actions.updatePlan(session, plan);
         messenger.showSnackBar(const SnackBar(content: Text('Kaydedildi')));

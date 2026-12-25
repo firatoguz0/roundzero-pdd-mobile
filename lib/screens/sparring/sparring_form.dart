@@ -121,7 +121,8 @@ class _SparringPlanFormState extends ConsumerState<SparringPlanForm> {
         final id = await actions.create(plan);
         messenger.showSnackBar(const SnackBar(content: Text('Kayıt eklendi')));
         // Raunt eklemek için doğrudan kayda gidilir.
-        router.go('/sparring/$id');
+        // Geri basınca boş forma değil, formdan önceki sayfaya dönülür.
+        router.pushReplacement('/sparring/$id');
       } else {
         await actions.update(session, plan);
         messenger.showSnackBar(const SnackBar(content: Text('Kaydedildi')));

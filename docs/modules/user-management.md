@@ -22,7 +22,7 @@ Kayıt, giriş, oturum, profil ve hesap silme. (FR-01…04, FR-10, FR-33)
 | S03 Kayıt | Ad soyad, e-posta, şifre (2 kez), açık rıza kutusu (işaretsiz gelir, zorunlu) | Hatalar alanın altında |
 | S04 Şifre sıfırlama | E-posta gir; bağlantı gelince yeni şifre belirle | Her durumda aynı "E-posta gönderildi" mesajı |
 | S07 Profil | Ad, telefon; dövüşçüde sıklet, boy, reach, duruş, rekor | İskelet, hata, kaydedildi bildirimi |
-| S08 Ayarlar | Tema, şifre değiştir (mevcut şifre, yeni şifre 2 kez), çıkış, takımdan ayrıl, hesabı sil (iki adımlı onay) | İşlem sürerken butonlar kilitli |
+| S08 Ayarlar | Tema, çıkış, şifre değiştir (mevcut şifre, yeni şifre 2 kez), takımdan ayrıl, hesabı sil (iki adımlı onay) | İşlem sürerken butonlar kilitli |
 
 ## 5. Kullanıcı işlemleri ve iş kuralları
 - Kayıtta açık rıza zorunlu; zamanı `health_consent_at` alanına yazılır. Zorunluluk yalnız arayüzde değil veritabanındadır: `handle_new_user` rıza `true` değilse hesabı oluşturmaz (migration `0005`).

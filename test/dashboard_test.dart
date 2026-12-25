@@ -99,13 +99,11 @@ Map<String, List<WeightLog>> _overTarget(String fighterId) => {
 /// Bugünün tarihli sabah tartısı (ana sayfa gerçek saati kullanır).
 WeightLog _morningToday(double kg) {
   final now = DateTime.now();
-  return WeightLog(
-    id: 'today',
-    date: DateTime(now.year, now.month, now.day),
-    period: 'morning',
-    kg: kg,
-  );
+  return _morningOn(DateTime(now.year, now.month, now.day), kg);
 }
+
+WeightLog _morningOn(DateTime day, double kg) =>
+    WeightLog(id: '$day', date: day, period: 'morning', kg: kg);
 
 DateTime _todayAt(int hour) {
   final now = DateTime.now();
@@ -932,7 +930,7 @@ void main() {
         mornings: {
           ..._overTarget('u1'),
           // Hedefte: uyarı yok.
-          'u2': [_morningToday(75)],
+          'u2': [_morningOn(_today, 75)],
           // Kampı yok: uyarı hesaplanmaz.
           ..._overTarget('u3'),
         },
@@ -944,13 +942,8 @@ void main() {
 
     test('weightAlerts: hızlı düşüşte son 7 gün ve düşen kg', () {
       WeightLog daysAgo(int days, double kg) {
-        final t = _morningToday(kg).date;
-        return WeightLog(
-          id: '$days',
-          date: DateTime(t.year, t.month, t.day - days),
-          period: 'morning',
-          kg: kg,
-        );
+        final day = DateTime(_today.year, _today.month, _today.day - days);
+        return _morningOn(day, kg);
       }
 
       final alert = weightAlerts(

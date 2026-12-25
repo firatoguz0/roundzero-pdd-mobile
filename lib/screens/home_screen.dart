@@ -102,7 +102,7 @@ class HomeScreen extends ConsumerWidget {
                   children: [
                     Expanded(
                       child: FilledButton.icon(
-                        onPressed: () => context.go('/camps/edit'),
+                        onPressed: () => context.push('/camps/edit'),
                         icon: const Icon(Icons.add),
                         label: const Text('Kamp aç'),
                       ),
@@ -110,7 +110,7 @@ class HomeScreen extends ConsumerWidget {
                     const SizedBox(width: 12),
                     Expanded(
                       child: OutlinedButton.icon(
-                        onPressed: () => context.go('/team/invites'),
+                        onPressed: () => context.push('/team/invites'),
                         icon: const Icon(Icons.vpn_key_outlined),
                         label: const Text('Davet kodu'),
                       ),
@@ -123,7 +123,7 @@ class HomeScreen extends ConsumerWidget {
                     if (showHealth)
                       Expanded(
                         child: OutlinedButton.icon(
-                          onPressed: () => context.go(AppTab.health.path),
+                          onPressed: () => context.push(AppTab.health.path),
                           icon: Icon(AppTab.health.icon),
                           label: Text(AppTab.health.label),
                         ),
@@ -132,7 +132,7 @@ class HomeScreen extends ConsumerWidget {
                     if (showOpponents)
                       Expanded(
                         child: OutlinedButton.icon(
-                          onPressed: () => context.go(AppTab.opponents.path),
+                          onPressed: () => context.push(AppTab.opponents.path),
                           icon: Icon(AppTab.opponents.icon),
                           label: Text(AppTab.opponents.label),
                         ),
@@ -154,7 +154,7 @@ class HomeScreen extends ConsumerWidget {
                     const SizedBox(width: 12),
                     Expanded(
                       child: OutlinedButton.icon(
-                        onPressed: () => context.go('/health/injuries/new'),
+                        onPressed: () => context.push('/health/injuries/new'),
                         icon: const Icon(Icons.healing),
                         label: const Text('Sakatlık ekle'),
                       ),
@@ -168,7 +168,7 @@ class HomeScreen extends ConsumerWidget {
                     Expanded(
                       flex: 7,
                       child: FilledButton.icon(
-                        onPressed: () => context.go('/sparring/new'),
+                        onPressed: () => context.push('/sparring/new'),
                         icon: const Icon(Icons.add),
                         label: const Text('Sparring ekle'),
                       ),
@@ -186,7 +186,7 @@ class HomeScreen extends ConsumerWidget {
                 ),
               if (showHealth && role != TeamRole.headCoach)
                 OutlinedButton.icon(
-                  onPressed: () => context.go(AppTab.health.path),
+                  onPressed: () => context.push(AppTab.health.path),
                   icon: Icon(AppTab.health.icon),
                   label: Text(AppTab.health.label),
                 ),
@@ -198,7 +198,7 @@ class HomeScreen extends ConsumerWidget {
                 ),
               if (showOpponents && role != TeamRole.headCoach)
                 OutlinedButton.icon(
-                  onPressed: () => context.go(AppTab.opponents.path),
+                  onPressed: () => context.push(AppTab.opponents.path),
                   icon: Icon(AppTab.opponents.icon),
                   label: Text(AppTab.opponents.label),
                 ),

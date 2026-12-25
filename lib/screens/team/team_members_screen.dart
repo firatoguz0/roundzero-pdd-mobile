@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/constants/team_role.dart';
+import '../../core/router/back_navigation.dart';
 import '../../models/team_member.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/team_provider.dart';
@@ -32,17 +33,14 @@ class TeamMembersScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(
-        // Alt menüde "Takım" sekmesi olmayan roller ana sayfaya buradan döner.
-        leading: team.role.tabs.contains(AppTab.team)
-            ? null
-            : BackButton(onPressed: () => context.go('/home')),
+        leading: tabLeading(context, team.role, AppTab.team),
         title: const Text('Takım ve üyeler'),
         actions: [
           if (canInvite)
             IconButton(
               tooltip: 'Davet kodları',
               icon: const Icon(Icons.person_add_alt),
-              onPressed: () => context.go('/team/invites'),
+              onPressed: () => context.push('/team/invites'),
             ),
         ],
       ),
@@ -79,7 +77,7 @@ class TeamMembersScreen extends ConsumerWidget {
                             ? const Icon(Icons.chevron_right)
                             : null,
                         onTap: canManage
-                            ? () => context.go('/team/members/${member.id}')
+                            ? () => context.push('/team/members/${member.id}')
                             : null,
                       ),
                     ),
@@ -92,7 +90,7 @@ class TeamMembersScreen extends ConsumerWidget {
                 ),
                 const SizedBox(height: 12),
                 FilledButton(
-                  onPressed: () => context.go('/team/invites'),
+                  onPressed: () => context.push('/team/invites'),
                   child: const Text('Davet kodu üret'),
                 ),
               ],

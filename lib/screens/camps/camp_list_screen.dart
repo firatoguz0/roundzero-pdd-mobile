@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/constants/team_role.dart';
+import '../../core/router/back_navigation.dart';
 import '../../models/fight_camp.dart';
 import '../../providers/camp_provider.dart';
 import '../../providers/fighter_provider.dart';
@@ -38,11 +39,14 @@ class _CampListScreenState extends ConsumerState<CampListScreen> {
     };
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Dövüş kampları')),
+      appBar: AppBar(
+        leading: tabLeading(context, team.role, AppTab.camps),
+        title: const Text('Dövüş kampları'),
+      ),
       floatingActionButton: canCreate
           ? FloatingActionButton.extended(
               heroTag: null,
-              onPressed: () => context.go('/camps/edit'),
+              onPressed: () => context.push('/camps/edit'),
               icon: const Icon(Icons.add),
               label: const Text('Kamp aç'),
             )
@@ -95,7 +99,7 @@ class _CampListScreenState extends ConsumerState<CampListScreen> {
                               ].join(' · '),
                             ),
                             trailing: const Icon(Icons.chevron_right),
-                            onTap: () => context.go('/camps/${camp.id}'),
+                            onTap: () => context.push('/camps/${camp.id}'),
                           ),
                         ),
                       if (page.moreError != null)

@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../core/constants/team_role.dart';
 import '../../core/errors/app_failure.dart';
 import '../../models/fight_camp.dart' show formatDate;
+import '../../core/router/back_navigation.dart';
 import '../../models/pain_report.dart';
 import '../../providers/fighter_provider.dart';
 import '../../providers/health_provider.dart';
@@ -36,8 +37,8 @@ class HealthScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final team = ref.watch(activeTeamProvider).value;
-    final appBar = AppBar(title: const Text('Sağlık'));
-    if (team == null) return Scaffold(appBar: appBar);
+    const title = Text('Sağlık');
+    if (team == null) return Scaffold(appBar: AppBar(title: title));
     final isFighter = team.role == TeamRole.fighter;
     final canReview = canReviewPain(team.role);
 
@@ -52,7 +53,10 @@ class HealthScreen extends ConsumerWidget {
     final reports = painReportsProvider(team.teamId);
 
     return Scaffold(
-      appBar: appBar,
+      appBar: AppBar(
+        leading: tabLeading(context, team.role, AppTab.health),
+        title: title,
+      ),
       floatingActionButton: isFighter
           ? FloatingActionButton.extended(
               heroTag: null,

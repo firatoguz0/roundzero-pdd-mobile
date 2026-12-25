@@ -121,7 +121,7 @@ class _FighterSearchState extends ConsumerState<_FighterSearch> {
                           ]),
                           trailing: const Icon(Icons.chevron_right),
                           onTap: () =>
-                              context.go('/fighters/${fighter.userId}'),
+                              context.push('/fighters/${fighter.userId}'),
                         ),
                       ),
                     if (found.length > _visible)

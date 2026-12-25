@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 
 import '../../core/constants/team_role.dart';
 import '../../core/errors/app_failure.dart';
+import '../../core/router/back_navigation.dart';
 import '../../models/daily_entry.dart';
 import '../../models/fight_camp.dart';
 import '../../providers/auth_provider.dart';
@@ -109,7 +109,7 @@ class _DailyFormState extends ConsumerState<_DailyForm> {
     final note = _note.text.trim();
     setState(() => _busy = true);
     final messenger = ScaffoldMessenger.of(context);
-    final router = GoRouter.of(context);
+    final close = pageCloser(context, '/home');
     try {
       await ref
           .read(dailyActionsProvider)
@@ -126,7 +126,7 @@ class _DailyFormState extends ConsumerState<_DailyForm> {
             ),
           );
       messenger.showSnackBar(const SnackBar(content: Text('Kaydedildi')));
-      router.canPop() ? router.pop() : router.go('/home');
+      close();
     } catch (error) {
       // Form korunur (NFR-08); tekrar "Kaydet" denebilir.
       if (mounted) setState(() => _error = AppFailure.from(error).message);

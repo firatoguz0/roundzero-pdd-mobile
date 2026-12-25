@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 
 import '../../core/errors/app_failure.dart';
+import '../../core/router/back_navigation.dart';
 import '../../core/validators.dart';
 import '../../models/fighter_profile.dart';
 import '../../models/opponent.dart';
@@ -77,9 +77,7 @@ class OpponentDetailScreen extends ConsumerWidget {
     }
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text(id == null ? 'Yeni rakip' : 'Rakip detayı'),
-      ),
+      appBar: AppBar(title: Text(id == null ? 'Yeni rakip' : 'Rakip detayı')),
       body: body,
     );
   }
@@ -165,11 +163,11 @@ class _OpponentFormState extends ConsumerState<_OpponentForm> {
       _error = null;
     });
     final messenger = ScaffoldMessenger.of(context);
-    final router = GoRouter.of(context);
+    final close = pageCloser(context, '/opponents');
     try {
       await action();
       messenger.showSnackBar(SnackBar(content: Text(done)));
-      router.go('/opponents');
+      close();
     } catch (error) {
       if (mounted) setState(() => _error = AppFailure.from(error).message);
     } finally {

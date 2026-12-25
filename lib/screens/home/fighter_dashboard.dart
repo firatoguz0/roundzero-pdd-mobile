@@ -66,7 +66,7 @@ class FighterDashboard extends ConsumerWidget {
           _WeekCard(fighter: fighter),
           gap,
           OutlinedButton.icon(
-            onPressed: () => context.go(AppTab.health.path),
+            onPressed: () => context.push(AppTab.health.path),
             icon: Icon(AppTab.health.icon),
             label: const Text('Sağlığım'),
           ),
@@ -157,7 +157,7 @@ class _CampSection extends ConsumerWidget {
           onRetry: () => ref.invalidate(provider),
           onTap: value.value == null
               ? null
-              : () => context.go('/camps/${value.value!.id}'),
+              : () => context.push('/camps/${value.value!.id}'),
           data: (camp) {
             final days = daysUntil(camp!.fightDate, DateTime.now());
             final headline = days > 0

@@ -41,6 +41,7 @@ Takım A: baş, branş, fizyo, dövüşçü1, dövüşçü2. Takım B: baş, dö
 | T-33 | Baş ve Branş Antrenörü "Antrenman planla" formunu açar | "Tür" listesinde Sparring yok |
 | T-34 | Antrenör yarına sparring ekler ve açar; rauntlu bir sparringin tarihini değiştirir | "Raunt ekle" yok, rauntların sparring günü girileceği yazar, kayıt düzenlenir; rauntlu kayıtta ileri günler seçilemez |
 | T-35 | Ayarlar'dan şifre değiştir: önce yanlış, sonra doğru mevcut şifre; çıkıp yeni şifreyle gir | "Mevcut şifre hatalı"; değişti bildirimi; giriş başarılı |
+| T-36 | Dört rolde dövüşçü detayı, kamp detayı ve ana sayfadaki düğmelerle sayfa açılır, geri okuna basılır | Her sayfada ok var ve gelinen sayfaya döner; kaydettikten sonra geri basınca forma dönülmez |
 
 ## Güvenlik testleri (zorunlu, arayüzsüz)
 | ID | Deneme | Beklenen |

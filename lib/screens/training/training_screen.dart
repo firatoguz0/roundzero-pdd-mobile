@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/constants/team_role.dart';
+import '../../core/router/back_navigation.dart';
 import '../../providers/team_provider.dart';
 import 'training_week_view.dart';
 
@@ -14,10 +16,13 @@ class TrainingScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final team = ref.watch(activeTeamProvider).value;
-    final appBar = AppBar(title: const Text('Antrenman takvimi'));
-    if (team == null) return Scaffold(appBar: appBar);
+    const title = Text('Antrenman takvimi');
+    if (team == null) return Scaffold(appBar: AppBar(title: title));
     return Scaffold(
-      appBar: appBar,
+      appBar: AppBar(
+        leading: tabLeading(context, team.role, AppTab.training),
+        title: title,
+      ),
       body: TrainingWeekView(
         // Takım veya dövüşçü değişince hafta baştan başlar.
         key: ValueKey('${team.teamId}-$fighterId'),

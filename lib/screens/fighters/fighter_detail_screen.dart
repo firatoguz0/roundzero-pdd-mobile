@@ -78,7 +78,7 @@ class FighterDetailScreen extends ConsumerWidget {
         Text(fighter.fullName, style: Theme.of(context).textTheme.titleLarge),
         camp,
         OutlinedButton.icon(
-          onPressed: () => context.go('/training?fighter=${fighter.userId}'),
+          onPressed: () => context.push('/training?fighter=${fighter.userId}'),
           icon: const Icon(Icons.fitness_center),
           label: const Text('Antrenmanlar'),
         ),
@@ -89,7 +89,8 @@ class FighterDetailScreen extends ConsumerWidget {
         ),
         if (sparring)
           OutlinedButton.icon(
-            onPressed: () => context.go('/sparring?fighter=${fighter.userId}'),
+            onPressed: () =>
+                context.push('/sparring?fighter=${fighter.userId}'),
             icon: const Icon(Icons.sports_kabaddi),
             label: const Text('Sparring'),
           ),
@@ -141,7 +142,7 @@ class _ActiveCamp extends ConsumerWidget {
                         const SizedBox(height: 8),
                         FilledButton(
                           onPressed: () =>
-                              context.go('/camps/edit?fighter=$fighterId'),
+                              context.push('/camps/edit?fighter=$fighterId'),
                           child: const Text('Kamp aç'),
                         ),
                       ],
@@ -158,7 +159,7 @@ class _ActiveCamp extends ConsumerWidget {
                         ].join(' · '),
                       ),
                       trailing: const Icon(Icons.chevron_right),
-                      onTap: () => context.go('/camps/${camp.id}'),
+                      onTap: () => context.push('/camps/${camp.id}'),
                     ),
                   ),
           ),

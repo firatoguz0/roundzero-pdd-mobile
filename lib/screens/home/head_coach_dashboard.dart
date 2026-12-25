@@ -85,7 +85,7 @@ class HeadCoachDashboard extends ConsumerWidget {
             rowBuilder: (context, fight) => UpcomingFightRow(
               fight: fight,
               today: now,
-              onTap: () => context.go('/fighters/${fight.fighter.userId}'),
+              onTap: () => context.push('/fighters/${fight.fighter.userId}'),
             ),
           ),
           gap,
@@ -149,7 +149,7 @@ class _AttentionRows extends ConsumerWidget {
                       icon: Icons.healing,
                       label: 'Yeni ağrı',
                     ),
-              onTap: () => context.go('/fighters/${item.fighter.userId}'),
+              onTap: () => context.push('/fighters/${item.fighter.userId}'),
             ),
           if (items.length > homeListLimit)
             Align(

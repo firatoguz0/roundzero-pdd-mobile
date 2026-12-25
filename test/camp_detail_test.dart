@@ -203,7 +203,9 @@ void main() {
     testWidgets('okunan sürümle kaydeder; çakışmada yazılan kalır', (
       tester,
     ) async {
-      final app = await _open(tester, '/camps/edit?camp=c1');
+      final app = await _open(tester, '/camps/c1');
+      await tester.tap(find.text('Düzenle'));
+      await tester.pumpAndSettle();
       app.camps.actionFailure = const AppFailure('Kayıt değişti, yenile.');
       await tester.enterText(
         find.widgetWithText(TextFormField, 'Not'),
@@ -413,7 +415,10 @@ void main() {
       await _open(
         tester,
         '/camps/c1',
-        camp: _camp(startDate: today, endDate: today.add(const Duration(days: 30))),
+        camp: _camp(
+          startDate: today,
+          endDate: today.add(const Duration(days: 30)),
+        ),
         trainings: [
           _training('Kamp içi', today.add(const Duration(hours: 10))),
           _training('Kamp öncesi', today.subtract(const Duration(days: 1))),
@@ -438,7 +443,10 @@ void main() {
         '/camps/c1',
         camp: pastCamp,
         trainings: [
-          _training('Kampın son günleri', today.subtract(const Duration(days: 4))),
+          _training(
+            'Kampın son günleri',
+            today.subtract(const Duration(days: 4)),
+          ),
           _training('Kamptan sonra', today),
         ],
       );
@@ -451,15 +459,16 @@ void main() {
       expect(next.onPressed, isNull);
     });
 
-    testWidgets('Sparring sekmesi kampın tarihleriyle süzülür', (
-      tester,
-    ) async {
+    testWidgets('Sparring sekmesi kampın tarihleriyle süzülür', (tester) async {
       final app = await _open(
         tester,
         '/camps/c1',
         camp: pastCamp,
         sparrings: [
-          _sparring('Kamp içi partner', today.subtract(const Duration(days: 10))),
+          _sparring(
+            'Kamp içi partner',
+            today.subtract(const Duration(days: 10)),
+          ),
           _sparring('Yeni kamp partneri', today),
         ],
       );

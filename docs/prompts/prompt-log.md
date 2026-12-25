@@ -34,6 +34,7 @@ Her çalıştırmadan sonra bir satır ekle. Prompt metni değişirse sürümün
 | 2026-12-25 | 07 training-sparring, sparring planı yalnız Baş Antrenörde; planda bayrak uyarısı | v5 | Claude Code / Opus 5.6 | 421 test, analyze temiz; `rls_test.sql` 224/224 | `0023` SQL Editor'den yüklendi | 06, 07, 08 (SEC-29, T-33), modules/training-sparring | `922d6c5` |
 | 2026-12-25 | 07 training-sparring, sparring antrenman türü değil | v5 | Claude Code / Opus 5.6 | 422 test, analyze temiz; `rls_test.sql` 226/226 | `0024` SQL Editor'den yüklendi | 06, 08 (SEC-29, T-33), modules/training-sparring | `c3b9ffe` |
 | 2026-12-25 | 07 training-sparring, raunt sparring günü girilir; 03 authentication, Ayarlar'da şifre değiştirme | v5 | Claude Code / Opus 5.6 | 429 test, analyze temiz; `rls_test.sql` 234/234 | `0025` SQL Editor'den yüklendi | 02 (FR-03, BR-17), 05, 06, 07, 08 (SEC-39, T-34, T-35), 09, modules/training-sparring, user-management | `dbb1d39` |
+| 2026-12-26 | Geri dönüş (prompt dosyası yok; `05` "Geri dönüş") | - | Claude Code / Opus 5.6 | 440 test, analyze temiz | - | 05, 07, 08 (T-36), 09 | - |
 
 ## Çalıştırma notları
 Her prompt'un etkisi, sonradan istenenler ve düzeltmeler.
@@ -190,6 +191,9 @@ Parçalar: (a) antrenman S22/S23, (b) sparring S24/S25.
 - (sparring türü) Karar: sparring antrenman değildir; iki antrenör de yalnız "Sparring ekle" ile oluşturur. Üretilen: `0024_sparring_not_training.sql`, antrenman formundan tür ve bayrak uyarısı çıkarıldı, SEC-29 güncellendi.
 - (raunt günü) Sorun: ileri tarihli sparringe raunt ve vuruş girilebiliyordu. Karar: raunt yalnız sparring günü ve sonrası girilir (BR-17); partner, tarih ve silme açık kalır. Raundu olan kayıt ileri tarihe taşınamaz, yoksa kural dolaşılırdı. Üretilen: `0025_round_after_sparring_day.sql`, SEC-39 (8 kontrol), S25 ve tarih seçici, 3 yeni test.
 - (şifre değiştirme) Karar: Ayarlar'da mevcut şifre sorulur. Supabase onu kendiliğinden sormadığı için yeniden girişle doğrulanır. Üretilen: `AuthRepository.changePassword`, `change_password_screen.dart` (`/settings/password`, takımsız kullanıcıya da açık), 4 yeni test; `change_password_test.dart` gerçek istemciyi yerel sunucuda dener.
+- (geri dönüş) Sorun: düğmeler sayfaları `go` ile açtığı için geri oku çıkmıyor ya da gelinen sayfaya değil listeye dönüyordu. Üretilen: sayfa açan geçişler `push`; `back_navigation.dart` (`tabLeading`: sekmesi olmayan ekranda ok, `pageCloser`: kaydettikten sonra kapatma); `back_navigation_test.dart` (11 test; biri alt sayfanın `go` ile açılmasını yasaklar). Bildirimden açılanlar `go` ile kalır: menü dışından `push` uygulamayı çökertiyor.
+- `dashboard_test.dart`: iki testin verisi günün tarihine bağlıydı, sabit tarihe alındı.
+- (Ayarlar) Düğme sırası: Çıkış yap, Şifre değiştir, takımdan ayrıl, Hesabı sil.
 
 ## Doküman değişiklikleri
 | Tarih | Değişiklik |

@@ -1,3 +1,5 @@
+import '../../core/router/back_navigation.dart';
+
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -25,16 +27,13 @@ class OpponentListScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(
-        // Alt menüde "Rakipler" sekmesi olmayan rol ana sayfaya buradan döner.
-        leading: team.role.tabs.contains(AppTab.opponents)
-            ? null
-            : BackButton(onPressed: () => context.go('/home')),
+        leading: tabLeading(context, team.role, AppTab.opponents),
         title: const Text('Rakipler'),
       ),
       floatingActionButton: canCreate
           ? FloatingActionButton.extended(
               heroTag: null,
-              onPressed: () => context.go('/opponents/new'),
+              onPressed: () => context.push('/opponents/new'),
               icon: const Icon(Icons.add),
               label: const Text('Rakip ekle'),
             )
@@ -159,7 +158,7 @@ class _OpponentSearchState extends ConsumerState<_OpponentSearch> {
                     : EmptyState(
                         message: 'Rakip eklenmemiş',
                         onAdd: widget.canCreate
-                            ? () => context.go('/opponents/new')
+                            ? () => context.push('/opponents/new')
                             : null,
                       );
               }
@@ -183,7 +182,8 @@ class _OpponentSearchState extends ConsumerState<_OpponentSearch> {
                             opponent.record,
                           ]),
                           trailing: const Icon(Icons.chevron_right),
-                          onTap: () => context.go('/opponents/${opponent.id}'),
+                          onTap: () =>
+                              context.push('/opponents/${opponent.id}'),
                         ),
                       ),
                     if (page.moreError != null)

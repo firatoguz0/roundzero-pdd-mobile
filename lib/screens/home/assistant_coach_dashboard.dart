@@ -106,7 +106,7 @@ class AssistantCoachDashboard extends ConsumerWidget {
                     SparringBarsRow(
                       item: item,
                       scale: scale,
-                      onTap: () => context.go('/sparring/${item.session.id}'),
+                      onTap: () => context.push('/sparring/${item.session.id}'),
                     ),
                   Align(
                     alignment: Alignment.centerRight,

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../core/constants/team_role.dart';
 import '../models/membership.dart';
 import '../providers/profile_provider.dart';
 import '../providers/team_provider.dart';
@@ -64,7 +65,9 @@ class _TeamSheet extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final memberships =
         ref.watch(membershipsProvider).value ?? const <Membership>[];
-    final activeId = ref.watch(activeTeamProvider).value?.teamId;
+    final active = ref.watch(activeTeamProvider).value;
+    final activeId = active?.teamId;
+    final role = active?.role;
 
     return SafeArea(
       child: SingleChildScrollView(
@@ -95,7 +98,9 @@ class _TeamSheet extends ConsumerWidget {
               onTap: () {
                 final router = GoRouter.of(context);
                 Navigator.of(context).pop();
-                router.go('/team');
+                role != null && role.tabs.contains(AppTab.team)
+                    ? router.go(AppTab.team.path)
+                    : router.push(AppTab.team.path);
               },
             ),
             ListTile(

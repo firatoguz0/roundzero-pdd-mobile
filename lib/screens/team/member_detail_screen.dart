@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 
 import '../../core/constants/team_role.dart';
 import '../../core/errors/app_failure.dart';
+import '../../core/router/back_navigation.dart';
 import '../../models/team_member.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/team_provider.dart';
@@ -72,7 +72,7 @@ class _MemberFormState extends ConsumerState<_MemberForm> {
       _error = null;
     });
     final messenger = ScaffoldMessenger.of(context);
-    final router = GoRouter.of(context);
+    final close = pageCloser(context, '/team');
     try {
       await ref
           .read(teamActionsProvider)
@@ -86,7 +86,7 @@ class _MemberFormState extends ConsumerState<_MemberForm> {
       messenger.showSnackBar(
         SnackBar(content: Text(remove ? 'Üye çıkarıldı' : 'Kaydedildi')),
       );
-      router.go('/team');
+      close();
     } catch (error) {
       if (mounted) setState(() => _error = AppFailure.from(error).message);
     } finally {

@@ -138,7 +138,7 @@ class _SessionRow extends StatelessWidget {
     final text = Theme.of(context).textTheme;
 
     return InkWell(
-      onTap: () => context.go('/training/${session.id}'),
+      onTap: () => context.push('/training/${session.id}'),
       child: ConstrainedBox(
         constraints: const BoxConstraints(minHeight: 48),
         child: Row(

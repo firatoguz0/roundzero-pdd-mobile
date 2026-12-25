@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 
 import '../../core/errors/app_failure.dart';
 import '../../models/fight_camp.dart' show formatDate;
+import '../../core/router/back_navigation.dart';
 import '../../models/sparring.dart';
 import '../../providers/fighter_provider.dart';
 import '../../providers/sparring_provider.dart';
@@ -50,10 +50,10 @@ class _SparringDetailScreenState extends ConsumerState<SparringDetailScreen> {
       confirmLabel: 'Sil',
     );
     if (!ok || !mounted) return;
-    final router = GoRouter.of(context);
+    final close = pageCloser(context, '/sparring');
     await _run(() async {
       await ref.read(sparringActionsProvider).delete(session.id);
-      router.canPop() ? router.pop() : router.go('/sparring');
+      close();
     });
   }
 

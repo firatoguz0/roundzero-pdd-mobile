@@ -104,7 +104,7 @@ class PhysioDashboard extends ConsumerWidget {
                 name: item.fighter.fullName,
                 detail: item.label,
                 trailing: WeightSparkline(kg: item.recentKg),
-                onTap: () => context.go('/camps/${item.camp.id}/weight'),
+                onTap: () => context.push('/camps/${item.camp.id}/weight'),
               ),
             ),
           ],

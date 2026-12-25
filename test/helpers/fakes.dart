@@ -820,7 +820,7 @@ class FakeSparringRepository implements SparringRepository {
   Future<String> create(SparringPlan plan, {String? campId}) async {
     _throwIfFailing();
     created.add((plan: plan, campId: campId));
-    return 'new';
+    return 'yeni';
   }
 
   @override
@@ -855,6 +855,9 @@ class FakeSparringRepository implements SparringRepository {
 }
 
 class FakeHealthRepository implements HealthRepository {
+  /// Verilirse `reportPain` bu tamamlanana kadar bekler (yavaş bağlantı).
+  Completer<void>? holdSave;
+
   List<InjuryCategory> categories = const [
     InjuryCategory(id: 1, name: 'Diz'),
     InjuryCategory(id: 2, name: 'Omuz'),
@@ -1053,6 +1056,7 @@ class FakeHealthRepository implements HealthRepository {
     String? note,
   }) async {
     if (actionFailure != null) throw actionFailure!;
+    await holdSave?.future;
     reported.add((
       teamId: teamId,
       fighterId: fighterId,

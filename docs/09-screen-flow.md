@@ -114,6 +114,8 @@ Alt menüsüz tam ekran: /daily, /pain/new, /notifications, /settings, /settings
 /reports, /fights/:id/analysis
 ```
 
+Sayfa açan düğme `push`, sekme değiştiren `go` kullanır (`lib/core/router/back_navigation.dart`; `05` "Geri dönüş"). Alt menünün dışındaki ekranlardan sekmelerdeki ekranlara `push` yapılmaz: ikinci bir alt menü kurulur, uygulama çöker.
+
 ### Yönlendirme kuralları (sırayla)
 1. Oturum yok → `/login` (kayıt ve şifre ekranları serbest).
 2. Oturum var, takım yok → `/onboarding` (`/reports`, `/settings` ve `/settings/password` serbest).

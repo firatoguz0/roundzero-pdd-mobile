@@ -29,7 +29,7 @@ class WellnessCard extends ConsumerWidget {
       onRetry: () => ref.invalidate(provider),
       isEmpty: (wellness) => wellness.isEmpty,
       emptyMessage: 'Son 7 günde kayıt yok. Günlük girişle başlayabilirsin.',
-      onTap: () => context.go(AppTab.health.path),
+      onTap: () => context.push(AppTab.health.path),
       data: (wellness) => _WellnessChart(wellness: wellness),
     );
   }

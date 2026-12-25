@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 
 import '../../core/constants/team_role.dart';
 import '../../core/errors/app_failure.dart';
+import '../../core/router/back_navigation.dart';
 import '../../models/pain_report.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/camp_provider.dart' show FighterKey;
@@ -84,7 +84,7 @@ class _PainFormState extends ConsumerState<_PainForm> {
     final note = _note.text.trim();
     setState(() => _busy = true);
     final messenger = ScaffoldMessenger.of(context);
-    final router = GoRouter.of(context);
+    final close = pageCloser(context, '/home');
     try {
       await ref
           .read(healthActionsProvider)
@@ -97,7 +97,7 @@ class _PainFormState extends ConsumerState<_PainForm> {
       messenger.showSnackBar(
         const SnackBar(content: Text('Ağrı bildirimin ekibe iletildi')),
       );
-      router.canPop() ? router.pop() : router.go('/home');
+      close();
     } catch (error) {
       // Form korunur (NFR-08); tekrar "Gönder" denenebilir.
       if (mounted) setState(() => _error = AppFailure.from(error).message);

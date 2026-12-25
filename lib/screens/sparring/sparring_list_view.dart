@@ -105,7 +105,7 @@ class _SparringListViewState extends ConsumerState<SparringListView> {
       floatingActionButton: canEdit
           ? FloatingActionButton.extended(
               heroTag: null,
-              onPressed: () => context.go(
+              onPressed: () => context.push(
                 fighter == null
                     ? '/sparring/new'
                     : '/sparring/new?fighter=$fighter',
@@ -210,7 +210,7 @@ class _SparringListViewState extends ConsumerState<SparringListView> {
                               ].join(' · '),
                             ),
                             trailing: const Icon(Icons.chevron_right),
-                            onTap: () => context.go('/sparring/${s.id}'),
+                            onTap: () => context.push('/sparring/${s.id}'),
                           ),
                         ),
                       if (page.moreError != null)

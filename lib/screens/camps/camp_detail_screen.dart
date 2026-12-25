@@ -279,7 +279,7 @@ class _OverviewState extends ConsumerState<_Overview> {
               ? const Icon(Icons.chevron_right)
               : null,
           onTap: opponentPath != null && canAccess(widget.role, opponentPath)
-              ? () => context.go(opponentPath)
+              ? () => context.push(opponentPath)
               : null,
         ),
         if (seesWeight && over != null)
@@ -337,7 +337,7 @@ class _OverviewState extends ConsumerState<_Overview> {
           OutlinedButton.icon(
             onPressed: _busy
                 ? null
-                : () => context.go('/camps/edit?camp=${camp.id}'),
+                : () => context.push('/camps/edit?camp=${camp.id}'),
             icon: const Icon(Icons.edit_outlined),
             label: const Text('Düzenle'),
           ),

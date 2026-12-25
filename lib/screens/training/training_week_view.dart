@@ -121,7 +121,7 @@ class _TrainingWeekViewState extends ConsumerState<TrainingWeekView> {
       floatingActionButton: canPlan
           ? FloatingActionButton.extended(
               heroTag: null,
-              onPressed: () => context.go(
+              onPressed: () => context.push(
                 fighter == null
                     ? '/training/new'
                     : '/training/new?fighter=$fighter',
@@ -297,7 +297,7 @@ class TrainingTile extends StatelessWidget {
           },
           semanticLabel: s.statusLabel(now),
         ),
-        onTap: () => context.go('/training/${s.id}'),
+        onTap: () => context.push('/training/${s.id}'),
       ),
     );
   }

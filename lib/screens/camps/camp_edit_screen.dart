@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 
 import '../../core/errors/app_failure.dart';
+import '../../core/router/back_navigation.dart';
 import '../../models/fight_camp.dart';
 import '../../providers/camp_provider.dart';
 import '../../providers/team_provider.dart';
@@ -173,11 +173,11 @@ class _EditFormState extends ConsumerState<_EditForm> {
     );
     setState(() => _busy = true);
     final messenger = ScaffoldMessenger.of(context);
-    final router = GoRouter.of(context);
+    final close = pageCloser(context, '/camps/${widget.camp.id}');
     try {
       await ref.read(campActionsProvider).update(changes);
       messenger.showSnackBar(const SnackBar(content: Text('Kaydedildi')));
-      router.go('/camps/${widget.camp.id}');
+      close();
     } catch (error) {
       if (mounted) setState(() => _error = AppFailure.from(error).message);
     } finally {

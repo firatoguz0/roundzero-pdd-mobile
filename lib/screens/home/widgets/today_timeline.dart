@@ -23,7 +23,7 @@ class TodayTimeline extends StatelessWidget {
       children: [
         for (final (i, item) in items.indexed)
           InkWell(
-            onTap: () => context.go('/training/${item.session.id}'),
+            onTap: () => context.push('/training/${item.session.id}'),
             child: IntrinsicHeight(
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.stretch,

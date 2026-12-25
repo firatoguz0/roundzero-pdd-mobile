@@ -53,6 +53,11 @@ Baş Antrenörün alt menüsünde "Rakipler" sekmesi yoktur (en çok 5 sekme); S
 ## Ayarlar girişi
 S08'e S07'nin (Profil) sağ üstündeki dişli simgesinden girilir. Takımsız kullanıcı S05'teki "Ayarlar" bağlantısıyla girer (karar 20.12.2026: hesap silme takımsızken de yapılabilsin).
 
+## Geri dönüş (karar 26.12.2026)
+- Bir düğmeyle açılan sayfa eskisinin üstüne açılır; geri oku **gelinen sayfaya** döner. Alt menü sekmesi ve ana sayfadaki sekme düğmesi sekme değiştirir, geri oku koymaz.
+- Kaydedince veya silince form kapanır; geri basınca forma dönülmez.
+- Rolün alt menüsünde olmayan bir ekrana doğrudan gelindiyse (ör. bildirimden) geri oku ana sayfaya döner. Bildirimden açılan sayfalarda ok o bölümün listesine döner (`modules/notification.md`).
+
 ## Ortak durumlar
 Loading: iskelet kart · Empty: ikon + açıklama + (yetki varsa) ekle butonu · Error: mesaj + "Tekrar dene".
 

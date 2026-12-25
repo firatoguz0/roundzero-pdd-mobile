@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 
 import '../../core/errors/app_failure.dart';
+import '../../core/router/back_navigation.dart';
 import '../../models/fight_camp.dart';
 import '../../models/fighter.dart';
 import '../../models/fighter_profile.dart';
@@ -254,11 +254,11 @@ class _CampFormState extends ConsumerState<_CampForm> {
     );
     setState(() => _busy = true);
     final messenger = ScaffoldMessenger.of(context);
-    final router = GoRouter.of(context);
+    final close = pageCloser(context, '/camps');
     try {
       await ref.read(campActionsProvider).create(camp);
       messenger.showSnackBar(const SnackBar(content: Text('Kamp açıldı')));
-      router.go('/camps');
+      close();
     } catch (error) {
       if (mounted) setState(() => _error = AppFailure.from(error).message);
     } finally {
