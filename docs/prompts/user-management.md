@@ -15,7 +15,7 @@ Görev: S05, S07, S08, S10–S12'ü geliştir.
 ```
 
 ## Kabul kriterleri
-- [ ] Dört rol de takıma girebiliyor
+- [x] Dört rol de takıma girebiliyor (yerel PostgreSQL 18'de denendi, 25.12.2026: üçü davet koduyla, Baş Antrenör takım kurarak)
 - [x] Geçersiz kod anlaşılır hata veriyor (team_onboarding_test)
 - [x] Son Baş Antrenör korunuyor (silme: SEC-22; ayrılma ve rol: arayüz testleri)
 - [x] Hesap silme çalışıyor (emülatör, SEC-22)

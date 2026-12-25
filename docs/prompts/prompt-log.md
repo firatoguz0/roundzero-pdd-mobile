@@ -19,6 +19,16 @@ Her çalıştırmadan sonra bir satır ekle. Prompt metni değişirse sürümün
 | 2026-12-20 | 10 notification (a) liste ve sayaç | v2 | Claude Code / Sonnet 5.5 | 268 test, analyze temiz; emülatörde denendi | - | 07, modules/notification | `c7df023` |
 | 2026-12-20 | 10 notification (b) ekrana yönlendirme ve S31 sayfası | v2 | Claude Code / Sonnet 5.5 | 282 test, analyze temiz; emülatörde denendi | - | 07, modules/notification | `89c6d4e` |
 | 2026-12-20 | 10 notification (c) olay testleri | v2 | Claude Code / Sonnet 5.5 | `rls_test.sql` yerelde ve Supabase'de 191/191 | - | 07, 08 (SEC-34) | `a060c30` |
+| 2026-12-21 | 11 dashboard-reporting (a) dövüşçü ana sayfası | v2 | Claude Code / Sonnet 5.5, Opus 5.5 | 302 test, analyze temiz; emülatörde denendi | - | 05, modules/dashboard, modules/weight-cut | `82898dd`, `a007689` |
+| 2026-12-21 | 11 dashboard-reporting (b1) Baş Antrenör ana sayfası | v2 | Claude Code / Sonnet 5.5 | 311 test, analyze temiz | - | 05, modules/dashboard | `6a7da61` |
+| 2026-12-21 | 11 dashboard-reporting (b2, b3) Fizyo ve Branş Antrenörü ana sayfaları | v2 | Claude Code / Sonnet 5.5, Opus 5.5 | 336 test, analyze temiz | - | 05, modules/dashboard | `5c73ac8` |
+| 2026-12-22 | 11 dashboard-reporting (c) raporlar | v2 | Claude Code / Sonnet 5.6 | 347 test, analyze temiz; `rls_test.sql` 197/197 | `0017` SQL Editor'den yüklendi | 05, 08 (SEC-35), modules/reporting | `49e8509` |
+| 2026-12-22 | 11 dashboard-reporting (d) takımsız kullanıcının geçmişi | v2 | Claude Code / Sonnet 5.6 | 352 test, analyze temiz | - | 07, modules/reporting | `60c73cd` |
+| 2026-12-22 | 11 dashboard-reporting (b1 yeniden) Baş Antrenör ana sayfasının yeni tasarımı | v2 | Claude Code / Opus 5.6 | 355 test, analyze temiz | - | 05, modules/dashboard | `0c10407` |
+| 2026-12-22 | 11 dashboard-reporting (e) PDF raporu ve sıralama düzeltmesi | v2 | Claude Code / Opus 5.6 | 387 test, analyze temiz; emülatörde denendi | - | 02 (FR-38), 05, 07, 08 (T-28), modules/reporting | `fe674aa`, `d1d85c5` |
+| 2026-12-24 | 11 dashboard-reporting (f) fizyoterapist ve kondisyoner ayrımı | v2 | Claude Code / Opus 5.6, Sonnet 5.6 | 390 test, analyze temiz; `rls_test.sql` 207/207 | `0018` SQL Editor'den yüklendi | 08 (SEC-27, SEC-29), modules/role-management, modules/training-sparring | `89b993d`, `32f134f` |
+| 2026-12-25 | 07 training-sparring, antrenman tarih kuralları | v5 | Claude Code / Opus 5.6, Sonnet 5.6 | 405 test, analyze temiz; `rls_test.sql` 224/224; emülatörde denendi | `0019`–`0021` SQL Editor'den yüklendi | 02, 06, 07, 08, modules/training-sparring | `cd2bb68` |
+| 2026-12-25 | Logo ve yumruk (prompt dosyası yok; `05` "Logo") | - | Claude Code / Opus 5.6 | 414 test, analyze temiz | - | 05, modules/training-sparring | `bc5b15d`, `6ee021c` |
 
 ## Çalıştırma notları
 Her prompt'un etkisi, sonradan istenenler ve düzeltmeler.
@@ -174,6 +184,8 @@ Parçalar: (a) antrenman S22/S23, (b) sparring S24/S25.
 | 2026-12-25 | Antrenman işaretleme zamanı, BR-14 (02, 06, 07, 08 T-29 ve SEC-36, modules/training-sparring, modules/dashboard, prompts/training-sparring, 0019) |
 | 2026-12-25 | Geçmiş güne antrenman planlanamaz, BR-15 (02, 06, 07, 08 T-30 ve SEC-37, modules/training-sparring, prompts/training-sparring, 0020) |
 | 2026-12-25 | İşaretlenen antrenman antrenöre kilitli, BR-16; işaretleme bitiş saatinden sonra, BR-14 (02, 06, 07, 08 T-29, T-31, SEC-36 ve SEC-38, modules/training-sparring, prompts/training-sparring, 0021) |
+| 2026-12-25 | Eksik kayıtlar tamamlandı: README sayıları, bu tabloda adım 12, `07`'ye test dosyaları, `08`'e SEC-19…23, dört kabul kriterinin denenmesi |
+| 2026-12-25 | 11 dashboard-reporting v3: adım 12'de sonradan istenenler tarihli ek olarak yazıldı, v2 metni aynen duruyor (prompts/dashboard-reporting) |
 | 2026-12-25 | "Eline sağlık!" kartının kuralları ve boş ekran yönlendirmesi (05, modules/training-sparring) |
 | 2026-12-25 | Logo: yandan sıfır ve yumruğun kullanım yerleri, koyu zemin, açık temada yazı rengi (05, modules/user-management) |
 | 2026-12-24 | Kondisyon antrenörünün ana sayfasında "Sparring ekle" yerine "Antrenman planla" (05, modules/dashboard) |
@@ -191,7 +203,7 @@ Parçalar: (a) antrenman S22/S23, (b) sparring S24/S25.
 | 2026-12-20 | S31: kamp sekmesinden giriş, bölüm bölüm kayıt, onaylı ve geri alınmaz yayın, biten kampta salt okunur (modules/opponent-analysis, prompts/opponent-analysis) |
 | 2026-12-19 | Kayıt düzeni kuralı eklendi (00 "Kayıt"); prompt kayıt tablosu 04–09 dolduruldu, kabul kriterleri kanıtıyla işaretlendi, README güncellendi |
 | 2026-12-19 | Kamplar zamanda çakışmaz, kamp içeriği tarih aralığından gelir, biten kamp salt okunur (02 BR-04, 07, 08 T-27 SEC-31, modules/fight-camp, modules/training-sparring, 0015) |
-| 2026-12-18 | Yeni sakatlık rotası `/health/injuries/new` (yalnız F) (05, screens.dart)
+| 2026-12-18 | Yeni sakatlık rotası `/health/injuries/new` (yalnız F) (05, screens.dart) |
 | 2026-12-18 | Sakatlık kaydını yalnız Fizyo yazar; Baş Antrenör okur ve bayrak koyar (01, 05 S27, 06, 08 SEC-30, modules/injury, prompts/injury, seed, 0014) |
 | 2026-12-17 | Branş Antrenörü kendi branşının antrenmanını planlar (05, 06, 08 SEC-27…29, modules/training-sparring, seed, 0013) |
 | 2026-12-17 | Sparring: S24 `?fighter=` ve kamp sekmesi, tarih aralığı süzgeci, `/sparring/new` (yalnız B, A), S25 düzenleme ve onaylı silme, aktif kampa bağlama, S15 "Sparring" düğmesi (05, 09, modules/training-sparring) |
@@ -207,25 +219,27 @@ Parçalar: (a) antrenman S22/S23, (b) sparring S24/S25.
 | 2026-12-13 | Görsel stil "Köşe" seçildi; grafikler üç yerle sınırlı (05) |
 | 2026-12-13 | Bağımsız inceleme kuralı: adım 3 sonrası ve teslim öncesi Opus alt ajanı (CLAUDE.md) |
 | 2026-12-15 | Sağlık rızası veritabanında da zorunlu (06 "Adım 3 düzeltmeleri" #10–13, 0005, SEC-18 → 08 ve 07, user-management); provider önbelleği kullanıcıya göre ayrı ve oturumla silinir (03) |
-
-## Sıra
-01 → 02 → 03 → 04 → 09A → 05 → 06 → 07 → 08 → 09B → 10 → 11 → 12
-
-| No | Dosya |
-|---|---|
-| 01 | [project-setup.md](project-setup.md) |
-| 02 | [database-implementation.md](database-implementation.md) |
-| 03 | [authentication.md](authentication.md) |
-| 04 | [user-management.md](user-management.md) |
-| 05 | [fight-camp.md](fight-camp.md) |
-| 06 | [weight-cut.md](weight-cut.md) |
-| 07 | [training-sparring.md](training-sparring.md) |
-| 08 | [injury.md](injury.md) |
-| 09 | [opponent-analysis.md](opponent-analysis.md) |
-| 10 | [notification.md](notification.md) |
-| 11 | [dashboard-reporting.md](dashboard-reporting.md) |
-| 12 | [testing.md](testing.md) |
 | 2026-12-16 | Tek takımda Baş Antrenör (01, 02, 04, role-management); telefon takım üyelerine görünür (06, user-management, role-management); hesap silme kuralları (06) |
 | 2026-12-16 | Şifre kuralı: harf + rakam + yaygın şifre engeli (06, user-management) |
 | 2026-12-16 | Baş Antrenör S29'a ana sayfadaki "Rakipler" düğmesinden girer; yeni rakip adresi `/opponents/new` (05, 09, modules/opponent-analysis) |
 | 2026-12-16 | Son kişi ayrılınca/hesabını silince takım: kimse olmadıysa silinir, eski üye varsa kodlar iptal (06, role-management, 0010) |
+
+## Sıra
+01 → 02 → 03 → 04 → 09A → 05 → 06 → 07 → 08 → 09B → 10 → 11 → 12
+
+Prompt numarası dosyaya, adım numarası yapılış sırasına aittir; bu yüzden aynı değildir.
+
+| Prompt | Adım | Dosya |
+|---|---|---|
+| 01 | 1 | [project-setup.md](project-setup.md) |
+| 02 | 2 | [database-implementation.md](database-implementation.md) |
+| 03 | 3 | [authentication.md](authentication.md) |
+| 04 | 4 | [user-management.md](user-management.md) |
+| 05 | 6 | [fight-camp.md](fight-camp.md) |
+| 06 | 7 | [weight-cut.md](weight-cut.md) |
+| 07 | 8 | [training-sparring.md](training-sparring.md) |
+| 08 | 9 | [injury.md](injury.md) |
+| 09 | 5 (9A), 10 (9B) | [opponent-analysis.md](opponent-analysis.md) |
+| 10 | 11 | [notification.md](notification.md) |
+| 11 | 12 | [dashboard-reporting.md](dashboard-reporting.md) |
+| 12 | 13 | [testing.md](testing.md) |

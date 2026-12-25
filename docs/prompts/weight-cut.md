@@ -13,7 +13,7 @@ Görev: S19 ve S20'yi geliştir.
 
 ## Kabul kriterleri
 - [ ] Sabah girişi 30 saniyeden kısa
-- [ ] Aynı periyot ikinci girişte güncelleniyor
+- [x] Aynı periyot ikinci girişte güncelleniyor (yerel PostgreSQL 18'de denendi, 25.12.2026)
 - [x] Fizyo salt okunur, Branş Antrenörü erişemiyor (SEC-09, weight_test, route_access_test)
 - [x] Kesme isteğe bağlı; kesme döneminde uyarı ve bildirim yok (SEC-25, weight_test)
 - [x] Resmi tartıyı yalnız Baş Antrenör giriyor; hedef üstü "kilo kaçırıldı" (SEC-26, camp_detail_test)

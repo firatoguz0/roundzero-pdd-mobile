@@ -13,7 +13,7 @@ Görev: S14–S18'i geliştir.
 
 ## Kabul kriterleri
 - [x] Baş Antrenör kamp açıyor, diğerleri salt okunur (SEC-08, SEC-24, camps_test, emülatör)
-- [ ] İkinci aktif kamp reddediliyor
-- [ ] Dövüşçü yalnız kendi kampını görüyor
+- [x] İkinci aktif kamp reddediliyor (yerel PostgreSQL 18'de denendi, 25.12.2026)
+- [x] Dövüşçü yalnız kendi kampını görüyor (yerel PostgreSQL 18'de denendi, 25.12.2026)
 - [x] Çakışan tarihli kamp açılamıyor (SEC-31)
 - [x] Her kampın sekmelerinde yalnız o kampın kayıtları görünüyor (camp_detail_test)

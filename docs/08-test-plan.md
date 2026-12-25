@@ -60,6 +60,11 @@ Takım A: baş, branş, fizyo, dövüşçü1, dövüşçü2. Takım B: baş, dö
 | SEC-16 | Eski `version` ile güncelleme | PT409 |
 | SEC-17 | İki takımlı antrenör kaydın `team_id` değerini değiştirir | Ret |
 | SEC-18 | Sağlık verisi rızası olmadan (veya `false` ile) doğrudan hesap oluşturma | Ret (`23514`) |
+| SEC-19 | Başkasının telefonu veya rıza zamanı `profiles` tablosundan okunur; `my_profile` çağrılır | Ret (`42501`); yalnız kendi satırı döner, oturumsuz ret |
+| SEC-20 | Baş Antrenör ikinci takımda Baş Antrenör olur veya takım kurar; başka takımda branş antrenörü olur | Ret (`23505`); başarılı |
+| SEC-21 | Telefonları Baş Antrenör, dövüşçü, başka takım ve çıkarılan üye okur | Baş Antrenör aktif üyeleri; dövüşçü ekibi ve kendini (diğer dövüşçüyü değil); 0 satır; 0 satır |
+| SEC-22 | Hesap silinir: tek Baş Antrenör, verisi olan dövüşçü, takımın tek üyesi | Ret; dövüşçünün kayıtları da silinir; kimsenin olmadığı takım silinir, eski üyesi olan kalır ve kodu iptal olur |
+| SEC-23 | Son kişi takımdan ayrılır | Eski üyesi olmayan takım silinir; olan kalır, davet kodu iptal olur |
 | SEC-25 | Kesme kilosu başlangıçtan büyük, kesme tarihi kamp dışında veya yalnız biri dolu; kesme döneminde hedef üstü sabah tartısı | Ret (`23514`); bildirim yok (kesmeden önce var) |
 | SEC-26 | Dövüşçü resmi tartı ekler/değiştirir/siler; branş antrenörü resmi tartıyı okur | Ret / 0 satır / 0 satır / 0 satır; Baş Antrenör ekler |
 | SEC-27 | Fizyo antrenman ekler (her tür) veya değiştirir; antrenmanları okur; dövüşçü antrenmanın saatini değiştirir veya iptal eder | Ret / 0 satır; okur; ret |

@@ -127,7 +127,7 @@ Biten: adım 1–11 ve adım 12 (a)–(f). Hepsi commit edildi ve GitHub'da (`ef
 
 - [x] Adım 12'de: verileri CSV olarak indirme (karar 16.12.2026) yerine kamp raporu PDF olarak indirilir (karar 22.12.2026, adım 12 (e))
 - [x] Yönü yazılmamış sorgular azalan sırada geliyordu (paketin varsayılanı); bütün `.order(...)` çağrılarına yön yazıldı, `repository_order_test.dart` gerçek isteği denetler (387 test, analyze temiz, 22.12.2026, commit `d1d85c5`)
-- [ ] Görsel kimlik (istek 16.12.2026): logo ve uygulama simgesi uygulandı; yumruk çizimi kaldı ("Sıradaki adım")
+- [x] Görsel kimlik (istek 16.12.2026): logo, uygulama simgesi ve yumruk uygulandı (`bc5b15d`, `6ee021c`)
 
 ## Bilinmesi gerekenler
 - Geçerli SQL `supabase/` altındadır; değişiklik yeni bir migration dosyasıyla yapılır (yüklenmiş dosyalar yeniden çalıştırılmaz).
