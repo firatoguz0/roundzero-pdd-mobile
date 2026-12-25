@@ -93,7 +93,7 @@ Emülatörde denenecek (f2): Fizyoterapistte "Plan ekle" düğmesinin olmaması.
 Biten: adım 1–11 ve adım 12 (a)–(f). Hepsi commit edildi ve GitHub'da (`ef60773`).
 
 ## Adım 13 — test ve doğrulama (`docs/prompts/testing.md`; dört parça, her parça ayrı onayla)
-- (1) Gereksinim denetimi: **tamamlandı (26.12.2026). 440 test geçti, analyze temiz; kod ve veritabanı değişmedi.** 36 gereksinim: 30 geçti, 1 kaldı (FR-23), 5 test edilmedi (FR-03, FR-07, FR-08, FR-13, FR-22). Durumlar ve eksik parçalar `docs/07`'de.
+- (1) Gereksinim denetimi: **tamamlandı (26.12.2026). 440 test geçti, analyze temiz; kod ve veritabanı değişmedi.** 36 gereksinim: 30 geçti, 1 kaldı (FR-23), 5 test edilmedi (FR-03, FR-07, FR-08, FR-13, FR-22). Durumlar ve eksik parçalar `docs/07`'de. Commit `e4bbf4c`.
 - (2) 360 dp ve 430 dp taşma denetimi
 - (3) `docs/01` senaryosunun uçtan uca testi (`integration_test/` henüz yok)
 - (4) Bağımsız inceleme (`CLAUDE.md`)

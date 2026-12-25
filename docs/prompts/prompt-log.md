@@ -35,7 +35,7 @@ Her çalıştırmadan sonra bir satır ekle. Prompt metni değişirse sürümün
 | 2026-12-25 | 07 training-sparring, sparring antrenman türü değil | v5 | Claude Code / Opus 5.6 | 422 test, analyze temiz; `rls_test.sql` 226/226 | `0024` SQL Editor'den yüklendi | 06, 08 (SEC-29, T-33), modules/training-sparring | `c3b9ffe` |
 | 2026-12-25 | 07 training-sparring, raunt sparring günü girilir; 03 authentication, Ayarlar'da şifre değiştirme | v5 | Claude Code / Opus 5.6 | 429 test, analyze temiz; `rls_test.sql` 234/234 | `0025` SQL Editor'den yüklendi | 02 (FR-03, BR-17), 05, 06, 07, 08 (SEC-39, T-34, T-35), 09, modules/training-sparring, user-management | `dbb1d39` |
 | 2026-12-26 | Geri dönüş (prompt dosyası yok; `05` "Geri dönüş") | - | Claude Code / Opus 5.6 | 440 test, analyze temiz | - | 05, 07, 08 (T-36), 09 | `3620aac` |
-| 2026-12-26 | 12 testing (1) gereksinim denetimi | v2 | Claude Code / Opus 5.6 | 440 test, analyze temiz; 36 gereksinim: 30 geçti, 1 kaldı, 5 test edilmedi | - | 07 |  |
+| 2026-12-26 | 12 testing (1) gereksinim denetimi | v2 | Claude Code / Opus 5.6 | 440 test, analyze temiz; 36 gereksinim: 30 geçti, 1 kaldı, 5 test edilmedi | - | 07 | `e4bbf4c` |
 
 ## Çalıştırma notları
 Her prompt'un etkisi, sonradan istenenler ve düzeltmeler.
