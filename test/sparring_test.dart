@@ -28,16 +28,18 @@ const _rounds = [
   ),
 ];
 
-SparringSession _session({List<SparringRound> rounds = _rounds}) =>
-    SparringSession(
-      id: 'p1',
-      version: 1,
-      fighterId: 'u2',
-      date: DateTime(2026, 12, 15),
-      partnerName: 'Can Demir',
-      intensity: 'medium',
-      rounds: rounds,
-    );
+SparringSession _session({
+  List<SparringRound> rounds = _rounds,
+  DateTime? date,
+}) => SparringSession(
+  id: 'p1',
+  version: 1,
+  fighterId: 'u2',
+  date: date ?? DateTime(2026, 12, 15),
+  partnerName: 'Can Demir',
+  intensity: 'medium',
+  rounds: rounds,
+);
 
 Restriction _restriction(String level) =>
     Restriction(level: level, startsOn: DateTime(2020));
@@ -59,7 +61,10 @@ Future<TestApp> _open(
   app.sparrings.restrictions = restrictions;
   app.camps.camps = camps;
   app.fighters.fighters = [
-    const Fighter(fullName: 'Ali Yılmaz', profile: FighterProfile(userId: 'u2')),
+    const Fighter(
+      fullName: 'Ali Yılmaz',
+      profile: FighterProfile(userId: 'u2'),
+    ),
   ];
   await app.pump(tester);
   app.container.read(routerProvider).go(path);
@@ -94,10 +99,10 @@ void main() {
       expect(flag.activeOn(DateTime(2026, 12, 20)), isTrue);
       expect(flag.activeOn(DateTime(2026, 12, 21)), isFalse);
       expect(
-        restrictionOn(
-          [flag, _restriction(noSparring)],
-          DateTime(2026, 12, 15),
-        )!.level,
+        restrictionOn([
+          flag,
+          _restriction(noSparring),
+        ], DateTime(2026, 12, 15))!.level,
         noSparring,
       );
     });
@@ -113,6 +118,11 @@ void main() {
       );
       expect(message('23514', 'check constraint'), 'Değer aralık dışında.');
       expect(message('23505'), 'Bu raunt zaten var.');
+      expect(message('PT422'), 'Rauntlar sparring günü girilir.');
+      expect(
+        message('PT423'),
+        'Raundu girilmiş sparring ileri tarihe taşınamaz.',
+      );
       expect(message('PT409'), 'Kayıt değişti, yenile.');
     });
   });
@@ -272,7 +282,9 @@ void main() {
       expect(
         tester
             .widget<IconButton>(
-              find.widgetWithIcon(IconButton, Icons.remove_circle_outline).at(2),
+              find
+                  .widgetWithIcon(IconButton, Icons.remove_circle_outline)
+                  .at(2),
             )
             .onPressed,
         isNull,
@@ -287,6 +299,67 @@ void main() {
       expect(saved.strikesLanded, 13);
       expect(saved.takedownsLanded, 1);
       expect(saved.version, 1);
+    });
+
+    group('raunt yalnız sparring günü ve sonrası (BR-17)', () {
+      final now = DateTime.now();
+      final today = DateTime(now.year, now.month, now.day);
+      final tomorrow = DateTime(now.year, now.month, now.day + 1);
+
+      Future<DateTime> lastPickable(WidgetTester tester) async {
+        await tester.ensureVisible(find.text('Kaydı düzenle'));
+        await tester.tap(find.text('Kaydı düzenle'));
+        await tester.pumpAndSettle();
+        await tester.ensureVisible(find.byIcon(Icons.event));
+        await tester.tap(find.byIcon(Icons.event));
+        await tester.pumpAndSettle();
+        return tester
+            .widget<DatePickerDialog>(find.byType(DatePickerDialog))
+            .lastDate;
+      }
+
+      testWidgets('yarınki kayıtta raunt yok, düzenleme ve silme var', (
+        tester,
+      ) async {
+        await _open(
+          tester,
+          role: TeamRole.assistantCoach,
+          path: '/sparring/p1',
+          sessions: [_session(rounds: const [], date: tomorrow)],
+        );
+        expect(find.text('Raunt ekle'), findsNothing);
+        expect(find.text('Rauntlar sparring günü girilir.'), findsOneWidget);
+        expect(find.text('Kaydı sil'), findsOneWidget);
+        // Raundu olmayan kayıt ileri alınabilir.
+        expect((await lastPickable(tester)).isAfter(tomorrow), isTrue);
+      });
+
+      testWidgets('kuraldan önce girilmiş raunt salt okunur', (tester) async {
+        await _open(
+          tester,
+          role: TeamRole.headCoach,
+          path: '/sparring/p1',
+          sessions: [_session(date: tomorrow)],
+        );
+        expect(find.text('1. raunt'), findsOneWidget);
+        expect(find.byIcon(Icons.add_circle_outline), findsNothing);
+        expect(find.text('Rauntlar sparring günü girilir.'), findsOneWidget);
+        // Seçili gün aralığın dışında kalıp takvimi çökertmez.
+        expect(await lastPickable(tester), tomorrow);
+      });
+
+      testWidgets('bugün raunt eklenir; raundu olan kayıt ileri alınamaz', (
+        tester,
+      ) async {
+        await _open(
+          tester,
+          role: TeamRole.headCoach,
+          path: '/sparring/p1',
+          sessions: [_session(date: today)],
+        );
+        expect(find.text('Raunt ekle'), findsOneWidget);
+        expect(await lastPickable(tester), today);
+      });
     });
 
     testWidgets('raunt ekler ve onayla siler', (tester) async {

@@ -82,6 +82,7 @@ class _SparringDetailScreenState extends ConsumerState<SparringDetailScreen> {
                     .firstOrNull
                     ?.fullName
               : null;
+          final upcoming = session.isUpcoming(DateTime.now());
           final next = nextRoundNo(session.rounds);
           // ListView değil: ekran dışına kayan rauntların kaydedilmemiş
           // sayaçları kaybolmasın.
@@ -97,8 +98,7 @@ class _SparringDetailScreenState extends ConsumerState<SparringDetailScreen> {
                       [
                         ?fighterName,
                         formatDate(session.date),
-                        intensityLabels[session.intensity] ??
-                            session.intensity,
+                        intensityLabels[session.intensity] ?? session.intensity,
                         ?session.note,
                       ].join(' · '),
                     ),
@@ -112,11 +112,13 @@ class _SparringDetailScreenState extends ConsumerState<SparringDetailScreen> {
                     style: Theme.of(context).textTheme.titleMedium,
                   ),
                 ),
-                if (session.rounds.isEmpty)
-                  const Padding(
-                    padding: EdgeInsets.all(16),
+                if (upcoming || session.rounds.isEmpty)
+                  Padding(
+                    padding: const EdgeInsets.all(16),
                     child: Text(
-                      'Henüz raunt yok',
+                      upcoming
+                          ? 'Rauntlar sparring günü girilir.'
+                          : 'Henüz raunt yok',
                       textAlign: TextAlign.center,
                     ),
                   ),
@@ -125,21 +127,22 @@ class _SparringDetailScreenState extends ConsumerState<SparringDetailScreen> {
                     // Kayıt yenilenince kart yeni sürümle kurulur.
                     key: ValueKey('${round.id}-${round.version}'),
                     round: round,
-                    editable: canEdit,
+                    editable: canEdit && !upcoming,
                   ),
                 if (canEdit) ...[
                   const SizedBox(height: 8),
-                  OutlinedButton.icon(
-                    onPressed: _busy || next > maxRounds
-                        ? null
-                        : () => _run(
-                            () => ref
-                                .read(sparringActionsProvider)
-                                .addRound(session.id, next),
-                          ),
-                    icon: const Icon(Icons.add),
-                    label: const Text('Raunt ekle'),
-                  ),
+                  if (!upcoming)
+                    OutlinedButton.icon(
+                      onPressed: _busy || next > maxRounds
+                          ? null
+                          : () => _run(
+                              () => ref
+                                  .read(sparringActionsProvider)
+                                  .addRound(session.id, next),
+                            ),
+                      icon: const Icon(Icons.add),
+                      label: const Text('Raunt ekle'),
+                    ),
                   ExpansionTile(
                     title: const Text('Kaydı düzenle'),
                     maintainState: true,

@@ -95,5 +95,32 @@ class AuthRepository {
     }
   }
 
+  /// Oturum açıkken şifre değiştirir. Supabase mevcut şifreyi kendiliğinden
+  /// sormaz; bu yüzden önce aynı hesapla yeniden giriş yapılarak doğrulanır.
+  /// Yanlışsa oturum etkilenmez. Değişiklikten sonra Supabase diğer
+  /// cihazların oturumlarını kapatır.
+  Future<void> changePassword({
+    required String current,
+    required String next,
+  }) async {
+    try {
+      await _auth.signInWithPassword(
+        email: _auth.currentUser?.email,
+        password: current,
+      );
+      // Panelde "mevcut şifre zorunlu" ayarı açılırsa sunucu da denetler.
+      await _auth.updateUser(
+        UserAttributes(password: next, currentPassword: current),
+      );
+    } on AuthException catch (error) {
+      if (error.code == 'invalid_credentials') {
+        throw const AppFailure('Mevcut şifre hatalı.');
+      }
+      throw AppFailure.from(error);
+    } catch (error) {
+      throw AppFailure.from(error);
+    }
+  }
+
   static const passwordResetRedirect = 'roundzero://reset';
 }

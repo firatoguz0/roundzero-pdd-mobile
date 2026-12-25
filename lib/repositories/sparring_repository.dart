@@ -207,6 +207,12 @@ class SparringRepository {
           return error.message.contains('sparring yasağı')
               ? const AppFailure('Dövüşçüde sparring yasağı var.')
               : const AppFailure('Değer aralık dışında.');
+        case 'PT422':
+          return const AppFailure('Rauntlar sparring günü girilir.');
+        case 'PT423':
+          return const AppFailure(
+            'Raundu girilmiş sparring ileri tarihe taşınamaz.',
+          );
         case 'PT409':
           return const AppFailure('Kayıt değişti, yenile.');
       }

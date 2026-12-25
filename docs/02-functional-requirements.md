@@ -7,7 +7,7 @@
 |---|---|---|
 | FR-01 | E-posta/şifre ile kayıt, sağlık verisi açık rızası | P1 |
 | FR-02 | Giriş, çıkış, kalıcı oturum | P1 |
-| FR-03 | Şifre sıfırlama | P2 |
+| FR-03 | Şifre sıfırlama; oturum açıkken Ayarlar'dan şifre değiştirme (karar 25.12.2026) | P2 |
 | FR-04 | Profil; dövüşçü için sportif bilgiler | P1 |
 | FR-05 | Takım kurma (kuran Baş Antrenör olur) | P1 |
 | FR-06 | Role özel, süreli davet kodu üretme, kopyalama, telefonun paylaşım menüsüyle paylaşma ve iptal | P1 |
@@ -81,6 +81,7 @@
 | BR-14 | Dövüşçü antrenmanı bitmeden (başlangıç + süre) "tamamlandı" veya "kaçırıldı" yapamaz; bittikten sonra süre sınırı olmadan işaretler. Günü geçip işaretlenmeyen antrenman "İşaretlenmedi" görünür, kendiliğinden "kaçırıldı" olmaz ve uyuma girmez (karar 25.12.2026) |
 | BR-15 | Antrenman geçmiş bir güne planlanamaz, var olan plan geçmiş bir güne taşınamaz; bugün serbesttir. Geçmiş ve işaretlenmemiş antrenmanın başlığı, notu veya saati, günü değişmeden düzeltilebilir; antrenman bugüne veya ileriye ertelenebilir. Planda olmayan antrenman sonradan eklenemez (karar 25.12.2026). Gün, Türkiye saatine göredir |
 | BR-16 | "Tamamlandı" veya "kaçırıldı" işaretlenmiş antrenman antrenöre kilitlidir: değiştirilemez, ertelenemez, iptal edilemez, silinemez. Dövüşçü kendi işaretini, RPE'sini ve notunu düzeltebilir. Tekrarı için yeni antrenman planlanır (karar 25.12.2026) |
+| BR-17 | Raunt, sparring günü gelmeden eklenemez ve değiştirilemez; o gün ve sonrası serbesttir. Raundu girilmiş sparring ileri bir güne taşınamaz. Partner, yoğunluk, not ve silme her zaman açıktır (karar 25.12.2026). Gün, Türkiye saatine göredir |
 
 ## Fonksiyonel olmayan
 | ID | Gereksinim |

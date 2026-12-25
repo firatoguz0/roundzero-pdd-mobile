@@ -70,7 +70,7 @@ B = Baş Antrenör, A = Branş Antrenörü, F = Fizyoterapist, D = Dövüşçü.
 | S05 | Takım kur / Koda katıl (ilk giriş veya "Takım ekle") | ✎ | ✎ | ✎ | ✎ | P1 |
 | S06 | Ana sayfa | 👁 | 👁 | 👁 | 👁 | P1 |
 | S07 | Profil | ✎ | ✎ | ✎ | ✎ | P1 |
-| S08 | Ayarlar, ayrıl, hesabı sil | ✎ | ✎ | ✎ | ✎ | P2 |
+| S08 | Ayarlar, şifre değiştir, ayrıl, hesabı sil | ✎ | ✎ | ✎ | ✎ | P2 |
 | S09 | Bildirimler | ✎ | ✎ | ✎ | ✎ | P1 |
 | S10 | Takım ve üyeler | ✎ | 👁 | 👁 | 👁 | P1 |
 | S11 | Üye detayı / rol | ✎ | – | – | – | P1 |
@@ -105,7 +105,7 @@ B = Baş Antrenör, A = Branş Antrenörü, F = Fizyoterapist, D = Dövüşçü.
 | S05 | `/onboarding` | S22 | `/training` |
 | S06 | `/home` | S23 | `/training/:id`; yeni plan `/training/new` (yalnız B, A) |
 | S07 | `/profile` | S24 | `/sparring` |
-| S08 | `/settings` | S25 | `/sparring/:id`; yeni kayıt `/sparring/new` (yalnız B, A) |
+| S08 | `/settings`; şifre `/settings/password` | S25 | `/sparring/:id`; yeni kayıt `/sparring/new` (yalnız B, A) |
 | S09 | `/notifications` | S26 | `/health` |
 | S10 | `/team` | S27 | `/health/injuries/:id`; yeni kayıt `/health/injuries/new` (yalnız F) |
 | S11 | `/team/members/:id` | S28 | `/health/restrictions`; yeni bayrak `/health/restrictions/new` (yalnız B, F) |

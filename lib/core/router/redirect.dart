@@ -5,7 +5,12 @@ const _authPaths = {'/login', '/register', '/forgot'};
 
 /// Takımsız kullanıcının açabildikleri: S05, geçmiş kayıtları (S32) ve
 /// Ayarlar (S08).
-const _noTeamPaths = {'/onboarding', '/reports', '/settings'};
+const _noTeamPaths = {
+  '/onboarding',
+  '/reports',
+  '/settings',
+  '/settings/password',
+};
 
 /// Oturum durumuna göre kullanıcının gitmesi gereken adres.
 /// `null` = olduğu yerde kalabilir.

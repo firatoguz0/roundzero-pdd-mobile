@@ -90,6 +90,55 @@ void main() {
       expect(tester.widget<MaterialApp>(find.byType(MaterialApp)).themeMode, ThemeMode.light);
     });
 
+    testWidgets('şifre değiştirir ve Ayarlar\'a döner', (tester) async {
+      final app = await _open(tester, '/settings');
+      await tester.tap(find.text('Şifre değiştir'));
+      await tester.pumpAndSettle();
+
+      Future<void> submit(String current, String next, String confirm) async {
+        await tester.enterText(_field('Mevcut şifre'), current);
+        await tester.enterText(
+          _field('Yeni şifre (en az 8, harf ve rakam)'),
+          next,
+        );
+        await tester.enterText(_field('Yeni şifre (tekrar)'), confirm);
+        await tester.tap(find.text('Şifreyi değiştir'));
+        await tester.pumpAndSettle();
+      }
+
+      await submit('', 'kaplan2027', 'kaplan2027');
+      expect(find.text('Mevcut şifreni yaz.'), findsOneWidget);
+      await submit('kaplan2026', 'kaplan2026', 'kaplan2026');
+      expect(find.text('Yeni şifre eskisinden farklı olmalı.'), findsOneWidget);
+      await submit('kaplan2026', 'kaplan2027', 'kaplan2028');
+      expect(find.text('Şifreler eşleşmiyor.'), findsOneWidget);
+      expect(app.auth.passwordChanges, isEmpty);
+
+      await submit('kaplan2026', 'kaplan2027', 'kaplan2027');
+      expect(app.auth.passwordChanges.single, (
+        current: 'kaplan2026',
+        next: 'kaplan2027',
+      ));
+      expect(find.textContaining('Şifren değişti.'), findsOneWidget);
+      expect(find.widgetWithText(AppBar, 'Ayarlar'), findsOneWidget);
+    });
+
+    testWidgets('mevcut şifre yanlışsa ekran açık kalır', (tester) async {
+      final app = await _open(tester, '/settings/password');
+      app.auth.failure = const AppFailure('Mevcut şifre hatalı.');
+      await tester.enterText(_field('Mevcut şifre'), 'yanlis123');
+      await tester.enterText(
+        _field('Yeni şifre (en az 8, harf ve rakam)'),
+        'kaplan2027',
+      );
+      await tester.enterText(_field('Yeni şifre (tekrar)'), 'kaplan2027');
+      await tester.tap(find.text('Şifreyi değiştir'));
+      await tester.pumpAndSettle();
+      expect(find.text('Mevcut şifre hatalı.'), findsOneWidget);
+      expect(find.widgetWithText(AppBar, 'Şifre değiştir'), findsOneWidget);
+      expect(app.auth.signOutCount, 0);
+    });
+
     testWidgets('çıkış yapınca giriş ekranı gelir', (tester) async {
       final app = await _open(tester, '/settings');
       await tester.tap(find.text('Çıkış yap'));

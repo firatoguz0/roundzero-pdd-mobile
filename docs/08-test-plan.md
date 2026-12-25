@@ -39,6 +39,8 @@ Takım A: baş, branş, fizyo, dövüşçü1, dövüşçü2. Takım B: baş, dö
 | T-31 | Baş Antrenör "Tamamlandı" işaretli antrenmanı açar | Plan formu ve iptal düğmesi yok, değiştirilemeyeceği yazar |
 | T-32 | Aynı durum farklı ekranlarda açılır (hafif temas, kilo uyarısı, kaçırılan antrenman; iki tema) | Renk her yerde aynı anlamda, yazısı okunur (`05` "Renk dili") |
 | T-33 | Baş ve Branş Antrenörü "Antrenman planla" formunu açar | "Tür" listesinde Sparring yok |
+| T-34 | Antrenör yarına sparring ekler ve açar; rauntlu bir sparringin tarihini değiştirir | "Raunt ekle" yok, rauntların sparring günü girileceği yazar, kayıt düzenlenir; rauntlu kayıtta ileri günler seçilemez |
+| T-35 | Ayarlar'dan şifre değiştir: önce yanlış, sonra doğru mevcut şifre; çıkıp yeni şifreyle gir | "Mevcut şifre hatalı"; değişti bildirimi; giriş başarılı |
 
 ## Güvenlik testleri (zorunlu, arayüzsüz)
 | ID | Deneme | Beklenen |
@@ -79,6 +81,7 @@ Takım A: baş, branş, fizyo, dövüşçü1, dövüşçü2. Takım B: baş, dö
 | SEC-36 | Dövüşçü bitmemiş antrenmanı tamamlandı veya kaçırıldı yapar; yeni biten ve eski antrenmanı işaretler | Ret (`PT422`), kayıt değişmez; başarılı |
 | SEC-37 | Baş ve Branş Antrenörü dünkü güne antrenman ekler veya planı geçmiş güne taşır; geçmiş antrenmanın başlığını ve aynı gün içinde saatini değiştirir; bugüne ekler | Ret (`PT400`); başarılı; başarılı |
 | SEC-38 | Baş ve Branş Antrenörü işaretlenmiş antrenmanı değiştirir, iptal eder, siler; dövüşçü işaretini düzeltir; antrenör işaretlenmemiş eski antrenmanı yarına erteler | Ret (`PT423`); başarılı; başarılı |
+| SEC-39 | Antrenör ileri tarihli sparringe raunt ekler veya raundunu değiştirir; dövüşçü aynısını dener; kaydı bugüne alıp raunt ekler; raundu olan kaydı yarına taşır, partnerini değiştirir | Ret (`PT422`); ret (`42501`); başarılı; ret (`PT423`); başarılı |
 | SEC-30 | Baş Antrenör sakatlık kaydı açar, günceller veya güncelleme notu yazar; sakatlığı okur; bayrak koyar | Ret / 0 satır / ret; 1 satır; başarılı |
 | SEC-29 | Güreş antrenörü vuruş, striking antrenörü güreş ve kuvvet antrenmanı planlar; Baş ve Branş Antrenörü sparring türünde antrenman planlar; Baş Antrenör kuvvet planlar; branşı "Kondisyon" yapmayı dener | Ret (kendi türünde kayıt açılır); ret (`23514`, eski sparring kaydı düzenlenir); başarılı; ret (`23514`) |
 

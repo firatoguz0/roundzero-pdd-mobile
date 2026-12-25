@@ -40,6 +40,7 @@ Tüm ekranlarda yükleniyor iskeleti ve hata + Tekrar dene.
 - Branş Antrenörü kendi branşının antrenmanını planlar, düzenler, iptal eder (karar 17.12.2026): Striking → Vuruş; Güreş veya BJJ → Güreş, BJJ; branş seçilmemişse Vuruş, Güreş, BJJ. Diğer türleri yalnız okur; Kondisyon, Kuvvet ve Toparlanmayı yalnız Baş Antrenör planlar (karar 25.12.2026). Branş, S11'de Baş Antrenör tarafından seçilir (`team_members.discipline`).
 - Sparring formunda aktif bayrak üstte gösterilir: "Sparring Yasak" kaydı engeller, "Hafif Temas" `light` önerir ve uyarır.
 - Sparring antrenman türü değildir: Baş ve Branş Antrenörü yalnız "Sparring ekle" ile oluşturur, antrenman planında çıkmaz (karar 25.12.2026).
+- Sparring ileri tarihli oluşturulabilir; rauntları sparring günü girilir (BR-17). O güne kadar S25'te "Raunt ekle" yerine bunu söyleyen yazı durur, kayıt düzenlenir ve silinir.
 - Sparring eklenirken dövüşçünün aktif kampı varsa ve gün kamp tarihleri içindeyse `camp_id` o kamp olur.
 - Kamp detayı kayıtları `camp_id` ile değil kampın tarih aralığıyla süzer (karar 19.12.2026): kamp açılmadan önce planlanan kayıtlarda `camp_id` boştur. Biten veya iptal edilen kampın sekmelerinde yeni kayıt düğmesi yoktur.
 - Antrenörler S15'teki "Sparring" düğmesinden veya kamp detayından girer (Baş Antrenörün alt menüsünde Sparring yok).
@@ -59,7 +60,7 @@ Tüm ekranlarda yükleniyor iskeleti ve hata + Tekrar dene.
 | Antrenman | CRUD | okur; kendi branşında ekler ve değiştirir | okur | durum, RPE, not |
 | Sparring | CRUD | CRUD | – | okur |
 
-Veritabanı: `ts_coach_*` politikaları (`coach_can_plan`), `guard_training_update`, `guard_training_day`, `guard_training_locked`, `guard_sparring` tetikleyicileri.
+Veritabanı: `ts_coach_*` politikaları (`coach_can_plan`), `guard_training_update`, `guard_training_day`, `guard_training_locked`, `guard_sparring`, `guard_round_day`, `guard_sparring_move` tetikleyicileri.
 
 ## 8. Validasyon ve hata yönetimi
 | Kural | Kod | Mesaj |
@@ -67,6 +68,8 @@ Veritabanı: `ts_coach_*` politikaları (`coach_can_plan`), `guard_training_upda
 | Süre 10–300 dk, RPE 1–10, raunt 1–20, puan 1–10 | 23514 | "Değer aralık dışında" |
 | Aynı raunt numarası | 23505 | "Bu raunt zaten var" |
 | Sparring yasağı | 23514 | "Dövüşçüde sparring yasağı var" |
+| Günü gelmeden raunt ekleme veya değiştirme | PT422 | "Rauntlar sparring günü girilir" |
+| Raundu girilmiş sparringi ileri tarihe taşıma | PT423 | "Raundu girilmiş sparring ileri tarihe taşınamaz" |
 | Geçmiş güne planlama veya taşıma | PT400 | "Geçmiş bir güne antrenman planlanamaz" |
 | Bitmemiş antrenmanı işaretleme | PT422 | "Antrenman bitmeden işaretlenemez" |
 | İşaretlenmiş antrenmanı değiştirme, iptal, silme | PT423 | "İşaretlenen antrenman değiştirilemez" |
@@ -83,6 +86,7 @@ Veritabanı: `ts_coach_*` politikaları (`coach_can_plan`), `guard_training_upda
 - Baş Antrenör kuvvet antrenmanı oluşturur, Branş Antrenörü oluşturamaz.
 - Güreş antrenörü vuruş antrenmanı oluşturamaz.
 - Yasaklı dövüşçüye sparring kaydı reddedilir.
+- Günü gelmeden raunt girilemez; raundu girilmiş sparring ileri tarihe taşınamaz (SEC-39).
 - Dövüşçü bitmemiş antrenmanı işaretleyemez; biteni ve eskiyi işaretler (SEC-36).
 - Antrenör işaretlenmiş antrenmanı değiştiremez, iptal edemez, silemez; dövüşçü kendi işaretini düzeltir (SEC-38).
 - Geçmiş güne antrenman planlanamaz ve taşınamaz; geçmiş antrenmanın başlığı düzeltilir (SEC-37).

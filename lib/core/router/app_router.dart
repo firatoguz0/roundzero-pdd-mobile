@@ -25,6 +25,7 @@ import '../../screens/opponents/analysis_screen.dart';
 import '../../screens/opponents/opponent_detail_screen.dart';
 import '../../screens/opponents/opponent_list_screen.dart';
 import '../../screens/profile/profile_screen.dart';
+import '../../screens/profile/change_password_screen.dart';
 import '../../screens/profile/settings_screen.dart';
 import '../../screens/reports/reports_screen.dart';
 import '../../screens/sparring/sparring_detail_screen.dart';
@@ -212,6 +213,10 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: '/forgot', builder: (_, _) => const ForgotPasswordScreen()),
       GoRoute(path: '/onboarding', builder: (_, _) => const OnboardingScreen()),
       GoRoute(path: '/settings', builder: (_, _) => const SettingsScreen()),
+      GoRoute(
+        path: '/settings/password',
+        builder: (_, _) => const ChangePasswordScreen(),
+      ),
       GoRoute(
         path: '/notifications',
         builder: (_, _) => const NotificationsScreen(),

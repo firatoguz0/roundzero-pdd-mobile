@@ -63,6 +63,7 @@ class FakeAuthRepository implements AuthRepository {
   final signInCalls = <String>[];
   final resetCalls = <String>[];
   final passwordUpdates = <String>[];
+  final passwordChanges = <({String current, String next})>[];
   var signOutCount = 0;
 
   @override
@@ -122,6 +123,15 @@ class FakeAuthRepository implements AuthRepository {
   Future<void> updatePassword(String newPassword) async {
     _throwIfFailing();
     passwordUpdates.add(newPassword);
+  }
+
+  @override
+  Future<void> changePassword({
+    required String current,
+    required String next,
+  }) async {
+    _throwIfFailing();
+    passwordChanges.add((current: current, next: next));
   }
 
   void _throwIfFailing() {

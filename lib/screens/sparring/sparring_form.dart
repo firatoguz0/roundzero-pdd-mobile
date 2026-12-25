@@ -78,11 +78,19 @@ class _SparringPlanFormState extends ConsumerState<SparringPlanForm> {
 
   Future<void> _pickDate() async {
     final today = DateUtils.dateOnly(DateTime.now());
+    // Raundu girilmiş kayıt ileri tarihe taşınamaz (BR-17). `_session` değil:
+    // raunt eklenince form yeniden kurulmaz.
+    final hasRounds = widget.session?.rounds.isNotEmpty ?? false;
     final picked = await showDatePicker(
       context: context,
       initialDate: _date,
       firstDate: DateTime(today.year - 1),
-      lastDate: DateTime(today.year + 1),
+      lastDate: !hasRounds
+          ? DateTime(today.year + 1)
+          : _date.isAfter(today)
+          ? _date
+          : today,
+      helpText: hasRounds ? 'Raundu girilmiş kayıt ileri alınamaz' : null,
     );
     if (picked != null && mounted) setState(() => _date = picked);
   }
@@ -230,9 +238,7 @@ class _SparringPlanFormState extends ConsumerState<SparringPlanForm> {
           FilledButton(
             // Yasak varken kayıt açılamaz; veritabanı da reddeder (BR-08).
             onPressed: _busy || banned ? null : () => _save(intensity),
-            child: Text(
-              _session == null ? 'Kaydet' : 'Değişiklikleri kaydet',
-            ),
+            child: Text(_session == null ? 'Kaydet' : 'Değişiklikleri kaydet'),
           ),
         ],
       ),

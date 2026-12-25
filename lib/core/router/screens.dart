@@ -37,6 +37,12 @@ const screens = <ScreenInfo>[
   ScreenInfo('S06', 'Ana sayfa', '/home', '/home'),
   ScreenInfo('S07', 'Profil', '/profile', '/profile'),
   ScreenInfo('S08', 'Ayarlar', '/settings', '/settings'),
+  ScreenInfo(
+    'S08',
+    'Şifre değiştir',
+    '/settings/password',
+    '/settings/password',
+  ),
   ScreenInfo('S09', 'Bildirimler', '/notifications', '/notifications'),
   ScreenInfo('S10', 'Takım ve üyeler', '/team', '/team'),
   ScreenInfo(

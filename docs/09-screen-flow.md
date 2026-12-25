@@ -110,13 +110,13 @@ StatefulShellRoute     (role göre alt menü)
 ├── /opponents → :id
 ├── /team → members/:id, invites
 └── /profile
-Alt menüsüz tam ekran: /daily, /pain/new, /notifications, /settings,
+Alt menüsüz tam ekran: /daily, /pain/new, /notifications, /settings, /settings/password,
 /reports, /fights/:id/analysis
 ```
 
 ### Yönlendirme kuralları (sırayla)
 1. Oturum yok → `/login` (kayıt ve şifre ekranları serbest).
-2. Oturum var, takım yok → `/onboarding` (`/reports` ve `/settings` serbest).
+2. Oturum var, takım yok → `/onboarding` (`/reports`, `/settings` ve `/settings/password` serbest).
 3. Takım var ve giriş ekranındaysa → `/home`.
 4. Rolün erişemediği rota → `/home`.
 

@@ -11,7 +11,7 @@ import '../../widgets/auth_form_scaffold.dart';
 import '../../widgets/confirm_dialog.dart';
 import '../../widgets/sign_out_button.dart';
 
-/// S08 — Ayarlar: tema, çıkış, takımdan ayrıl, hesabı sil (iki adımlı onay).
+/// S08 — Ayarlar: tema, şifre değiştir, çıkış, takımdan ayrıl, hesabı sil (iki adımlı onay).
 class SettingsScreen extends ConsumerStatefulWidget {
   const SettingsScreen({super.key});
 
@@ -145,6 +145,12 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 ref.read(themeModeProvider.notifier).select(selected.first),
           ),
           const SizedBox(height: 32),
+          OutlinedButton.icon(
+            onPressed: _busy ? null : () => context.push('/settings/password'),
+            icon: const Icon(Icons.lock_outline),
+            label: const Text('Şifre değiştir'),
+          ),
+          const SizedBox(height: 12),
           const SignOutButton(),
           if (team != null) ...[
             const SizedBox(height: 12),

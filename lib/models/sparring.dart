@@ -92,6 +92,10 @@ class SparringSession {
   /// Raunt numarasına göre sıralı.
   final List<SparringRound> rounds;
 
+  /// Sparring günü henüz gelmedi: raunt girilemez (BR-17).
+  bool isUpcoming(DateTime now) =>
+      date.isAfter(DateTime(now.year, now.month, now.day));
+
   factory SparringSession.fromJson(Map<String, dynamic> json) =>
       SparringSession(
         id: json['id'] as String,
@@ -207,10 +211,8 @@ Restriction? restrictionOn(List<Restriction> list, DateTime day) {
 }
 
 /// Sparring farkı = vurulan − yenilen (tüm rauntlar).
-int strikeDiff(Iterable<SparringRound> rounds) => rounds.fold(
-  0,
-  (sum, r) => sum + r.strikesLanded - r.strikesAbsorbed,
-);
+int strikeDiff(Iterable<SparringRound> rounds) =>
+    rounds.fold(0, (sum, r) => sum + r.strikesLanded - r.strikesAbsorbed);
 
 /// "+5", "-3", "0".
 String signed(int value) => value > 0 ? '+$value' : '$value';

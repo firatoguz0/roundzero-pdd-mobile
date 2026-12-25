@@ -43,7 +43,12 @@ void main() {
   });
 
   test('takımsız kullanıcı yalnız S05, geçmiş kayıtları ve Ayarlar\'ı açar', () {
-    for (final path in ['/onboarding', '/reports', '/settings']) {
+    for (final path in [
+      '/onboarding',
+      '/reports',
+      '/settings',
+      '/settings/password',
+    ]) {
       expect(computeRedirect(noTeam, path), isNull, reason: path);
     }
     for (final path in ['/notifications', '/health/restrictions', '/daily']) {

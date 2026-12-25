@@ -550,7 +550,7 @@ Bağımsız inceleme sonrası (`supabase/migrations/0005_require_consent.sql`).
 | 15 | Telefon hiç kimseye görünmediği için işlevsizdi | `0008_team_phones.sql`: aynı takımın aktif üyeleri `team_phones(takım)` ile görür (dövüşçü yine diğer dövüşçüleri görmez). Rıza zamanı gizli kalır |
 
 ## Adım 9 ve sonrası
-`supabase/migrations/0014_injury_physio_only.sql`, `0015_camp_no_overlap.sql`, `0016_restriction_no_overlap.sql`, `0018_conditioning_coach.sql`, `0019_training_report_day.sql`, `0020_training_no_past_plan.sql`, `0021_training_lock_reported.sql`, `0022_remove_conditioning.sql`, `0023_coach_no_sparring_plan.sql`, `0024_sparring_not_training.sql`.
+`supabase/migrations/0014_injury_physio_only.sql`, `0015_camp_no_overlap.sql`, `0016_restriction_no_overlap.sql`, `0018_conditioning_coach.sql`, `0019_training_report_day.sql`, `0020_training_no_past_plan.sql`, `0021_training_lock_reported.sql`, `0022_remove_conditioning.sql`, `0023_coach_no_sparring_plan.sql`, `0024_sparring_not_training.sql`, `0025_round_after_sparring_day.sql`.
 
 | # | Sorun / karar | Uygulama |
 |---|---|---|
@@ -564,6 +564,7 @@ Bağımsız inceleme sonrası (`supabase/migrations/0005_require_consent.sql`).
 | 23 | Kondisyoner, Branş Antrenörü rolünü paylaştığı için sparring ve rakip analizi de yazabiliyordu (karar 25.12.2026) | `0022`: "Kondisyon" branşı kaldırıldı; bu türleri yalnız Baş Antrenör planlar. O branştaki üyelerin branşı boşalır, antrenman kayıtları kalır |
 | 24 | Branş Antrenöründe sparring iki yerde çıkıyordu: antrenman planı ve sparring kaydı (karar 25.12.2026) | `0023`: takvime sparringi yalnız Baş Antrenör planlar (`coach_can_plan`). Branş Antrenörü sparring kaydını (`sparring_sessions`) yine yazar |
 | 25 | Sparring bir antrenman türü gibi planlanabiliyordu; iki ayrı yerde oluşuyordu (karar 25.12.2026) | `0024`: `guard_training_type` tetikleyicisi uygulamadan sparring türünde yeni antrenmanı `23514` ile reddeder. Baş ve Branş Antrenörü sparringi yalnız `sparring_sessions` ile oluşturur |
+| 26 | İleri tarihli sparringe günü gelmeden raunt ve vuruş girilebiliyordu (karar 25.12.2026, BR-17) | `0025`: `guard_round_day` raundu `PT422`, `guard_sparring_move` raundu olan kaydın ileri tarihe taşınmasını `PT423` ile reddeder. Kaydı yazamayan kullanıcı `42501` alır, tarihi hata kodundan öğrenemez |
 
 ## Hesap silme
 Mağaza kuralları gereği uygulama içinden yapılır (S08). `delete-account` Edge Function, çağıranın kimliğini doğrular ve yalnız o hesabı `service_role` ile siler (anahtar sunucuda kalır). Üyesi olduğu herhangi bir takımda başka üyeler varken tek Baş Antrenör ise silinemez; önce devretmelidir.

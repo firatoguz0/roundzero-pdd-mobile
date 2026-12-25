@@ -4,7 +4,7 @@
 
 | Gereksinim | Tablolar | Ekranlar | Prompt | Test | Test dosyası | Durum |
 |---|---|---|---|---|---|---|
-| FR-01…03 | profiles | S01–S04 | 03 | T-01…03, SEC-18 | auth_screens, validators, secure_storage, supabase_service, redirect, router | Yapıldı |
+| FR-01…03 | profiles | S01–S04, S08 | 03 | T-01…03, T-35, SEC-18 | auth_screens, profile_settings, change_password, validators, secure_storage, supabase_service, redirect, router | Yapıldı |
 | FR-04 | profiles, fighter_profiles | S07 | 04 | T-04, SEC-19, SEC-21 | profile_settings | Yapıldı |
 | FR-05…07 | teams, team_members, team_invites | S05, S12 | 04 | T-05, T-06, SEC-06, SEC-20, SEC-23 | team_onboarding, team_members | Yapıldı |
 | FR-08 | team_members, roles, role_permissions | S10, S11 | 04 | T-07, SEC-29 | team_members | Yapıldı |
@@ -14,7 +14,7 @@
 | FR-16…20 | weight_targets, weight_logs, daily_checkins | S18–S20 | 05, 06 | T-11, T-12 | weight, daily_entry, camps | Yapıldı |
 | FR-21…23 | pain_reports, injuries, injury_updates, training_restrictions | S21, S26–S28 | 08 | T-13, T-14 | health | Yapıldı |
 | FR-24, 25 | training_sessions | S22, S23 | 07 | T-15, T-29, SEC-27, SEC-29, SEC-36…38, T-30, T-31, T-33 | training, fist_mark | Yapıldı |
-| FR-26, 27 | sparring_sessions, sparring_rounds | S24, S25 | 07 | T-16, SEC-28 | sparring | Yapıldı |
+| FR-26, 27 | sparring_sessions, sparring_rounds | S24, S25 | 07 | T-16, T-34, SEC-28, SEC-39 | sparring | Yapıldı |
 | FR-28, 29 | opponent_analyses, round_analyses | S31 | 09B | T-17 | analysis | Yapıldı |
 | FR-30 | notifications | S09 | 10 | T-18 | notifications | Yapıldı |
 | FR-31, 32 | (okuma) | S06, S32 | 11 | T-20 | dashboard, reports | Yapıldı |

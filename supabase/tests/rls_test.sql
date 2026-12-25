@@ -708,6 +708,47 @@ select pg_temp.login('00000000-0000-4000-8000-000000000003');
 insert into tap (line) select is((select count(*) from sparring_sessions where team_id = 'aaaaaaaa-0000-4000-8000-000000000001'), 0::bigint,
   'SEC-28 fizyo sparring görmez');
 
+-- ── SEC-39 Raunt, sparring günü gelmeden girilemez (0025, BR-17) ───────
+-- 05'in "Eski" kaydında kuraldan önce girilmiş bir raunt var.
+reset role;
+insert into public.sparring_sessions (id, team_id, fighter_id, session_date, partner_name, intensity)
+values ('70000000-0000-4000-8000-000000000039', 'aaaaaaaa-0000-4000-8000-000000000001',
+        '00000000-0000-4000-8000-000000000005', current_date + 5, 'Eski', 'light');
+insert into public.sparring_rounds (sparring_id, round_no)
+values ('70000000-0000-4000-8000-000000000039', 1);
+select pg_temp.login('00000000-0000-4000-8000-000000000006');
+insert into tap (line) select lives_ok($q$
+  insert into public.sparring_sessions (id, team_id, fighter_id, session_date, partner_name, intensity)
+  values ('70000000-0000-4000-8000-000000000002', 'aaaaaaaa-0000-4000-8000-000000000001',
+          '00000000-0000-4000-8000-000000000005', (now() at time zone 'Europe/Istanbul')::date + 1, 'Yarın', 'light')
+$q$, 'SEC-39 ileri tarihli sparring oluşturulur');
+insert into tap (line) select throws_ok($q$
+  insert into public.sparring_rounds (sparring_id, round_no) values ('70000000-0000-4000-8000-000000000002', 1)
+$q$, 'PT422', null, 'SEC-39 günü gelmeden raunt eklenemez');
+insert into tap (line) select throws_ok($q$
+  update public.sparring_rounds set strikes_landed = 5 where sparring_id = '70000000-0000-4000-8000-000000000039'
+$q$, 'PT422', null, 'SEC-39 günü gelmeden raunt değiştirilemez');
+select pg_temp.login('00000000-0000-4000-8000-000000000005');
+insert into tap (line) select throws_ok($q$
+  insert into public.sparring_rounds (sparring_id, round_no) values ('70000000-0000-4000-8000-000000000002', 1)
+$q$, '42501', null, 'SEC-39 dövüşçü yetki hatası alır');
+select pg_temp.login('00000000-0000-4000-8000-000000000001');
+insert into tap (line) select lives_ok($q$
+  update public.sparring_sessions set session_date = (now() at time zone 'Europe/Istanbul')::date
+  where id = '70000000-0000-4000-8000-000000000002'
+$q$, 'SEC-39 sparring bugüne alınır');
+insert into tap (line) select lives_ok($q$
+  insert into public.sparring_rounds (sparring_id, round_no) values ('70000000-0000-4000-8000-000000000002', 1)
+$q$, 'SEC-39 sparring günü raunt eklenir');
+insert into tap (line) select throws_ok($q$
+  update public.sparring_sessions set session_date = (now() at time zone 'Europe/Istanbul')::date + 1
+  where id = '70000000-0000-4000-8000-000000000002'
+$q$, 'PT423', null, 'SEC-39 raundu olan sparring ileri tarihe taşınamaz');
+insert into tap (line) select lives_ok($q$
+  update public.sparring_sessions set partner_name = 'Başka partner'
+  where id = '70000000-0000-4000-8000-000000000002'
+$q$, 'SEC-39 raundu olan sparringin partneri değişir');
+
 -- ── SEC-31 Kamplar zamanda çakışmaz (0015) ─────────────────────────────
 -- dövüşçü1 SEC-22'de silindi; dövüşçü2 (05) kullanılır. Onun kampı SEC-24'te iptal edildi.
 select pg_temp.login('00000000-0000-4000-8000-000000000001');
