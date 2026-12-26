@@ -101,6 +101,8 @@ Biten: adım 1–11 ve adım 12 (a)–(f). Hepsi commit edildi ve GitHub'da (`ef
 
 ### Fark listesi (26.12.2026; kararı kullanıcı verir)
 - [x] Dövüşçü listesi ve detayında (S14, S15) bugün geçerli bayrak görünüyor (FR-23, 26.12.2026): 499 test geçti, analyze temiz. `docs/07`: 36 gereksinimin 36'sı geçti. Commit `9655c6a`.
+- [x] Maç sonucu kamp listesinde ve kamp detayının üstünde yazıyor; kapanmış kampta analizin neden değişmediği yazıyor (26.12.2026): 504 test geçti, analyze temiz. Commit `2b64be4`.
+- [ ] Maç gününden önce "Sonuç gir" açık; ne ekranda ne `complete_fight` içinde tarih denetimi var
 - [ ] Alt menüdeki bir sekmedeyken telefonun geri hareketi uygulamayı kapatıyor. Öneri: önce Ana Sayfa'ya dönsün, yalnız Ana Sayfa'dan çıkılsın
 - [ ] Branş Antrenörü ana sayfasındaki "Son sparringler" henüz yapılmamış ileri tarihli sparringi de "Raunt girilmemiş" diye gösteriyor
 - [ ] Kullanılmayanlar: kampın "Planlı" durumu hiç oluşmuyor; `sparring_sessions.training_session_id` uygulamada yok
