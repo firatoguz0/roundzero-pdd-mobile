@@ -1036,7 +1036,7 @@ select pg_temp.login(null);
 insert into tap (line) select throws_ok($q$select * from public.v_training_summary$q$, '42501', null,
   'SEC-35 oturumsuz rapor okuyamaz');
 
--- ── SEC-40…43 için ayrı takım G ────────────────────────────────────────
+-- ── SEC-40…47 için ayrı takım G ────────────────────────────────────────
 -- c1 Baş Antrenör, c2 Branş Antrenörü, c3 Fizyo, c4 dövüşçü; c5 ve c6 takımsız,
 -- c7 başka takımın (H) dövüşçüsü.
 reset role;
@@ -1156,6 +1156,83 @@ insert into tap (line) select is(
   (select status from public.injuries where id = '40000000-0000-4000-8000-0000000000c1'), 'healed', 'SEC-43 sakatlık "İyileşti" oldu');
 insert into tap (line) select is(
   (select status from public.injuries where id = '40000000-0000-4000-8000-0000000000c2'), 'active', 'SEC-43 öteki sakatlık değişmedi');
+
+-- ── SEC-44 Ayrılan kişi eski kodla geri dönemez (0026) ─────────────────
+reset role;
+insert into public.team_invites (team_id, role_id, code, expires_at, max_uses, created_at)
+select 'cccccccc-0000-4000-8000-000000000040', r.id, v.code, now() + interval '1 day', 5, now() + v.uretim
+from (values ('SEC44ESKI1', interval '-1 hour'), ('SEC44YENI1', interval '1 second')) v(code, uretim)
+join public.roles r on r.code = 'physio_sc';
+select pg_temp.login('00000000-0000-4000-8000-0000000000c6');
+insert into tap (line) select lives_ok($q$select public.join_team('SEC44ESKI1')$q$, 'SEC-44 hiç üye olmamış kişi kodla katılır');
+select pg_temp.login('00000000-0000-4000-8000-0000000000c2');
+insert into tap (line) select lives_ok($q$select public.manage_member(pg_temp.uye('c6'), null, null, true)$q$, 'SEC-44 Baş Antrenör üyeyi çıkarır');
+select pg_temp.login('00000000-0000-4000-8000-0000000000c6');
+insert into tap (line) select throws_ok($q$select public.join_team('SEC44ESKI1')$q$, 'P0002', null, 'SEC-44 çıkarılan kişi aynı kodla dönemez');
+reset role;
+insert into tap (line) select is(
+  (select used_count::int from public.team_invites where code = 'SEC44ESKI1'), 1, 'SEC-44 reddedilen dönüş kodu harcamaz');
+select pg_temp.login('00000000-0000-4000-8000-0000000000c6');
+insert into tap (line) select lives_ok($q$select public.join_team('SEC44YENI1')$q$, 'SEC-44 sonradan üretilen kodla döner');
+
+-- ── SEC-45 Yasak varken eski sparring düzenlenir (0026) ────────────────
+reset role;
+insert into public.sparring_sessions (id, team_id, fighter_id, session_date, partner_name, intensity)
+values ('50000000-0000-4000-8000-0000000000c1', 'cccccccc-0000-4000-8000-000000000040',
+        '00000000-0000-4000-8000-0000000000c4', current_date, 'Partner', 'light'),
+       ('50000000-0000-4000-8000-0000000000c2', 'cccccccc-0000-4000-8000-000000000040',
+        '00000000-0000-4000-8000-0000000000c4', current_date - 5, 'Partner', 'light');
+insert into public.training_restrictions (team_id, fighter_id, level, starts_on)
+values ('cccccccc-0000-4000-8000-000000000040', '00000000-0000-4000-8000-0000000000c4', 'no_sparring', current_date);
+select pg_temp.login('00000000-0000-4000-8000-0000000000c2');
+insert into tap (line) select lives_ok($q$
+  update public.sparring_sessions set session_date = current_date, partner_name = 'Yeni partner'
+  where id = '50000000-0000-4000-8000-0000000000c1'
+$q$, 'SEC-45 yasaklı gündeki kaydın partneri değişir');
+insert into tap (line) select is(
+  (select partner_name from public.sparring_sessions where id = '50000000-0000-4000-8000-0000000000c1'), 'Yeni partner', 'SEC-45 değişiklik kayıtlı');
+insert into tap (line) select throws_ok($q$
+  update public.sparring_sessions set session_date = current_date
+  where id = '50000000-0000-4000-8000-0000000000c2'
+$q$, '23514', null, 'SEC-45 kayıt yasaklı güne taşınamaz');
+insert into tap (line) select throws_ok($q$
+  insert into public.sparring_sessions (team_id, fighter_id, session_date, partner_name, intensity)
+  values ('cccccccc-0000-4000-8000-000000000040', '00000000-0000-4000-8000-0000000000c4', current_date, 'P', 'light')
+$q$, '23514', null, 'SEC-45 yasaklı güne yeni kayıt açılamaz');
+
+-- ── SEC-46 Takım dışındaki kişi yasağı ve kampı öğrenemez (0026) ───────
+reset role;
+insert into public.fight_camps (id, team_id, fighter_id, fight_id, start_date, end_date, start_weight_kg, target_weight_kg)
+select '60000000-0000-4000-8000-0000000000c1', team_id, fighter_id, id, current_date - 30, current_date - 1, 77, 70
+from public.fights where team_id = 'cccccccc-0000-4000-8000-000000000040';
+insert into public.weight_targets (camp_id, target_date, target_kg)
+values ('60000000-0000-4000-8000-0000000000c1', current_date - 1, 70);
+create temp table sec46 as select id as fight_id from public.fights where team_id = 'cccccccc-0000-4000-8000-000000000040';
+grant select on sec46 to authenticated;
+select pg_temp.login('00000000-0000-4000-8000-0000000000c7');
+insert into tap (line) select throws_ok($q$
+  insert into public.sparring_sessions (team_id, fighter_id, session_date, partner_name, intensity)
+  values ('cccccccc-0000-4000-8000-000000000040', '00000000-0000-4000-8000-0000000000c4', current_date, 'P', 'light')
+$q$, '42501', null, 'SEC-46 yabancı, yasaklı günde de yalnız yetki hatası alır');
+insert into tap (line) select throws_ok($q$
+  insert into public.fight_camps (team_id, fighter_id, fight_id, start_date, end_date, start_weight_kg, target_weight_kg)
+  select 'cccccccc-0000-4000-8000-000000000040', '00000000-0000-4000-8000-0000000000c4', fight_id,
+         current_date - 10, current_date - 5, 77, 70 from sec46
+$q$, '42501', null, 'SEC-46 yabancı, çakışan kampta da yalnız yetki hatası alır');
+
+-- ── SEC-47 Tartı gününden sonra kilo bildirimi yok (0026) ──────────────
+reset role;
+insert into public.weight_logs (id, team_id, fighter_id, camp_id, log_date, period, weight_kg) values
+  ('70000000-0000-4000-8000-0000000000c1', 'cccccccc-0000-4000-8000-000000000040', '00000000-0000-4000-8000-0000000000c4',
+   '60000000-0000-4000-8000-0000000000c1', current_date - 1, 'morning', 73),
+  ('70000000-0000-4000-8000-0000000000c2', 'cccccccc-0000-4000-8000-000000000040', '00000000-0000-4000-8000-0000000000c4',
+   '60000000-0000-4000-8000-0000000000c1', current_date, 'morning', 73);
+insert into tap (line) select is(
+  exists (select 1 from public.notifications where type = 'weight' and related_id = '70000000-0000-4000-8000-0000000000c1'), true,
+  'SEC-47 tartı günündeki hedef üstü tartı bildirim üretir');
+insert into tap (line) select is(
+  exists (select 1 from public.notifications where type = 'weight' and related_id = '70000000-0000-4000-8000-0000000000c2'), false,
+  'SEC-47 tartı gününden sonraki tartı bildirim üretmez');
 
 -- ── Rapor ──────────────────────────────────────────────────────────────
 reset role;

@@ -301,6 +301,35 @@ void main() {
       expect(saved.version, 1);
     });
 
+    testWidgets('yasak sonradan konsa da kaydın partneri düzenlenir, yasaklı güne taşınamaz', (
+      tester,
+    ) async {
+      final now = DateTime.now();
+      final day = DateTime(now.year, now.month, 15);
+      final app = await _open(
+        tester,
+        role: TeamRole.headCoach,
+        path: '/sparring/p1',
+        sessions: [_session(rounds: const [], date: day)],
+        restrictions: [_restriction(noSparring)],
+      );
+      await tester.ensureVisible(find.text('Kaydı düzenle'));
+      await tester.tap(find.text('Kaydı düzenle'));
+      await tester.pumpAndSettle();
+      final save = find.widgetWithText(FilledButton, 'Değişiklikleri kaydet');
+      expect(find.text('Dövüşçüde sparring yasağı var'), findsOneWidget);
+      expect(tester.widget<FilledButton>(save).onPressed, isNotNull);
+
+      await tester.ensureVisible(find.byIcon(Icons.event));
+      await tester.tap(find.byIcon(Icons.event));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('16'));
+      await tester.tap(find.text('OK'));
+      await tester.pumpAndSettle();
+      expect(tester.widget<FilledButton>(save).onPressed, isNull);
+      expect(app.sparrings.created, isEmpty);
+    });
+
     group('raunt yalnız sparring günü ve sonrası (BR-17)', () {
       final now = DateTime.now();
       final today = DateTime(now.year, now.month, now.day);

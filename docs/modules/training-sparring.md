@@ -38,7 +38,7 @@ Tüm ekranlarda yükleniyor iskeleti ve hata + Tekrar dene.
 - Plan eklenirken dövüşçünün aktif kampı varsa ve antrenman günü kamp tarihleri içindeyse `camp_id` o kamp olur (karar 17.12.2026).
 - Baş Antrenör takvime S15'teki "Antrenmanlar" düğmesinden veya kamp detayından girer (alt menüsünde Antrenman yok).
 - Branş Antrenörü kendi branşının antrenmanını planlar, düzenler, iptal eder (karar 17.12.2026): Striking → Vuruş; Güreş veya BJJ → Güreş, BJJ; branş seçilmemişse Vuruş, Güreş, BJJ. Diğer türleri yalnız okur; Kondisyon, Kuvvet ve Toparlanmayı yalnız Baş Antrenör planlar (karar 25.12.2026). Branş, S11'de Baş Antrenör tarafından seçilir (`team_members.discipline`).
-- Sparring formunda aktif bayrak üstte gösterilir: "Sparring Yasak" kaydı engeller, "Hafif Temas" `light` önerir ve uyarır.
+- Sparring formunda aktif bayrak üstte gösterilir: "Sparring Yasak" yeni kaydı ve yasaklı güne taşımayı engeller (yasaktan önceki kayıt düzenlenir), "Hafif Temas" `light` önerir ve uyarır.
 - Sparring antrenman türü değildir: Baş ve Branş Antrenörü yalnız "Sparring ekle" ile oluşturur, antrenman planında çıkmaz (karar 25.12.2026).
 - Sparring ileri tarihli oluşturulabilir; rauntları sparring günü girilir (BR-17). O güne kadar S25'te "Raunt ekle" yerine bunu söyleyen yazı durur, kayıt düzenlenir ve silinir.
 - Sparring eklenirken dövüşçünün aktif kampı varsa ve gün kamp tarihleri içindeyse `camp_id` o kamp olur.

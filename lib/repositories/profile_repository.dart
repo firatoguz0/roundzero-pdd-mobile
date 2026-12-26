@@ -52,11 +52,15 @@ class ProfileRepository {
     }
   }
 
-  Future<void> updateFighter(FighterProfile fighter) async {
+  /// [before]: formun açıldığı kayıt; değişmeyen rekor yazılmaz.
+  Future<void> updateFighter(
+    FighterProfile fighter, {
+    FighterProfile? before,
+  }) async {
     try {
       await _service.client
           .from('fighter_profiles')
-          .update(fighter.toUpdate())
+          .update(fighter.toUpdate(before))
           .eq('user_id', fighter.userId);
     } catch (error) {
       throw AppFailure.from(error);

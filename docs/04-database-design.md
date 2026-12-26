@@ -417,6 +417,7 @@ insert into public.injury_categories (name) values
 - Aynı dövüşçüde kesişen tarihlerde aynı seviyede iki kısıtlama bayrağı olamaz (BR-08): `check_restriction_overlap` tetikleyicisi `23P01` döner (`0016_restriction_no_overlap.sql`). Farklı seviyeler birlikte olabilir; önceden çakışan bayraklar bitirilebilir.
 - Takıma ait her kayıt `team_id` taşır; takımlar birbirinin verisini göremez. `team_id` sonradan değiştirilemez.
 - Kullanıcı birden fazla takımda, her birinde ayrı rolle olabilir; dövüşçü üyeliği tektir (kilo tek yerde tutulur, sparring yasağı gözden kaçmaz). Baş Antrenör üyeliği de tektir (`is_head_coach` + benzersiz indeks, migration `0007`).
+- `team_invites.created_at` kodun üretildiği andır (`0026`): ayrılan kişi yalnız sonradan üretilen kodla dönebilir (BR-03).
 - `version` sütunu, iki kişinin aynı kaydı ezmesini önler.
 - `(id, team_id, fighter_id)` bileşik anahtarları, kaydın başka takımın veya dövüşçünün kampına bağlanmasını engeller.
 - Hesap silinince kişisel veriler silinir; yazar alanları boşaltılır.

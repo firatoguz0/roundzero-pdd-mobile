@@ -203,10 +203,12 @@ Parçalar: (a) antrenman S22/S23, (b) sparring S24/S25.
 - Ölçüt: sahte depoyla çalışan arayüz testi sunucudaki kuralın kanıtı sayılmadı; bu yüzden beş gereksinim "test edilmedi" kaldı.
 - (2) Üretilen: `test/overflow_test.dart` (bütün ekranlar, dört rol, uzun veri, klavye, 1,3 kat yazı) ve `lib/widgets/chart_axis.dart`. Düzeltilen: büyük yazıda "Bitmeyen maç planları" taşması ve bölünen grafik sayıları; haftalık kutuların genişliği; ağrı ve sakatlık formunda kesilen ipucu.
 - (3) Üretilen: `integration_test/scenario_test.dart` (`docs/01` senaryosu; dört geçici hesap açar, sonunda siler) ve `rls_test.sql`'de SEC-40…43. `pubspec.yaml`'a Flutter SDK'nın `integration_test` paketi eklendi. Uygulama kodu değişmedi.
+- (4) Bağımsız inceleme (`general-purpose` alt ajanı, opus, high; yalnız okudu): kritik veya yüksek bulgu yok, 5 orta, 11 düşük. Sunucu bulguları yerel PostgreSQL'de yeniden üretilerek doğrulandı. Düzeltilen 7: PDF'teki renk adı, eski kodla geri dönme, rekorun ezilmesi, yasakta eski sparringin düzenlenmesi, tartıdan sonraki kilo uyarısı, öne gelince ana sayfanın yenilenmesi, hata kodundan bilgi sızması (`0026`, SEC-44…47). Kalanlar `DURUM.md` fark listesinde.
 
 ## Doküman değişiklikleri
 | Tarih | Değişiklik |
 |---|---|
+| 2026-12-26 | İnceleme düzeltmeleri: BR-03, BR-07, BR-08 (02, 03, 04, 06, 07, 08 SEC-44…47, modules/role-management, modules/training-sparring, modules/weight-cut, 0026) |
 | 2026-12-25 | Antrenman işaretleme zamanı, BR-14 (02, 06, 07, 08 T-29 ve SEC-36, modules/training-sparring, modules/dashboard, prompts/training-sparring, 0019) |
 | 2026-12-25 | Geçmiş güne antrenman planlanamaz, BR-15 (02, 06, 07, 08 T-30 ve SEC-37, modules/training-sparring, prompts/training-sparring, 0020) |
 | 2026-12-25 | İşaretlenen antrenman antrenöre kilitli, BR-16; işaretleme bitiş saatinden sonra, BR-14 (02, 06, 07, 08 T-29, T-31, SEC-36 ve SEC-38, modules/training-sparring, prompts/training-sparring, 0021) |

@@ -1200,6 +1200,17 @@ void main() {
       expect(find.text('Yeni sakatlık'), findsOneWidget);
     });
 
+    testWidgets('uygulama öne gelince yeni bayrak görünür', (tester) async {
+      final app = await open(tester);
+      expect(find.text('Bitiş günü yok'), findsNothing);
+
+      app.health.restrictions = [flag('u3', noSparring)];
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await tester.pumpAndSettle();
+      expect(find.text('Bitiş günü yok'), findsOneWidget);
+    });
+
     testWidgets('dövüşçüler yüklenemezse kartlar hata verir, sonra düzelir', (
       tester,
     ) async {

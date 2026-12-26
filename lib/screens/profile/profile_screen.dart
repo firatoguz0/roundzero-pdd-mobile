@@ -68,7 +68,7 @@ class _ProfileForm extends ConsumerStatefulWidget {
 class _ProfileFormState extends ConsumerState<_ProfileForm> {
   final _formKey = GlobalKey<FormState>();
   late final _profile = widget.data.profile;
-  late final _fighter = widget.data.fighter;
+  late var _fighter = widget.data.fighter;
   late final _name = TextEditingController(text: _profile.fullName);
   late final _phone = TextEditingController(text: _profile.phone ?? '');
   late final _nickname = TextEditingController(text: _fighter?.nickname ?? '');
@@ -81,6 +81,24 @@ class _ProfileFormState extends ConsumerState<_ProfileForm> {
   late String? _stance = _fighter?.stance;
   bool _busy = false;
   String? _error;
+
+  /// Kaydettikten sonra form yeni veriyle devam eder: rekor bu arada maç
+  /// sonucuyla değiştiyse, elle değiştirilmemiş alan yeni değeri gösterir.
+  @override
+  void didUpdateWidget(_ProfileForm oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    final before = _fighter;
+    final after = widget.data.fighter;
+    if (before == null || after == null || identical(before, after)) return;
+    void follow(TextEditingController field, int old, int current) {
+      if (field.text == '$old') field.text = '$current';
+    }
+
+    follow(_wins, before.wins, after.wins);
+    follow(_losses, before.losses, after.losses);
+    follow(_draws, before.draws, after.draws);
+    _fighter = after;
+  }
 
   @override
   void dispose() {
@@ -108,14 +126,16 @@ class _ProfileFormState extends ConsumerState<_ProfileForm> {
     final messenger = ScaffoldMessenger.of(context);
     String? textOrNull(TextEditingController c) =>
         c.text.trim().isEmpty ? null : c.text.trim();
+    final before = _fighter;
     try {
       await ref.read(profileActionsProvider).save(
         fullName: _name.text.trim(),
         phone: textOrNull(_phone),
-        fighter: _fighter == null
+        fighterBefore: before,
+        fighter: before == null
             ? null
             : FighterProfile(
-                userId: _fighter.userId,
+                userId: before.userId,
                 nickname: textOrNull(_nickname),
                 weightClassId: _weightClassId,
                 heightCm: int.tryParse(_height.text),

@@ -35,6 +35,7 @@ Self-servis takım, davet kodu, üyelik ve rol. (FR-05…08, FR-34)
 - Bir kişi yalnız bir takımda Baş Antrenör olabilir: zaten Baş Antrenör olan ikinci takım kuramaz (S05'te "Takım kur" gösterilmez) ve ikinci takımda Baş Antrenör yapılamaz. Başka takımda branş antrenörü veya fizyo olabilir.
 - Kondisyoner rolü veya branşı yoktur; o antrenmanları Baş Antrenör planlar (karar 25.12.2026).
 - Dövüşçü ↔ ekip rolü dönüşümü yoktur: çıkarılır, yeni kodla davet edilir.
+- Ayrılan veya çıkarılan kişi yalnız sonradan üretilen kodla dönebilir (`0026`).
 - Aynı kişi bir takımda Baş Antrenör, diğerinde Branş Antrenörü olabilir; dövüşçü üyeliği tektir.
 - Çıkarılan üyenin verisi takımda saklanır ama ona gösterilmez.
 - Takım değişince önbellek temizlenir, ana sayfaya dönülür.

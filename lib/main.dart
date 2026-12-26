@@ -5,6 +5,7 @@ import 'package:intl/date_symbol_data_local.dart';
 import 'core/config/env.dart';
 import 'core/router/app_router.dart';
 import 'core/theme/app_theme.dart';
+import 'providers/dashboard_provider.dart';
 import 'providers/session_provider.dart';
 import 'providers/theme_provider.dart';
 import 'services/secure_session_storage.dart';
@@ -70,12 +71,14 @@ class _RoundZeroAppState extends ConsumerState<RoundZeroApp>
   }
 
   /// Uygulama ön plana gelince üyelik ve izinler yenilenir; rol değişmiş veya
-  /// kullanıcı takımdan çıkarılmış olabilir (docs/03).
+  /// kullanıcı takımdan çıkarılmış olabilir (docs/03). Ana sayfa da yenilenir:
+  /// gün değişmiş veya yeni bayrak konmuş olabilir.
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed &&
         ref.read(sessionProvider).phase == SessionPhase.ready) {
       refreshSession(ref);
+      refreshDashboard(ref);
     }
   }
 

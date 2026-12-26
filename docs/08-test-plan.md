@@ -88,6 +88,10 @@ Takım A: baş, branş, fizyo, dövüşçü1, dövüşçü2. Takım B: baş, dö
 | SEC-41 | Baş Antrenör rol değiştirir, üye çıkarır; tek Baş Antrenörün rolü değişir, çıkarılır veya ayrılır; dövüşçü ile ekip rolü arasında dönüşüm; ikinci Baş Antrenör atanınca ilkinin rolü değişir | Başarılı; ret (`23514`); ret (`23514`); başarılı, eski yetkisi biter |
 | SEC-42 | Baş Antrenör maçı olan ve olmayan rakibi siler | Ret (`23503`); başarılı |
 | SEC-43 | Fizyo sakatlığa "İyileşiyor" ve "İyileşti" güncellemesi yazar | Sakatlığın durumu değişir, öteki sakatlık değişmez |
+| SEC-44 | Çıkarılan üye aynı kodla, sonra yeni üretilen kodla katılır | Ret (`P0002`), kod harcanmaz; başarılı |
+| SEC-45 | Yasak konduktan sonra o günkü eski sparringin partneri değişir; başka kayıt yasaklı güne taşınır; yeni kayıt açılır | Başarılı; ret (`23514`); ret (`23514`) |
+| SEC-46 | Takım dışındaki kişi yasaklı güne sparring, var olan kampla çakışan kamp eklemeyi dener | Yalnız yetki hatası (`42501`) |
+| SEC-47 | Tartı günü ve ertesi günü hedef üstü sabah tartısı | Bildirim; bildirim yok |
 | SEC-30 | Baş Antrenör sakatlık kaydı açar, günceller veya güncelleme notu yazar; sakatlığı okur; bayrak koyar | Ret / 0 satır / ret; 1 satır; başarılı |
 | SEC-29 | Güreş antrenörü vuruş, striking antrenörü güreş ve kuvvet antrenmanı planlar; Baş ve Branş Antrenörü sparring türünde antrenman planlar; Baş Antrenör kuvvet planlar; branşı "Kondisyon" yapmayı dener | Ret (kendi türünde kayıt açılır); ret (`23514`, eski sparring kaydı düzenlenir); başarılı; ret (`23514`) |
 

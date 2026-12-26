@@ -86,6 +86,20 @@ void main() {
       expect(weightWarning(cut, [_log(25, 73)]), isNotNull);
       expect(weightWarning(cut, [_log(26, 73)]), isNull);
     });
+
+    test('tartı gününden sonraki tartıda uyarı yok', () {
+      final end = _camp().endDate;
+      WeightLog morning(int offset) => WeightLog(
+        id: 'w$offset',
+        date: DateTime(end.year, end.month, end.day + offset),
+        period: 'morning',
+        kg: 80,
+      );
+      expect(weightWarning(_camp(), [morning(0)]), isNotNull);
+      expect(weightWarning(_camp(), [morning(1)]), isNull);
+      final cut = _camp(cutStart: DateTime(2026, 12, 26));
+      expect(weightWarning(cut, [morning(1)]), isNull);
+    });
   });
 
   group('S19', () {

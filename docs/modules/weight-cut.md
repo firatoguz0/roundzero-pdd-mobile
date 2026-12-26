@@ -28,7 +28,7 @@ Yükleniyor iskeleti; hata + Tekrar dene; kaydetme hatasında form korunur (NFR-
 - Aktif kamp varsa `camp_id` atanır. Tarih cihazın yerel günüdür.
 - "Günün hedefi": aktif kampta tartı gününe eşit veya sonraki ilk `weight_targets` satırı; hepsi geçmişse sonuncusu. Hedef yoksa uyarı yoktur. Bildirim tetikleyicisi bu tanımı kullanır, uygulamadaki uyarı hesabı da aynısını kullanır. Kesme açıksa son haftalık hedeften kesme başlangıcına kadar olan günlerin hedefi kesme kilosudur.
 - Hızlı düşüş: son sabah tartısı, kendisi dahil son 7 günün en yüksek sabah tartısından %1,5'ten fazla düşükse.
-- Son kesme dönemi (kesme başlangıcı ≤ tarih ≤ kamp bitişi) tartılarında iki uyarı da hesaplanmaz, bildirim gitmez (BR-12).
+- Son kesme dönemi (kesme başlangıcı ≤ tarih ≤ kamp bitişi) tartılarında iki uyarı da hesaplanmaz, bildirim gitmez (BR-12). Tartı gününden sonraki tartılarda da öyledir: tartıdan sonra kilo almak beklenir.
 - Resmi tartı (`weigh_in`) uyarıya girmez; yalnız Baş Antrenör girer (BR-13), S17'den.
 - Baş Antrenör yalnız var olan sabah/akşam tartısının kilosunu düzeltir; yeni tartı girmez, tarih ve dönem değişmez. Günlük durum (uyku, yorgunluk) dövüşçünün öz bildirimi olduğu için Baş Antrenöre düzeltme ekranı yoktur (yetkisi veritabanında kalır).
 - Uyarı metni: "Kilon planın dışında. Antrenörün ve sağlık uzmanınla görüş." Baş Antrenör ve Fizyo ekranında: "Dövüşçünün kilosu planın dışında." Altında nedeni yazar.

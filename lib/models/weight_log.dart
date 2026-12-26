@@ -55,7 +55,7 @@ class WeightWarning {
 }
 
 /// BR-07, BR-12: son sabah tartısına bakar. Aktif kamp veya hedef yoksa,
-/// kesme dönemindeyse ya da iki koşul da sağlanmıyorsa `null`.
+/// kesme dönemindeyse, tartı günü geçtiyse ya da iki koşul da sağlanmıyorsa `null`.
 /// Uygulama sabitidir, tıbbi ölçüt değildir.
 WeightWarning? weightWarning(FightCamp? camp, List<WeightLog> logs) {
   if (camp == null || camp.status != 'active') return null;
@@ -67,6 +67,8 @@ WeightWarning? weightWarning(FightCamp? camp, List<WeightLog> logs) {
   final latest = mornings.last;
   final target = targetFor(camp.targets, latest.date);
   if (target == null || inCut(camp, latest.date)) return null;
+  // Tartıdan sonra kilo almak beklenir.
+  if (_day(latest.date) > _day(camp.endDate)) return null;
 
   // Tam sınırdaki değer uyarı sayılmaz (küsurat hatasına karşı pay).
   final over = latest.kg > target * 1.02 + 1e-9;

@@ -158,6 +158,10 @@ class _SparringPlanFormState extends ConsumerState<SparringPlanForm> {
             _date,
           );
     final banned = restriction?.level == noSparring;
+    // Yasaktan önce girilmiş kayıt, tarihi değişmedikçe düzenlenir (BR-17).
+    final saved = widget.session?.date;
+    final blocked =
+        banned && (saved == null || !DateUtils.isSameDay(saved, _date));
     final light = restriction?.level == lightContact;
     // Seçim yapılmadıysa "Hafif Temas" bayrağı hafif yoğunluk önerir.
     final intensity = _intensity ?? (light ? 'light' : null);
@@ -237,8 +241,9 @@ class _SparringPlanFormState extends ConsumerState<SparringPlanForm> {
           const SizedBox(height: 16),
           FormError(_error),
           FilledButton(
-            // Yasak varken kayıt açılamaz; veritabanı da reddeder (BR-08).
-            onPressed: _busy || banned ? null : () => _save(intensity),
+            // Yasaklı güne kayıt açılamaz ve taşınamaz; veritabanı da
+            // reddeder (BR-08).
+            onPressed: _busy || blocked ? null : () => _save(intensity),
             child: Text(_session == null ? 'Kaydet' : 'Değişiklikleri kaydet'),
           ),
         ],

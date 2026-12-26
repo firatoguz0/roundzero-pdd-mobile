@@ -238,7 +238,7 @@ List<pw.Widget> _charts(CampReportData data) {
       pw.Text(
         data.camp.targets.isEmpty
             ? 'Çizgi: sabah tartıları.'
-            : 'Kırmızı çizgi: sabah tartıları. Noktalı gri çizgi: hedef.',
+            : 'Mavi çizgi: sabah tartıları. Noktalı gri çizgi: hedef.',
         style: _small,
       ),
     ],

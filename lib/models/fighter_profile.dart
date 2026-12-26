@@ -56,15 +56,17 @@ class FighterProfile {
     draws: json['draws'] as int,
   );
 
-  /// Güncellenebilen sütunlar (`user_id` değiştirilemez).
-  Map<String, dynamic> toUpdate() => {
+  /// Güncellenebilen sütunlar (`user_id` değiştirilemez). Rekor, [before]
+  /// kaydına göre değişmediyse gönderilmez: form açıkken işlenen maç sonucu
+  /// eski değerle ezilmesin.
+  Map<String, dynamic> toUpdate([FighterProfile? before]) => {
     'nickname': nickname,
     'weight_class_id': weightClassId,
     'height_cm': heightCm,
     'reach_cm': reachCm,
     'stance': stance,
-    'wins': wins,
-    'losses': losses,
-    'draws': draws,
+    if (wins != before?.wins) 'wins': wins,
+    if (losses != before?.losses) 'losses': losses,
+    if (draws != before?.draws) 'draws': draws,
   };
 }

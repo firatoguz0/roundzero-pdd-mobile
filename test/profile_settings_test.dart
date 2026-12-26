@@ -4,6 +4,7 @@ import 'package:roundzero/core/constants/team_role.dart';
 import 'package:roundzero/core/errors/app_failure.dart';
 import 'package:roundzero/core/router/app_router.dart';
 import 'package:roundzero/core/validators.dart';
+import 'package:roundzero/models/fighter_profile.dart';
 import 'package:roundzero/repositories/team_repository.dart';
 
 import 'helpers/fakes.dart';
@@ -68,6 +69,26 @@ void main() {
       expect(saved.heightCm, 180);
       expect(saved.wins, 5);
       expect(saved.reachCm, isNull);
+    });
+
+    testWidgets('form açıkken işlenen maç sonucu eski rekorla ezilmez', (tester) async {
+      final app = await _open(tester, '/profile', role: TeamRole.fighter);
+      // Baş Antrenör bu arada galibiyet işledi.
+      app.profiles.fighter = const FighterProfile(userId: 'u1', wins: 1);
+      await tester.enterText(_field('Boy (cm)'), '180');
+      await tester.tap(find.text('Kaydet'));
+      await tester.pumpAndSettle();
+      final sent = app.profiles.fighterChanges.single;
+      expect(sent['height_cm'], 180);
+      expect(sent.keys, isNot(anyElement(isIn(['wins', 'losses', 'draws']))));
+      // Form yeni rekoru gösterir ve elle değiştirilen alan yine kaydedilir.
+      final wins = tester.widget<TextFormField>(_field('Galibiyet'));
+      expect(wins.controller!.text, '1');
+      await tester.enterText(_field('Galibiyet'), '2');
+      await tester.tap(find.text('Kaydet'));
+      await tester.pumpAndSettle();
+      expect(app.profiles.fighterChanges.last['wins'], 2);
+      expect(app.profiles.fighterChanges.last.containsKey('losses'), isFalse);
     });
   });
 

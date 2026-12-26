@@ -61,12 +61,15 @@ class ProfileActions {
     required String fullName,
     String? phone,
     FighterProfile? fighter,
+    FighterProfile? fighterBefore,
   }) async {
     final userId = _ref.read(authUserIdProvider);
     if (userId == null) return;
     final repository = _ref.read(profileRepositoryProvider);
     await repository.update(userId, fullName: fullName, phone: phone);
-    if (fighter != null) await repository.updateFighter(fighter);
+    if (fighter != null) {
+      await repository.updateFighter(fighter, before: fighterBefore);
+    }
     _ref.invalidate(profileByUserProvider(userId));
     _ref.invalidate(profileFormProvider);
   }

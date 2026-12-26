@@ -168,6 +168,12 @@ class FakeProfileRepository implements ProfileRepository {
 
   final fighterUpdates = <FighterProfile>[];
 
+  /// Sunucuya giden sütunlar.
+  final fighterChanges = <Map<String, dynamic>>[];
+
+  /// Sunucudaki dövüşçü kaydı; boşsa boş profil döner.
+  FighterProfile? fighter;
+
   @override
   Future<void> update(
     String userId, {
@@ -177,11 +183,16 @@ class FakeProfileRepository implements ProfileRepository {
 
   @override
   Future<FighterProfile?> fetchFighter(String userId) async =>
-      FighterProfile(userId: userId);
+      fighter ?? FighterProfile(userId: userId);
 
   @override
-  Future<void> updateFighter(FighterProfile fighter) async =>
-      fighterUpdates.add(fighter);
+  Future<void> updateFighter(
+    FighterProfile fighter, {
+    FighterProfile? before,
+  }) async {
+    fighterUpdates.add(fighter);
+    fighterChanges.add(fighter.toUpdate(before));
+  }
 
   @override
   Future<List<WeightClass>> fetchWeightClasses() async => const [

@@ -208,3 +208,19 @@ final teamDraftAnalysesProvider = FutureProvider.autoDispose
           NamedDraft(resolved[d.fighterId] ?? unknownFighterName, d),
       ];
     });
+
+/// Ana sayfa kartlarının kaynaklarını yeniden okutur (uygulama öne gelince).
+/// "Bugün"ü hesaplayan kartlar bunları izlediği için günleri de yenilenir.
+/// Sayfa sayfa yüklenen listeler ve formların kaynakları burada yoktur:
+/// kaydırma yeri ve yazılanlar kaybolmasın.
+void refreshDashboard(WidgetRef ref) {
+  ref.invalidate(restrictionsProvider);
+  ref.invalidate(painReportsProvider);
+  ref.invalidate(injuriesProvider);
+  ref.invalidate(trainingWeekProvider);
+  ref.invalidate(activeCampProvider);
+  ref.invalidate(teamActiveCampsProvider);
+  ref.invalidate(teamMorningsProvider);
+  ref.invalidate(weightLogsProvider);
+  ref.invalidate(fighterWellnessProvider);
+}
