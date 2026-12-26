@@ -163,6 +163,7 @@ class _PainFormState extends ConsumerState<_PainForm> {
             decoration: const InputDecoration(
               labelText: 'Not (isteğe bağlı)',
               helperText: 'Ne zaman ve nasıl başladı? Tanı koymaya çalışma.',
+              helperMaxLines: 2,
             ),
           ),
           const SizedBox(height: 16),

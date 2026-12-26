@@ -5,6 +5,7 @@ import 'package:intl/intl.dart';
 import '../../core/theme/app_theme.dart';
 import '../../models/fight_camp.dart';
 import '../../models/weight_log.dart';
+import '../../widgets/chart_axis.dart';
 
 /// S19 grafiği: mavi sabah çizgisi, gri akşam noktaları, kesikli hedef çizgisi,
 /// kesme bölgesi ve resmi tartı noktası.
@@ -86,8 +87,12 @@ class WeightChart extends StatelessWidget {
               titlesData: FlTitlesData(
                 topTitles: const AxisTitles(),
                 rightTitles: const AxisTitles(),
-                leftTitles: const AxisTitles(
-                  sideTitles: SideTitles(showTitles: true, reservedSize: 36),
+                // Uç değerler yandakiyle üst üste binmesin.
+                leftTitles: leftAxis(
+                  context,
+                  36,
+                  minIncluded: false,
+                  maxIncluded: false,
                 ),
                 bottomTitles: AxisTitles(
                   sideTitles: SideTitles(

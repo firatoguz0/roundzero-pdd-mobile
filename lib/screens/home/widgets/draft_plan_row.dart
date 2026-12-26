@@ -40,12 +40,14 @@ class DraftPlanRow extends StatelessWidget {
               excludeSemantics: true,
               child: Container(
                 width: 48,
-                height: 48,
+                // Büyük yazıda kutu da büyür.
+                constraints: const BoxConstraints(minHeight: 48),
                 decoration: BoxDecoration(
                   color: background,
                   borderRadius: BorderRadius.circular(10),
                 ),
                 child: Column(
+                  mainAxisSize: MainAxisSize.min,
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     Text(

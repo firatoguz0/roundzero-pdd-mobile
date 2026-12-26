@@ -6,6 +6,7 @@ import '../../models/daily_entry.dart';
 import '../../models/fight_camp.dart';
 import '../../core/theme/app_theme.dart';
 import '../../models/report.dart';
+import '../../widgets/chart_axis.dart';
 import '../../widgets/status_tag.dart';
 
 const _sleepColor = AppColors.data;
@@ -63,9 +64,8 @@ class CheckinTrend extends StatelessWidget {
                 titlesData: FlTitlesData(
                   topTitles: const AxisTitles(),
                   rightTitles: const AxisTitles(),
-                  leftTitles: const AxisTitles(
-                    sideTitles: SideTitles(showTitles: true, reservedSize: 28),
-                  ),
+                  // En üst değer 10'un üstüne binmesin.
+                  leftTitles: leftAxis(context, 28, maxIncluded: false),
                   bottomTitles: AxisTitles(
                     sideTitles: SideTitles(
                       showTitles: true,
@@ -137,9 +137,7 @@ class WeeklyLoadChart extends StatelessWidget {
                 titlesData: FlTitlesData(
                   topTitles: const AxisTitles(),
                   rightTitles: const AxisTitles(),
-                  leftTitles: const AxisTitles(
-                    sideTitles: SideTitles(showTitles: true, reservedSize: 40),
-                  ),
+                  leftTitles: leftAxis(context, 40),
                   bottomTitles: AxisTitles(
                     sideTitles: SideTitles(
                       showTitles: true,

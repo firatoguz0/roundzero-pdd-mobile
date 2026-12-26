@@ -93,6 +93,8 @@ class _Day extends StatelessWidget {
           children: [
             Container(
               height: 32,
+              // İkonlu gün de boş gün kadar geniş olsun.
+              width: double.infinity,
               margin: const EdgeInsets.symmetric(horizontal: 2),
               decoration: BoxDecoration(
                 color: fill,

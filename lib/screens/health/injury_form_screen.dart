@@ -212,6 +212,7 @@ class _InjuryFormState extends ConsumerState<_InjuryForm> {
               labelText: 'Teşhis notu (isteğe bağlı)',
               helperText:
                   'Yalnız sağlık ekibi ve dövüşçü görür; Branş Antrenörü görmez.',
+              helperMaxLines: 2,
             ),
           ),
           const SizedBox(height: 16),
