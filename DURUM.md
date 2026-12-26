@@ -103,7 +103,7 @@ Biten: adım 1–11 ve adım 12 (a)–(f). Hepsi commit edildi ve GitHub'da (`ef
 - [x] Dövüşçü listesi ve detayında (S14, S15) bugün geçerli bayrak görünüyor (FR-23, 26.12.2026): 499 test geçti, analyze temiz. `docs/07`: 36 gereksinimin 36'sı geçti. Commit `9655c6a`.
 - [x] Maç sonucu kamp listesinde ve kamp detayının üstünde yazıyor; kapanmış kampta analizin neden değişmediği yazıyor (26.12.2026): 504 test geçti, analyze temiz. Commit `2b64be4`.
 - [x] Maç gününden önce sonuç girilemez (BR-18, `0027`, 26.12.2026): 505 test geçti, analyze temiz, yerel PostgreSQL 18'de 282/282. Uçtan uca senaryo testi bu kurala göre değişti (sonuç yerine iptal). Commit `2591756`.
-  - [ ] Kullanıcı Supabase SQL Editor'de sırayla çalıştırır: `0027_result_after_fight_day.sql`, sonra `rls_test.sql` (beklenen: 282 geçti, 0 kaldı)
+  - [x] `0027` Supabase'e yüklendi, `rls_test.sql` 282/282 geçti (26.12.2026)
 - [ ] Alt menüdeki bir sekmedeyken telefonun geri hareketi uygulamayı kapatıyor. Öneri: önce Ana Sayfa'ya dönsün, yalnız Ana Sayfa'dan çıkılsın
 - [ ] Branş Antrenörü ana sayfasındaki "Son sparringler" henüz yapılmamış ileri tarihli sparringi de "Raunt girilmemiş" diye gösteriyor
 - [ ] Kullanılmayanlar: kampın "Planlı" durumu hiç oluşmuyor; `sparring_sessions.training_session_id` uygulamada yok
