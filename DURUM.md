@@ -96,7 +96,7 @@ Biten: adım 1–11 ve adım 12 (a)–(f). Hepsi commit edildi ve GitHub'da (`ef
 - (1) Gereksinim denetimi: **tamamlandı (26.12.2026). 440 test geçti, analyze temiz; kod ve veritabanı değişmedi.** 36 gereksinim: 30 geçti, 1 kaldı (FR-23), 5 test edilmedi (FR-03, FR-07, FR-08, FR-13, FR-22). Durumlar ve eksik parçalar `docs/07`'de. Commit `e4bbf4c`.
 - (2) 360 dp ve 430 dp taşma denetimi: **tamamlandı (26.12.2026). 492 test geçti, analyze temiz; yeni migration veya paket yok.** Normal yazıda taşma çıkmadı; 1,3 kat yazıda bir taşma çıktı, düzeltildi. Kalıcı test: `test/overflow_test.dart`. Commit `21652c6`.
 - (3) `docs/01` senaryosunun uçtan uca testi: **tamamlandı (26.12.2026). Senaryo gerçek sunucuda geçti (`integration_test/scenario_test.dart`); test hesapları ve takımı silindi. `rls_test.sql`'e SEC-40…43 eklendi, yerel PostgreSQL 18'de 267/267.** 492 test geçti, analyze temiz. Uygulama kodu değişmedi. `docs/07`: 35 geçti, 1 kaldı (FR-23). Commit `ae7d6ee`.
-- (4) Bağımsız inceleme (`CLAUDE.md`): **yapıldı (26.12.2026); kritik veya yüksek bulgu yok, 5 orta ve 11 düşük. Kullanıcının seçtiği 7'si düzeltildi: 496 test geçti, analyze temiz, yerel PostgreSQL 18'de 280/280.** Yeni migration `0026_review_fixes.sql`, yeni paket yok.
+- (4) Bağımsız inceleme (`CLAUDE.md`): **yapıldı (26.12.2026); kritik veya yüksek bulgu yok, 5 orta ve 11 düşük. Kullanıcının seçtiği 7'si düzeltildi: 496 test geçti, analyze temiz, yerel PostgreSQL 18'de 280/280.** Yeni migration `0026_review_fixes.sql`, yeni paket yok. Commit `c7b6ff6`.
   - [ ] Kullanıcı Supabase SQL Editor'de sırayla çalıştırır: `0026_review_fixes.sql`, sonra `rls_test.sql` (beklenen: 280 geçti, 0 kaldı)
 
 ### Fark listesi (26.12.2026; kararı kullanıcı verir)
