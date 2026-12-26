@@ -291,14 +291,16 @@ void main() {
     await t.see(find.text('Mesafeyi koru, kafese yaslanma'));
     await t.signOut();
 
-    t.log('11: sonuç girilir, kamp kapanır');
+    // Maç ileride olduğundan sonuç girilemez (BR-18); sonuç girmeyi SEC-31,
+    // SEC-48 ve camp_detail_test dener. Burada kamp iptalle kapanır.
+    t.log('11: maç gününden önce sonuç düğmesi yok, kamp iptal edilir');
     await t.signIn(murat);
     await t.openCamp();
-    await t.tapButton('Sonuç gir');
-    await t.choose('Sonuç', 'Galibiyet');
-    await t.tapButton('Kaydet');
-    await t.see(find.text('Galibiyet'));
+    await t.see(find.text('Kampı iptal et'));
     await t.gone(find.text('Sonuç gir'));
+    await t.tap(find.text('Kampı iptal et'));
+    await t.tapButton('İptal et');
+    await t.see(find.text('İptal'));
     await t.signOut();
 
     t.log('FR-03: şifre değişir, eskisi geçmez, yenisi geçer');

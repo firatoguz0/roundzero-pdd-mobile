@@ -82,6 +82,7 @@
 | BR-15 | Antrenman geçmiş bir güne planlanamaz, var olan plan geçmiş bir güne taşınamaz; bugün serbesttir. Geçmiş ve işaretlenmemiş antrenmanın başlığı, notu veya saati, günü değişmeden düzeltilebilir; antrenman bugüne veya ileriye ertelenebilir. Planda olmayan antrenman sonradan eklenemez (karar 25.12.2026). Gün, Türkiye saatine göredir |
 | BR-16 | "Tamamlandı" veya "kaçırıldı" işaretlenmiş antrenman antrenöre kilitlidir: değiştirilemez, ertelenemez, iptal edilemez, silinemez. Dövüşçü kendi işaretini, RPE'sini ve notunu düzeltebilir. Tekrarı için yeni antrenman planlanır (karar 25.12.2026) |
 | BR-17 | Raunt, sparring günü gelmeden eklenemez ve değiştirilemez; o gün ve sonrası serbesttir. Raundu girilmiş sparring ileri bir güne taşınamaz. Partner, yoğunluk, not ve silme her zaman açıktır (karar 25.12.2026). Gün, Türkiye saatine göredir |
+| BR-18 | Maç sonucu maç gününden önce girilemez; o gün ve sonrası serbesttir. Önceden bitmiş maçlar değişmez (karar 26.12.2026). Gün, Türkiye saatine göredir |
 
 ## Fonksiyonel olmayan
 | ID | Gereksinim |

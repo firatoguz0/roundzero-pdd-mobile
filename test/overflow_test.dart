@@ -416,7 +416,7 @@ Future<List<String>> _dialogs(WidgetTester tester) => _collect((at) async {
 
   final coach = _app(TeamRole.headCoach);
   await coach.pump(tester);
-  await open(coach, '/camps/c1', 'Sonuç gir');
+  await open(coach, '/camps/c3', 'Sonuç gir');
   await open(coach, '/camps/c1', 'Kampı iptal et');
   await open(coach, '/camps/c3', 'Resmi tartı');
   await open(coach, '/camps/c1/weight', '· Akşam');
@@ -546,7 +546,8 @@ TestApp _app(TeamRole role, {bool empty = false}) {
     startDate: _day(start),
     endDate: _day(end),
     eventName: 'Uluslararası Karma Dövüş Şampiyonası 12',
-    fightDate: _day(end + 1),
+    // c3'ün maçı bugün: "Sonuç gir" yalnız maç gününden itibaren çıkar.
+    fightDate: _day(id == 'c3' ? end : end + 1),
     opponentId: 'o1',
     opponentName: 'Aleksandr $_longName',
     weightClassId: 1,

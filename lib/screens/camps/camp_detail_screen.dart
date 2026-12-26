@@ -241,6 +241,9 @@ class _OverviewState extends ConsumerState<_Overview> {
     final over = camp.weighInOver;
     final weighInDue = !DateUtils.dateOnly(DateTime.now())
         .isBefore(camp.endDate);
+    // Sonuç maç gününden önce girilemez (BR-18, 0027).
+    final resultDue = !DateUtils.dateOnly(DateTime.now())
+        .isBefore(DateUtils.dateOnly(camp.fightDate));
     final rows = {
       'Dövüşçü': ?fighterName,
       'Maç tarihi': formatDate(camp.fightDate),
@@ -325,12 +328,14 @@ class _OverviewState extends ConsumerState<_Overview> {
           const SizedBox(height: 12),
         ],
         if (canUpdate && camp.isOpen) ...[
-          SubmitButton(
-            label: 'Sonuç gir',
-            busy: _busy,
-            onPressed: _enterResult,
-          ),
-          const SizedBox(height: 12),
+          if (resultDue) ...[
+            SubmitButton(
+              label: 'Sonuç gir',
+              busy: _busy,
+              onPressed: _enterResult,
+            ),
+            const SizedBox(height: 12),
+          ],
           OutlinedButton.icon(
             onPressed: _busy
                 ? null

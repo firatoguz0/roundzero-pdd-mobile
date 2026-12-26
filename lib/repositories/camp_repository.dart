@@ -165,7 +165,7 @@ class CampRepository {
   Future<void> complete(String fightId, String result, String? method) => _rpc(
     'complete_fight',
     {'p_fight': fightId, 'p_result': result, 'p_method': method},
-    invalid: _closed,
+    invalid: 'Maç günü gelmedi veya kamp zaten kapanmış. Yenile.',
   );
 
   Future<void> cancel(String campId) =>

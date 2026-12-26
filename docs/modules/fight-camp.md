@@ -33,6 +33,7 @@ Tüm ekranlarda yükleniyor iskeleti ve hata + Tekrar dene vardır; listeler 20'
 - Kesme açıksa öneri başlangıçtan kesme başlangıcına kadar kesme kilosuna kademeli iner; kesme başlangıcında kesme kilosu, bitişte hedef kilo hedeftir; aradaki günlerde hedef yoktur. Kesme kilosu başlangıç kilosuna eşitse ("yalnız kesme") kesmeye kadar hedef sabittir.
 - Kaydederken kesme açıksa hedef listesi buna göre düzeltilir: kesme başlangıcındaki hedef kesme kilosu olur, kesme günlerindeki ara hedefler silinir.
 - Maç, kamp ve hedefler tek işlemde oluşur.
+- BR-18. "Sonuç gir" maç gününden itibaren çıkar; daha önce veritabanı da reddeder (`0027`).
 - Sonuç girilince maç ve kamp `completed` olur, dövüşçünün rekoru güncellenir (tek işlemde).
 - Silme yerine iptal.
 

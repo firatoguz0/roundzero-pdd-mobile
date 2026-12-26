@@ -757,10 +757,27 @@ insert into tap (line) select lives_ok($q$
     '10000000-0000-4000-8000-000000000001', (select min(id) from public.weight_classes), 'Gala 2',
     current_date + 30, 3, current_date - 7, current_date + 30, 80, 70)
 $q$, 'SEC-31 iptal edilen kampla aynı tarihlerde kamp açılır');
+
+-- ── SEC-48 Sonuç maç gününden önce girilemez (0027) ────────────────────
+insert into tap (line) select throws_ok($q$
+  select public.complete_fight((select fight_id from public.fight_camps
+      where fighter_id = '00000000-0000-4000-8000-000000000005' and status = 'active'), 'win', 'decision')
+$q$, '23514', null, 'SEC-48 maç gününden önce sonuç reddedilir');
+insert into tap (line) select throws_ok($q$
+  update public.fights set status = 'completed', result = 'win'
+  where id = (select fight_id from public.fight_camps
+      where fighter_id = '00000000-0000-4000-8000-000000000005' and status = 'active')
+$q$, '23514', null, 'SEC-48 tabloya doğrudan yazarak da girilemez');
+-- Maç günü bugün olur; aşağıdaki SEC-31 sonucu bugün girer.
+reset role;
+update public.fights set fight_date = (now() at time zone 'Europe/Istanbul')::date
+where id = (select fight_id from public.fight_camps
+    where fighter_id = '00000000-0000-4000-8000-000000000005' and status = 'active');
+select pg_temp.login('00000000-0000-4000-8000-000000000001');
 insert into tap (line) select lives_ok($q$
   select public.complete_fight((select fight_id from public.fight_camps
       where fighter_id = '00000000-0000-4000-8000-000000000005' and status = 'active'), 'win', 'decision')
-$q$, 'SEC-31 kamp sonuçlandırılabilir');
+$q$, 'SEC-31, SEC-48 maç gününde kamp sonuçlandırılabilir');
 insert into tap (line) select throws_ok($q$
   select public.create_camp('aaaaaaaa-0000-4000-8000-000000000001', '00000000-0000-4000-8000-000000000005',
     '10000000-0000-4000-8000-000000000001', (select min(id) from public.weight_classes), 'Gala 3',

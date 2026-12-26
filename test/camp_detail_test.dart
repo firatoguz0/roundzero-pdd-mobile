@@ -16,6 +16,7 @@ FightCamp _camp({
   DateTime? startDate,
   DateTime? endDate,
   double? weighInKg,
+  DateTime? fightDate,
 }) => FightCamp(
   id: 'c1',
   fighterId: 'u3',
@@ -26,7 +27,7 @@ FightCamp _camp({
   endDate: endDate ?? DateTime(2030, 1, 20),
   weighInKg: weighInKg,
   eventName: 'Kafes 12',
-  fightDate: DateTime(2030, 1, 20),
+  fightDate: fightDate ?? DateTime(2030, 1, 20),
   opponentId: 'o1',
   opponentName: 'Kerem Aydın',
   startKg: 76,
@@ -91,7 +92,8 @@ void main() {
       expect(find.textContaining('Maça '), findsOneWidget);
       expect(find.text('Kerem Aydın'), findsOneWidget);
       expect(find.text('74.5 kg'), findsOneWidget);
-      expect(find.text('Sonuç gir'), findsOneWidget);
+      // Maç günü gelmedi (BR-18).
+      expect(find.text('Sonuç gir'), findsNothing);
       expect(find.text('Düzenle'), findsOneWidget);
       expect(find.text('Kampı iptal et'), findsOneWidget);
     });
@@ -136,10 +138,25 @@ void main() {
       expect(find.textContaining('Galibiyet'), findsNothing);
     });
 
+    testWidgets('maç yarınsa sonuç girilemez', (tester) async {
+      final now = DateTime.now();
+      await _open(
+        tester,
+        '/camps/c1',
+        camp: _camp(fightDate: DateTime(now.year, now.month, now.day + 1)),
+      );
+      expect(find.text('Kampı iptal et'), findsOneWidget);
+      expect(find.text('Sonuç gir'), findsNothing);
+    });
+
     testWidgets('sonuç seçilmeden kaydedilmez; seçilince gönderilir', (
       tester,
     ) async {
-      final app = await _open(tester, '/camps/c1');
+      final app = await _open(
+        tester,
+        '/camps/c1',
+        camp: _camp(fightDate: DateUtils.dateOnly(DateTime.now())),
+      );
       await tester.tap(find.text('Sonuç gir'));
       await tester.pumpAndSettle();
       await tester.tap(find.widgetWithText(FilledButton, 'Kaydet'));

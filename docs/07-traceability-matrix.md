@@ -31,7 +31,7 @@
 | FR-12 | P1 | team_members, fighter_profiles | S14, S15 | 05 | – | fighters | Geçti | Testler; emülatör 16.12.2026 |
 | FR-13 | P1 | opponents | S29, S30 | 09A | T-19, SEC-02, SEC-42 | opponents, scenario | Geçti | Testler; SEC-42 yerel PostgreSQL 18'de (26.12.2026) |
 | FR-14 | P1 | fights, fight_camps | S16–S18 | 05 | T-09, T-10, T-27, SEC-03, SEC-08, SEC-16, SEC-24, SEC-31, SEC-46 | camps, camp_detail | Geçti | Testler; emülatör 16.12.2026; T-10 yerel PostgreSQL 25.12.2026 |
-| FR-15 | P2 | fights, fight_camps, fighter_profiles | S17 | 05 | SEC-31, SEC-46 | camp_detail | Geçti | Testler; emülatör 16.12.2026 |
+| FR-15 | P2 | fights, fight_camps, fighter_profiles | S17 | 05 | SEC-31, SEC-46, SEC-48 | camp_detail | Geçti | Testler; emülatör 16.12.2026 |
 | FR-16 | P1 | weight_targets | S17, S18 | 05 | T-24, SEC-04, SEC-24 | camps, camp_detail | Geçti | Testler; emülatör 16.12.2026 |
 | FR-17 | P1 | weight_logs | S19, S20 | 06 | T-11, SEC-04, SEC-09 | daily_entry, weight | Geçti | Testler; emülatör 17.12.2026; T-11 yerel PostgreSQL 25.12.2026 |
 | FR-18 | P1 | daily_checkins | S20 | 06 | SEC-29 | daily_entry | Geçti | Testler; emülatör 17.12.2026 |
