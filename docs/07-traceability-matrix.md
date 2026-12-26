@@ -9,10 +9,10 @@
 
 | Öncelik | Geçti | Kaldı | Test edilmedi | Toplam |
 |---|---|---|---|---|
-| P1 | 24 | 1 | 0 | 25 |
+| P1 | 25 | 0 | 0 | 25 |
 | P2 | 10 | 0 | 0 | 10 |
 | P3 | 1 | 0 | 0 | 1 |
-| Toplam | 35 | 1 | 0 | 36 |
+| Toplam | 36 | 0 | 0 | 36 |
 
 ## Gereksinimler
 | Gereksinim | Öncelik | Tablolar | Ekranlar | Prompt | Test | Test dosyası | Durum | Kanıt veya eksik |
@@ -41,7 +41,7 @@
 | FR-37 | P2 | weight_logs | S17, S19 | 05, 06 | T-26, SEC-26 | camp_detail | Geçti | Testler; emülatör 17.12.2026 |
 | FR-21 | P1 | pain_reports | S21, S26 | 08 | T-13, SEC-07, SEC-34 | health | Geçti | Testler; emülatör 19.12.2026 |
 | FR-22 | P1 | injuries, injury_updates | S26, S27 | 08 | SEC-07, SEC-10, SEC-30, SEC-34, SEC-43 | health, scenario | Geçti | Testler; SEC-43 yerel PostgreSQL 18'de (26.12.2026) |
-| FR-23 | P1 | training_restrictions | S06, S14, S15, S25, S28 | 08 | T-14, SEC-28, SEC-32, SEC-34 | health, sparring, dashboard | **Kaldı** | S14'teki bayrak rozeti ve S15'teki bayraklar (`modules/fight-camp.md`) uygulamada yok. Sparring engeli, S28 ve dövüşçünün ana sayfası geçti |
+| FR-23 | P1 | training_restrictions | S06, S14, S15, S25, S28 | 08 | T-14, SEC-28, SEC-32, SEC-34 | fighters, health, sparring, dashboard | Geçti | Testler; bayrak S14 ve S15'e eklendi (26.12.2026) |
 | FR-24 | P1 | training_sessions | S22, S23 | 07 | T-30, T-31, T-33, SEC-27, SEC-29, SEC-37, SEC-38 | training | Geçti | Testler; emülatör 17.12.2026 ve 25.12.2026 |
 | FR-25 | P1 | training_sessions | S22, S23 | 07 | T-15, T-29, SEC-27, SEC-36 | training, fist_mark | Geçti | Testler; emülatör 17.12.2026 ve 25.12.2026 |
 | FR-26 | P1 | sparring_sessions, sparring_rounds | S24, S25 | 07 | T-16, T-34, SEC-10, SEC-28, SEC-39, SEC-45 | sparring | Geçti | Testler; emülatör 17.12.2026 |

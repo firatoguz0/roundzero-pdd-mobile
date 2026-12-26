@@ -4,7 +4,8 @@ import '../models/fight_camp.dart' show formatDate;
 import '../models/sparring.dart';
 import 'status_tag.dart';
 
-/// Aktif bayrağın uyarı kartı: sparring formunda ve dövüşçü ana sayfasında.
+/// Aktif bayrağın uyarı kartı: sparring formunda, dövüşçü ana sayfasında
+/// ve dövüşçü detayında.
 /// Yalnız herkese açık bilgiyi gösterir (tıbbi detay yok).
 class RestrictionBanner extends StatelessWidget {
   const RestrictionBanner(

@@ -9,13 +9,15 @@ import '../../models/fighter_profile.dart';
 import '../../models/sparring.dart';
 import '../../providers/camp_provider.dart';
 import '../../providers/fighter_provider.dart';
+import '../../providers/health_provider.dart';
 import '../../providers/opponent_provider.dart' show weightClassesProvider;
 import '../../providers/team_provider.dart';
 import '../../widgets/async_view.dart';
 import '../../widgets/empty_state.dart';
+import '../../widgets/restriction_banner.dart';
 
 /// S15 — Dövüşçü detayı: sportif bilgiler (salt okunur; dövüşçü kendi
-/// bilgilerini Profil'den değiştirir) ve aktif kamp.
+/// bilgilerini Profil'den değiştirir), bugün geçerli bayrak ve aktif kamp.
 class FighterDetailScreen extends ConsumerWidget {
   const FighterDetailScreen({super.key, required this.fighterId});
 
@@ -46,6 +48,7 @@ class FighterDetailScreen extends ConsumerWidget {
             canEditSparring(team.role),
             fighter,
             weightClasses,
+            _ActiveFlag(teamId: team.teamId, fighterId: fighter.userId),
             _ActiveCamp(teamId: team.teamId, fighterId: fighter.userId),
           );
         },
@@ -58,6 +61,7 @@ class FighterDetailScreen extends ConsumerWidget {
     bool sparring,
     Fighter fighter,
     List<WeightClass> weightClasses,
+    Widget flag,
     Widget camp,
   ) {
     final sport = fighter.profile;
@@ -76,6 +80,7 @@ class FighterDetailScreen extends ConsumerWidget {
       padding: const EdgeInsets.all(16),
       children: [
         Text(fighter.fullName, style: Theme.of(context).textTheme.titleLarge),
+        flag,
         camp,
         OutlinedButton.icon(
           onPressed: () => context.push('/training?fighter=${fighter.userId}'),
@@ -102,6 +107,43 @@ class FighterDetailScreen extends ConsumerWidget {
           ),
       ],
     );
+  }
+}
+
+/// Bugün geçerli bayrak (FR-23); yoksa yer kaplamaz.
+class _ActiveFlag extends ConsumerWidget {
+  const _ActiveFlag({required this.teamId, required this.fighterId});
+
+  final String teamId;
+  final String fighterId;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final restrictions = restrictionsProvider(teamId);
+    return ref
+        .watch(restrictions)
+        .when(
+          loading: () => const SizedBox.shrink(),
+          error: (_, _) => TextButton(
+            onPressed: () => ref.invalidate(restrictions),
+            child: const Text('Bayraklar yüklenemedi · Tekrar dene'),
+          ),
+          data: (list) {
+            final active = restrictionOn([
+              for (final r in list)
+                if (r.fighterId == fighterId) r,
+            ], DateTime.now());
+            if (active == null) return const SizedBox.shrink();
+            return Padding(
+              padding: const EdgeInsets.only(top: 12),
+              child: RestrictionBanner(
+                active,
+                title: restrictionLabels[active.level] ?? active.level,
+                onTap: () => context.push('/health/restrictions'),
+              ),
+            );
+          },
+        );
   }
 }
 
