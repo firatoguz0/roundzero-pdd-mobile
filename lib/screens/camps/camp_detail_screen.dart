@@ -113,7 +113,7 @@ class CampDetailScreen extends ConsumerWidget {
                           key: ValueKey('analysis-${camp.id}'),
                           fightId: camp.fightId,
                           rounds: camp.rounds,
-                          readOnly: !camp.isOpen,
+                          campStatus: camp.status,
                         ),
                   ],
                 ),
@@ -235,10 +235,7 @@ class _OverviewState extends ConsumerState<_Overview> {
     final opponentPath = camp.opponentId == null
         ? null
         : '/opponents/${camp.opponentId}';
-    final result = [
-      ?resultLabels[camp.result],
-      ?methodLabels[camp.method],
-    ].join(' · ');
+    final result = camp.resultText;
     // Branş antrenörü tartı görmez.
     final seesWeight = widget.role != TeamRole.assistantCoach;
     final over = camp.weighInOver;
@@ -256,7 +253,6 @@ class _OverviewState extends ConsumerState<_Overview> {
           ? null
           : '${formatDate(camp.cutStart!)} tarihinden itibaren, '
                 '${formatKg(camp.cutKg!)} kg ile'),
-      'Sonuç': ?(result.isEmpty ? null : result),
       'Not': ?camp.notes,
     };
 
@@ -264,11 +260,12 @@ class _OverviewState extends ConsumerState<_Overview> {
       padding: const EdgeInsets.all(16),
       children: [
         Text(camp.eventName, style: text.titleLarge),
+        if (result != null) Text(result, style: text.headlineSmall),
         Text(
           camp.status == 'active'
               ? _countdown(camp.fightDate)
               : campStatusLabels[camp.status] ?? camp.status,
-          style: text.headlineSmall,
+          style: result == null ? text.headlineSmall : text.titleMedium,
         ),
         const SizedBox(height: 8),
         ListTile(

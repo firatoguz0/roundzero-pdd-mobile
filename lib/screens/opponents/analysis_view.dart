@@ -20,21 +20,29 @@ const _roundLabels = {
 
 /// S31 — Raunt analizi (S17 "Analiz" sekmesi): antrenör formu, dövüşçü görünümü.
 ///
-/// [readOnly] (biten/iptal kamp) veya yetki yoksa yalnız okunur. Düğmeleri
+/// Kamp bittiyse, iptal edildiyse veya yetki yoksa yalnız okunur. Düğmeleri
 /// gizlemek kolaylıktır; asıl kuralı veritabanı (RLS) uygular.
 class AnalysisView extends ConsumerWidget {
   const AnalysisView({
     super.key,
     required this.fightId,
     required this.rounds,
-    required this.readOnly,
+    required this.campStatus,
   });
 
   final String fightId;
 
   /// Maçın raunt sayısı.
   final int rounds;
-  final bool readOnly;
+
+  /// Kampın durumu; biten veya iptal edilen kampta analiz değişmez.
+  final String campStatus;
+
+  String? get _closedNote => switch (campStatus) {
+    'completed' => 'Kamp bitti, analiz değiştirilemez.',
+    'cancelled' => 'Kamp iptal edildi, analiz değiştirilemez.',
+    _ => null,
+  };
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -42,7 +50,10 @@ class AnalysisView extends ConsumerWidget {
     if (permissions == null) {
       return const Center(child: CircularProgressIndicator());
     }
-    final canWrite = !readOnly && permissions.can('analyses', 'update');
+    final allowed = permissions.can('analyses', 'update');
+    final canWrite = allowed && _closedNote == null;
+    // Not yalnız normalde düzenleyebilene gösterilir.
+    final note = allowed ? _closedNote : null;
     return AsyncView<OpponentAnalysis?>(
       value: ref.watch(analysisProvider(fightId)),
       onRetry: () => ref.invalidate(analysisProvider(fightId)),
@@ -55,18 +66,21 @@ class AnalysisView extends ConsumerWidget {
           );
         }
         return analysis == null
-            ? const EmptyState(message: 'Henüz analiz yok.')
-            : _ReadOnly(analysis: analysis, rounds: rounds);
+            ? EmptyState(message: ['Henüz analiz yok.', ?note].join('\n'))
+            : _ReadOnly(analysis: analysis, rounds: rounds, note: note);
       },
     );
   }
 }
 
 class _ReadOnly extends StatelessWidget {
-  const _ReadOnly({required this.analysis, required this.rounds});
+  const _ReadOnly({required this.analysis, required this.rounds, this.note});
 
   final OpponentAnalysis analysis;
   final int rounds;
+
+  /// Neden değiştirilemediği.
+  final String? note;
 
   @override
   Widget build(BuildContext context) {
@@ -80,6 +94,17 @@ class _ReadOnly extends StatelessWidget {
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
+        if (note != null)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 12),
+            child: Row(
+              children: [
+                const Icon(Icons.lock_outline, size: 20),
+                const SizedBox(width: 8),
+                Expanded(child: Text(note!)),
+              ],
+            ),
+          ),
         _Status(published: analysis.isPublished),
         field('Özet', analysis.summary),
         if (analysis.gamePlan != null) field('Maç planı', analysis.gamePlan!),

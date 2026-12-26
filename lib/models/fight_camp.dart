@@ -117,6 +117,12 @@ class FightCamp {
   /// Sonuç girilebilir, düzenlenebilir veya iptal edilebilir mi?
   bool get isOpen => status == 'active' || status == 'planned';
 
+  /// "Galibiyet · KO/TKO"; sonuç girilmediyse `null`.
+  String? get resultText {
+    final label = resultLabels[result];
+    return label == null ? null : [label, ?methodLabels[method]].join(' · ');
+  }
+
   /// `fight_camps.select('*, fights(*, opponents(full_name))')` satırı.
   factory FightCamp.fromJson(Map<String, dynamic> json) {
     final fight = json['fights'] as Map<String, dynamic>;

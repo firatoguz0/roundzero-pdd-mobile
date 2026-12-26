@@ -113,7 +113,27 @@ void main() {
       );
       expect(find.text('Bitti'), findsOneWidget);
       expect(find.text('Galibiyet'), findsOneWidget);
+      // Sonuç üstte, rakipten önce yazar.
+      expect(
+        tester.getTopLeft(find.text('Galibiyet')).dy,
+        lessThan(tester.getTopLeft(find.text('Rakip')).dy),
+      );
       expect(find.text('Sonuç gir'), findsNothing);
+    });
+
+    testWidgets('listede bitenin yanında sonuç yazar', (tester) async {
+      await _open(
+        tester,
+        '/camps',
+        camp: _camp(status: 'completed', result: 'win'),
+      );
+      expect(find.textContaining('Bitti · Galibiyet'), findsOneWidget);
+    });
+
+    testWidgets('listede aktif kampta sonuç yazmaz', (tester) async {
+      await _open(tester, '/camps');
+      expect(find.textContaining('Kafes 12'), findsOneWidget);
+      expect(find.textContaining('Galibiyet'), findsNothing);
     });
 
     testWidgets('sonuç seçilmeden kaydedilmez; seçilince gönderilir', (

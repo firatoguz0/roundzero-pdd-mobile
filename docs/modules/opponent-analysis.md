@@ -31,7 +31,7 @@ Yükleniyor iskeleti; hata + Tekrar dene; hata olursa yazılan metin korunur.
 - S31 kamp detayındaki (S17) "Analiz" sekmesinden açılır; raunt sayısı kampın maçından gelir.
 - "Kaydet" yalnız değiştirilen bölümleri gönderir (özet + maç planı bir kayıt, her raunt ayrı kayıt ve ayrı `version`). Boş yeni raunt kaydedilmez.
 - "Yayınla" onay ister, önce değişiklikleri kaydeder, en son yayınlar. Baş Antrenör de Branş Antrenörü de yayınlayabilir. Yayını geri alma yoktur; yayından sonraki kayıtları dövüşçü hemen görür (karar 20.12.2026).
-- Biten veya iptal edilen kampta analiz salt okunurdur (ekran kuralı, veritabanında ayrıca engel yok; karar 20.12.2026).
+- Biten veya iptal edilen kampta analiz salt okunurdur (ekran kuralı, veritabanında ayrıca engel yok; karar 20.12.2026). Düzenleme yetkisi olana sebebi yazılır: "Kamp bitti, analiz değiştirilemez." veya "Kamp iptal edildi, analiz değiştirilemez."
 - Eski sürüm hatasında yazılan metin korunur; "Yenile" onay alıp son hali getirir.
 
 ## 6. Backend iletişimi

@@ -47,7 +47,7 @@ class AnalysisScreen extends ConsumerWidget {
                 child: AnalysisView(
                   fightId: fightId,
                   rounds: camp.rounds,
-                  readOnly: !camp.isOpen,
+                  campStatus: camp.status,
                 ),
               ),
             ],

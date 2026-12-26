@@ -96,6 +96,7 @@ class _CampListScreenState extends ConsumerState<CampListScreen> {
                                   'vs. ${camp.opponentName}',
                                 formatDate(camp.fightDate),
                                 campStatusLabels[camp.status] ?? camp.status,
+                                ?camp.resultText,
                               ].join(' · '),
                             ),
                             trailing: const Icon(Icons.chevron_right),

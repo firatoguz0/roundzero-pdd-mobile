@@ -155,6 +155,32 @@ void main() {
       expect(find.text('Yarım kalan yazı'), findsOneWidget);
     });
 
+    testWidgets('kapanmış kampta düzenleyebilene sebebi yazılır', (
+      tester,
+    ) async {
+      await _open(tester, status: 'completed', analysis: _existing);
+      expect(find.text('Kamp bitti, analiz değiştirilemez.'), findsOneWidget);
+    });
+
+    testWidgets('iptal edilen kampta analiz yoksa da sebep yazar', (
+      tester,
+    ) async {
+      await _open(tester, status: 'cancelled');
+      expect(find.textContaining('Henüz analiz yok'), findsOneWidget);
+      expect(find.textContaining('Kamp iptal edildi'), findsOneWidget);
+    });
+
+    testWidgets('kapanmış kampta dövüşçüye not çıkmaz', (tester) async {
+      await _open(
+        tester,
+        role: TeamRole.fighter,
+        status: 'completed',
+        analysis: _existing,
+      );
+      expect(find.text('Güreşçi'), findsOneWidget);
+      expect(find.textContaining('değiştirilemez'), findsNothing);
+    });
+
     testWidgets('kapanmış kampta salt okunur', (tester) async {
       await _open(tester, status: 'completed', analysis: _existing);
       expect(find.text('Mesafe koru'), findsOneWidget);
