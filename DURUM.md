@@ -70,7 +70,7 @@ Kamp detayındaki Antrenman ve Sparring sekmeleri dövüşçünün tüm kayıtla
 - (f2) Fizyoterapist ve kondisyoner ayrımı, uygulama: **commit `32f134f`, 390 test geçti, analyze temiz (24.12.2026). Yeni migration veya paket yok.** Rol adı "Fizyoterapist"; S11'de "Kondisyon" branşı; `plannableTypes` (Fizyo boş, kondisyon antrenörü üç tür); `/training/new` yalnız Baş ve Branş Antrenörüne açık; kondisyon antrenörünün ana sayfasında "Antrenman planla".
 
 ## Sıradaki adım
-**Buradan devam:** Adım 13'ün dört parçası bitti; sırada `0026`'nın Supabase'e yüklenmesi var.
+**Buradan devam:** Adım 13 tamamlandı (26.12.2026).
 
 Genel görsel elden geçirme, sıra (karar 25.12.2026):
 1. Logo parça 1, yandan sıfır (Android ve iPhone simgesi ve açılışı, S01, S02, S03): **tamamlandı, commit `bc5b15d`, 395 test geçti, analyze temiz (25.12.2026). Yeni migration veya paket yok.** `lib/widgets/brand_logo.dart`; Android `ic_launcher_foreground.xml` ve `values-v31`; iPhone PNG'leri.
@@ -97,7 +97,7 @@ Biten: adım 1–11 ve adım 12 (a)–(f). Hepsi commit edildi ve GitHub'da (`ef
 - (2) 360 dp ve 430 dp taşma denetimi: **tamamlandı (26.12.2026). 492 test geçti, analyze temiz; yeni migration veya paket yok.** Normal yazıda taşma çıkmadı; 1,3 kat yazıda bir taşma çıktı, düzeltildi. Kalıcı test: `test/overflow_test.dart`. Commit `21652c6`.
 - (3) `docs/01` senaryosunun uçtan uca testi: **tamamlandı (26.12.2026). Senaryo gerçek sunucuda geçti (`integration_test/scenario_test.dart`); test hesapları ve takımı silindi. `rls_test.sql`'e SEC-40…43 eklendi, yerel PostgreSQL 18'de 267/267.** 492 test geçti, analyze temiz. Uygulama kodu değişmedi. `docs/07`: 35 geçti, 1 kaldı (FR-23). Commit `ae7d6ee`.
 - (4) Bağımsız inceleme (`CLAUDE.md`): **yapıldı (26.12.2026); kritik veya yüksek bulgu yok, 5 orta ve 11 düşük. Kullanıcının seçtiği 7'si düzeltildi: 496 test geçti, analyze temiz, yerel PostgreSQL 18'de 280/280.** Yeni migration `0026_review_fixes.sql`, yeni paket yok. Commit `c7b6ff6`.
-  - [ ] Kullanıcı Supabase SQL Editor'de sırayla çalıştırır: `0026_review_fixes.sql`, sonra `rls_test.sql` (beklenen: 280 geçti, 0 kaldı)
+  - [x] `0026` Supabase'e yüklendi, `rls_test.sql` 280/280 geçti (26.12.2026)
 
 ### Fark listesi (26.12.2026; kararı kullanıcı verir)
 - [ ] S14 ve S15'te bayrak görünmüyor; `modules/fight-camp.md` istiyor (FR-23)
