@@ -42,6 +42,7 @@ Takım A: baş, branş, fizyo, dövüşçü1, dövüşçü2. Takım B: baş, dö
 | T-34 | Antrenör yarına sparring ekler ve açar; rauntlu bir sparringin tarihini değiştirir | "Raunt ekle" yok, rauntların sparring günü girileceği yazar, kayıt düzenlenir; rauntlu kayıtta ileri günler seçilemez |
 | T-35 | Ayarlar'dan şifre değiştir: önce yanlış, sonra doğru mevcut şifre; çıkıp yeni şifreyle gir | "Mevcut şifre hatalı"; değişti bildirimi; giriş başarılı |
 | T-36 | Dört rolde dövüşçü detayı, kamp detayı ve ana sayfadaki düğmelerle sayfa açılır, geri okuna basılır | Her sayfada ok var ve gelinen sayfaya döner; kaydettikten sonra geri basınca forma dönülmez |
+| T-37 | `01` örnek senaryosu baştan sona, dört hesapla gerçek sunucuda (`integration_test/scenario_test.dart`) | Her adım geçer; sonunda hesaplar ve takım silinir |
 
 ## Güvenlik testleri (zorunlu, arayüzsüz)
 | ID | Deneme | Beklenen |
@@ -83,6 +84,10 @@ Takım A: baş, branş, fizyo, dövüşçü1, dövüşçü2. Takım B: baş, dö
 | SEC-37 | Baş ve Branş Antrenörü dünkü güne antrenman ekler veya planı geçmiş güne taşır; geçmiş antrenmanın başlığını ve aynı gün içinde saatini değiştirir; bugüne ekler | Ret (`PT400`); başarılı; başarılı |
 | SEC-38 | Baş ve Branş Antrenörü işaretlenmiş antrenmanı değiştirir, iptal eder, siler; dövüşçü işaretini düzeltir; antrenör işaretlenmemiş eski antrenmanı yarına erteler | Ret (`PT423`); başarılı; başarılı |
 | SEC-39 | Antrenör ileri tarihli sparringe raunt ekler veya raundunu değiştirir; dövüşçü aynısını dener; kaydı bugüne alıp raunt ekler; raundu olan kaydı yarına taşır, partnerini değiştirir | Ret (`PT422`); ret (`42501`); başarılı; ret (`PT423`); başarılı |
+| SEC-40 | Süresi dolmuş, tükenmiş, iptal edilmiş veya olmayan kodla katılma; dövüşçü ikinci takıma katılır; geçerli kod | Ret (`P0002`); ret (`23505`), kod harcanmaz; başarılı |
+| SEC-41 | Baş Antrenör rol değiştirir, üye çıkarır; tek Baş Antrenörün rolü değişir, çıkarılır veya ayrılır; dövüşçü ile ekip rolü arasında dönüşüm; ikinci Baş Antrenör atanınca ilkinin rolü değişir | Başarılı; ret (`23514`); ret (`23514`); başarılı, eski yetkisi biter |
+| SEC-42 | Baş Antrenör maçı olan ve olmayan rakibi siler | Ret (`23503`); başarılı |
+| SEC-43 | Fizyo sakatlığa "İyileşiyor" ve "İyileşti" güncellemesi yazar | Sakatlığın durumu değişir, öteki sakatlık değişmez |
 | SEC-30 | Baş Antrenör sakatlık kaydı açar, günceller veya güncelleme notu yazar; sakatlığı okur; bayrak koyar | Ret / 0 satır / ret; 1 satır; başarılı |
 | SEC-29 | Güreş antrenörü vuruş, striking antrenörü güreş ve kuvvet antrenmanı planlar; Baş ve Branş Antrenörü sparring türünde antrenman planlar; Baş Antrenör kuvvet planlar; branşı "Kondisyon" yapmayı dener | Ret (kendi türünde kayıt açılır); ret (`23514`, eski sparring kaydı düzenlenir); başarılı; ret (`23514`) |
 

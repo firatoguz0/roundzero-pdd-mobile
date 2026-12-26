@@ -1,6 +1,6 @@
 # 07 — İzlenebilirlik Matrisi
 
-`T-xx` ve `SEC-xx` kodları [08](08-test-plan.md)'dedir. "Test dosyası" sütunundaki `camps`, `test/camps_test.dart` demektir; bütün `SEC-xx` testleri `supabase/tests/rls_test.sql` dosyasındadır.
+`T-xx` ve `SEC-xx` kodları [08](08-test-plan.md)'dedir. "Test dosyası" sütunundaki `camps`, `test/camps_test.dart` demektir; `scenario`, `integration_test/scenario_test.dart` demektir; bütün `SEC-xx` testleri `supabase/tests/rls_test.sql` dosyasındadır.
 
 ## Durumların anlamı (denetim 26.12.2026)
 - **Geçti:** `02`'deki cümlesi, iş kuralları ve T senaryoları için geçen bir test veya kayıtlı bir deneme var.
@@ -9,27 +9,27 @@
 
 | Öncelik | Geçti | Kaldı | Test edilmedi | Toplam |
 |---|---|---|---|---|
-| P1 | 20 | 1 | 4 | 25 |
-| P2 | 9 | 0 | 1 | 10 |
+| P1 | 24 | 1 | 0 | 25 |
+| P2 | 10 | 0 | 0 | 10 |
 | P3 | 1 | 0 | 0 | 1 |
-| Toplam | 30 | 1 | 5 | 36 |
+| Toplam | 35 | 1 | 0 | 36 |
 
 ## Gereksinimler
 | Gereksinim | Öncelik | Tablolar | Ekranlar | Prompt | Test | Test dosyası | Durum | Kanıt veya eksik |
 |---|---|---|---|---|---|---|---|---|
 | FR-01 | P1 | profiles | S01–S03 | 03 | T-01, SEC-18 | auth_screens, validators | Geçti | Testler; emülatör 15.12.2026 |
 | FR-02 | P1 | profiles | S01, S02, S08 | 03 | T-02, T-03, SEC-01 | auth_screens, secure_storage, supabase_service, redirect, router | Geçti | Testler; emülatör 15.12.2026 |
-| FR-03 | P2 | – | S04, S08 | 03 | T-35 | auth_screens, change_password, profile_settings | **Test edilmedi** | Eksik: T-35'in son adımı, şifre değişince yeni şifreyle giriş (gerçek sunucuda). Kalanı testlerle geçti |
+| FR-03 | P2 | – | S04, S08 | 03 | T-35 | auth_screens, change_password, profile_settings, scenario | Geçti | Testler; gerçek sunucuda şifre değişti, eskisi reddedildi, yenisiyle girildi (26.12.2026) |
 | FR-04 | P1 | profiles, fighter_profiles | S07 | 04 | T-04, SEC-11, SEC-19, SEC-21 | profile_settings | Geçti | Testler; emülatör 16.12.2026 |
 | FR-05 | P1 | teams, team_members | S05 | 04 | T-05, SEC-20 | team_onboarding | Geçti | Testler; emülatör 16.12.2026 |
 | FR-06 | P1 | team_invites | S12 | 04 | T-05, SEC-06 | team_members | Geçti | Testler; emülatör 16.12.2026 |
-| FR-07 | P1 | team_invites, team_members | S05 | 04 | T-06, SEC-34 | team_onboarding | **Test edilmedi** | Eksik: süresi dolmuş, tükenmiş veya iptal edilmiş kodun ve ikinci dövüşçü üyeliğinin sunucuda reddi (BR-01, BR-03). Geçerli kodla katılma geçti |
-| FR-08 | P1 | team_members, roles, role_permissions | S10, S11 | 04 | T-07, SEC-05, SEC-06, SEC-12, SEC-29 | team_members | **Test edilmedi** | Eksik: rol değiştirme ve üye çıkarmanın sunucuda çalışması; son Baş Antrenörün rol, çıkarma ve ayrılmada korunması (BR-02). Yalnız arayüz testi var |
+| FR-07 | P1 | team_invites, team_members | S05 | 04 | T-06, SEC-34, SEC-40 | team_onboarding, scenario | Geçti | Testler; SEC-40 yerel PostgreSQL 18'de; üç rol kodla katıldı (gerçek sunucu, 26.12.2026) |
+| FR-08 | P1 | team_members, roles, role_permissions | S10, S11 | 04 | T-07, SEC-05, SEC-06, SEC-12, SEC-29, SEC-41 | team_members, scenario | Geçti | Testler; SEC-41 yerel PostgreSQL 18'de (26.12.2026) |
 | FR-10 | P2 | profiles, team_members | S08 | 04 | T-08, SEC-22, SEC-23 | profile_settings | Geçti | Testler; hesap silme emülatörde 16.12.2026 |
 | FR-34 | P1 | team_members | S05, S06 | 03, 04 | T-22, SEC-14, SEC-17, SEC-20 | team_onboarding, router | Geçti | Testler; emülatör 16.12.2026 |
 | FR-35 | P2 | geçmiş kayıt tabloları | S05, S32 | 11 | T-23, SEC-15 | reports, redirect | Geçti | Testler |
 | FR-12 | P1 | team_members, fighter_profiles | S14, S15 | 05 | – | fighters | Geçti | Testler; emülatör 16.12.2026 |
-| FR-13 | P1 | opponents | S29, S30 | 09A | T-19, SEC-02 | opponents | **Test edilmedi** | Eksik: maçı olan rakibin silinmesinin sunucuda reddi (T-19). Ekleme, düzenleme ve arama geçti |
+| FR-13 | P1 | opponents | S29, S30 | 09A | T-19, SEC-02, SEC-42 | opponents, scenario | Geçti | Testler; SEC-42 yerel PostgreSQL 18'de (26.12.2026) |
 | FR-14 | P1 | fights, fight_camps | S16–S18 | 05 | T-09, T-10, T-27, SEC-03, SEC-08, SEC-16, SEC-24, SEC-31 | camps, camp_detail | Geçti | Testler; emülatör 16.12.2026; T-10 yerel PostgreSQL 25.12.2026 |
 | FR-15 | P2 | fights, fight_camps, fighter_profiles | S17 | 05 | SEC-31 | camp_detail | Geçti | Testler; emülatör 16.12.2026 |
 | FR-16 | P1 | weight_targets | S17, S18 | 05 | T-24, SEC-04, SEC-24 | camps, camp_detail | Geçti | Testler; emülatör 16.12.2026 |
@@ -40,7 +40,7 @@
 | FR-36 | P2 | fight_camps, weight_targets | S17–S19 | 05, 06 | T-24, T-25, SEC-25 | camps, weight | Geçti | Testler; emülatör 17.12.2026 |
 | FR-37 | P2 | weight_logs | S17, S19 | 05, 06 | T-26, SEC-26 | camp_detail | Geçti | Testler; emülatör 17.12.2026 |
 | FR-21 | P1 | pain_reports | S21, S26 | 08 | T-13, SEC-07, SEC-34 | health | Geçti | Testler; emülatör 19.12.2026 |
-| FR-22 | P1 | injuries, injury_updates | S26, S27 | 08 | SEC-07, SEC-10, SEC-30, SEC-34 | health | **Test edilmedi** | Eksik: "İyileşti" güncellemesinin sakatlığın durumunu sunucuda değiştirmesi (`sync_injury_status`). Kayıt açma, yetkiler ve not yazma geçti |
+| FR-22 | P1 | injuries, injury_updates | S26, S27 | 08 | SEC-07, SEC-10, SEC-30, SEC-34, SEC-43 | health, scenario | Geçti | Testler; SEC-43 yerel PostgreSQL 18'de (26.12.2026) |
 | FR-23 | P1 | training_restrictions | S06, S14, S15, S25, S28 | 08 | T-14, SEC-28, SEC-32, SEC-34 | health, sparring, dashboard | **Kaldı** | S14'teki bayrak rozeti ve S15'teki bayraklar (`modules/fight-camp.md`) uygulamada yok. Sparring engeli, S28 ve dövüşçünün ana sayfası geçti |
 | FR-24 | P1 | training_sessions | S22, S23 | 07 | T-30, T-31, T-33, SEC-27, SEC-29, SEC-37, SEC-38 | training | Geçti | Testler; emülatör 17.12.2026 ve 25.12.2026 |
 | FR-25 | P1 | training_sessions | S22, S23 | 07 | T-15, T-29, SEC-27, SEC-36 | training, fist_mark | Geçti | Testler; emülatör 17.12.2026 ve 25.12.2026 |

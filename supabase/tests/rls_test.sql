@@ -1036,6 +1036,127 @@ select pg_temp.login(null);
 insert into tap (line) select throws_ok($q$select * from public.v_training_summary$q$, '42501', null,
   'SEC-35 oturumsuz rapor okuyamaz');
 
+-- ── SEC-40…43 için ayrı takım G ────────────────────────────────────────
+-- c1 Baş Antrenör, c2 Branş Antrenörü, c3 Fizyo, c4 dövüşçü; c5 ve c6 takımsız,
+-- c7 başka takımın (H) dövüşçüsü.
+reset role;
+select set_config('request.jwt.claims', '{}', true);
+insert into auth.users (id, email, raw_user_meta_data)
+select ('00000000-0000-4000-8000-0000000000c' || i)::uuid, 'sec40c' || i || '@example.test',
+       json_build_object('full_name', 'Üye ' || i, 'health_consent', true)::jsonb
+from generate_series(1, 7) i;
+insert into public.teams (id, name) values
+  ('cccccccc-0000-4000-8000-000000000040', 'Takım G'),
+  ('eeeeeeee-0000-4000-8000-000000000040', 'Takım H');
+insert into public.fighter_profiles (user_id) values
+  ('00000000-0000-4000-8000-0000000000c4'), ('00000000-0000-4000-8000-0000000000c7');
+insert into public.team_members (team_id, user_id, role_id)
+select (v.team || '-0000-4000-8000-000000000040')::uuid, ('00000000-0000-4000-8000-0000000000c' || v.u)::uuid, r.id
+from (values ('cccccccc',1,'head_coach'), ('cccccccc',2,'assistant_coach'), ('cccccccc',3,'physio_sc'),
+             ('cccccccc',4,'fighter'), ('eeeeeeee',7,'fighter')) v(team, u, role)
+join public.roles r on r.code = v.role;
+insert into public.team_invites (team_id, role_id, code, expires_at, max_uses, used_count)
+select 'cccccccc-0000-4000-8000-000000000040', r.id, v.code, now() + v.sure, 1, v.used
+from (values ('SEC40ESKI1', interval '-1 minute', 0), ('SEC40DOLU1', interval '1 day', 1),
+             ('SEC40IPTAL', interval '1 day', 0), ('SEC40GECER', interval '1 day', 0)) v(code, sure, used)
+join public.roles r on r.code = 'fighter';
+
+-- Üyenin takımdaki rolü ve durumu; satır yoksa null
+create function pg_temp.uyelik(p_user text) returns text language sql as $$
+  select r.code || '/' || m.status from public.team_members m join public.roles r on r.id = m.role_id
+  where m.team_id = 'cccccccc-0000-4000-8000-000000000040'
+    and m.user_id = ('00000000-0000-4000-8000-0000000000' || p_user)::uuid
+$$;
+create function pg_temp.uye(p_user text) returns uuid language sql security definer as $$
+  select id from public.team_members
+  where team_id = 'cccccccc-0000-4000-8000-000000000040'
+    and user_id = ('00000000-0000-4000-8000-0000000000' || p_user)::uuid
+$$;
+
+-- ── SEC-40 Geçersiz davet kodu (BR-01, BR-03) ──────────────────────────
+select pg_temp.login('00000000-0000-4000-8000-0000000000c1');
+insert into tap (line) select lives_ok($q$
+  select public.revoke_invite((select id from public.team_invites where code = 'SEC40IPTAL'))
+$q$, 'SEC-40 Baş Antrenör kodu iptal eder');
+select pg_temp.login('00000000-0000-4000-8000-0000000000c5');
+insert into tap (line) select throws_ok($q$select public.join_team('SEC40ESKI1')$q$, 'P0002', null, 'SEC-40 süresi dolmuş kod reddedilir');
+insert into tap (line) select throws_ok($q$select public.join_team('SEC40DOLU1')$q$, 'P0002', null, 'SEC-40 tükenmiş kod reddedilir');
+insert into tap (line) select throws_ok($q$select public.join_team('SEC40IPTAL')$q$, 'P0002', null, 'SEC-40 iptal edilmiş kod reddedilir');
+insert into tap (line) select throws_ok($q$select public.join_team('YOKBOYLE00')$q$, 'P0002', null, 'SEC-40 olmayan kod reddedilir');
+select pg_temp.login('00000000-0000-4000-8000-0000000000c7');
+insert into tap (line) select throws_ok($q$select public.join_team('SEC40GECER')$q$, '23505', null, 'SEC-40 dövüşçü ikinci takıma giremez');
+reset role;
+insert into tap (line) select is(
+  (select used_count::int from public.team_invites where code = 'SEC40GECER'), 0, 'SEC-40 reddedilen katılma kodu harcamaz');
+insert into tap (line) select is(
+  (select count(*) from public.team_members where team_id = 'cccccccc-0000-4000-8000-000000000040'), 4::bigint,
+  'SEC-40 reddedilenlerin hiçbiri üye olmadı');
+select pg_temp.login('00000000-0000-4000-8000-0000000000c5');
+insert into tap (line) select lives_ok($q$select public.join_team(' sec40gecer ')$q$, 'SEC-40 geçerli kodla katılır');
+select pg_temp.login('00000000-0000-4000-8000-0000000000c6');
+insert into tap (line) select throws_ok($q$select public.join_team('SEC40GECER')$q$, 'P0002', null, 'SEC-40 tek kullanımlık kod ikinci kişide reddedilir');
+
+-- ── SEC-41 Rol değiştirme, üye çıkarma, son Baş Antrenör (BR-02) ───────
+select pg_temp.login('00000000-0000-4000-8000-0000000000c1');
+insert into tap (line) select throws_ok($q$select public.manage_member(pg_temp.uye('c1'), 'assistant_coach', null, false)$q$, '23514', null, 'SEC-41 son Baş Antrenörün rolü değişmez');
+insert into tap (line) select throws_ok($q$select public.manage_member(pg_temp.uye('c1'), null, null, true)$q$, '23514', null, 'SEC-41 son Baş Antrenör çıkarılamaz');
+insert into tap (line) select throws_ok($q$select public.leave_team('cccccccc-0000-4000-8000-000000000040')$q$, '23514', null, 'SEC-41 son Baş Antrenör ayrılamaz');
+insert into tap (line) select throws_ok($q$select public.manage_member(pg_temp.uye('c4'), 'assistant_coach', null, false)$q$, '23514', null, 'SEC-41 dövüşçü ekip rolüne çevrilemez');
+insert into tap (line) select throws_ok($q$select public.manage_member(pg_temp.uye('c3'), 'fighter', null, false)$q$, '23514', null, 'SEC-41 ekip üyesi dövüşçüye çevrilemez');
+insert into tap (line) select lives_ok($q$select public.manage_member(pg_temp.uye('c3'), 'assistant_coach', 'striking', false)$q$, 'SEC-41 Baş Antrenör rol değiştirir');
+insert into tap (line) select lives_ok($q$select public.manage_member(pg_temp.uye('c5'), null, null, true)$q$, 'SEC-41 Baş Antrenör üye çıkarır');
+insert into tap (line) select lives_ok($q$select public.manage_member(pg_temp.uye('c2'), 'head_coach', null, false)$q$, 'SEC-41 ikinci Baş Antrenör atanır');
+insert into tap (line) select lives_ok($q$select public.manage_member(pg_temp.uye('c1'), 'assistant_coach', 'striking', false)$q$, 'SEC-41 ikincisi varken ilk Baş Antrenörün rolü değişir');
+insert into tap (line) select throws_ok($q$select public.manage_member(pg_temp.uye('c4'), null, null, true)$q$, '42501', null, 'SEC-41 rolü alınan kişi artık üye çıkaramaz');
+reset role;
+insert into tap (line) select is(pg_temp.uyelik('c1'), 'assistant_coach/active', 'SEC-41 ilk Baş Antrenör branş antrenörü oldu');
+insert into tap (line) select is(pg_temp.uyelik('c2'), 'head_coach/active', 'SEC-41 yeni Baş Antrenör kayıtlı');
+insert into tap (line) select is(pg_temp.uyelik('c3'), 'assistant_coach/active', 'SEC-41 fizyonun yeni rolü kayıtlı');
+insert into tap (line) select is(pg_temp.uyelik('c4'), 'fighter/active', 'SEC-41 dövüşçünün rolü değişmedi');
+insert into tap (line) select is(pg_temp.uyelik('c5'), 'fighter/removed', 'SEC-41 çıkarılan üyenin kaydı durur');
+
+-- ── SEC-42 Maçı olan rakip silinemez ───────────────────────────────────
+insert into public.opponents (id, team_id, full_name) values
+  ('10000000-0000-4000-8000-0000000000c1', 'cccccccc-0000-4000-8000-000000000040', 'Maçı var'),
+  ('10000000-0000-4000-8000-0000000000c2', 'cccccccc-0000-4000-8000-000000000040', 'Maçı yok');
+insert into public.fights (team_id, fighter_id, opponent_id, weight_class_id, event_name, fight_date)
+values ('cccccccc-0000-4000-8000-000000000040', '00000000-0000-4000-8000-0000000000c4',
+        '10000000-0000-4000-8000-0000000000c1', (select min(id) from public.weight_classes), 'Gala', current_date + 30);
+select pg_temp.login('00000000-0000-4000-8000-0000000000c2');
+insert into tap (line) select throws_ok($q$
+  delete from public.opponents where id = '10000000-0000-4000-8000-0000000000c1'
+$q$, '23503', null, 'SEC-42 maçı olan rakip silinemez');
+insert into tap (line) select lives_ok($q$
+  delete from public.opponents where id = '10000000-0000-4000-8000-0000000000c2'
+$q$, 'SEC-42 maçı olmayan rakip silinir');
+insert into tap (line) select results_eq(
+  $q$select full_name from public.opponents where team_id = 'cccccccc-0000-4000-8000-000000000040'$q$,
+  $q$select 'Maçı var'::text$q$, 'SEC-42 yalnız maçı olan rakip kaldı');
+
+-- ── SEC-43 Güncelleme notu sakatlığın durumunu değiştirir ──────────────
+reset role;
+update public.team_members set role_id = (select id from public.roles where code = 'physio_sc')
+where id = pg_temp.uye('c3');
+insert into public.injuries (id, team_id, fighter_id, category_id, severity)
+select v.id::uuid, 'cccccccc-0000-4000-8000-000000000040', '00000000-0000-4000-8000-0000000000c4',
+       (select min(id) from public.injury_categories), 2
+from (values ('40000000-0000-4000-8000-0000000000c1'), ('40000000-0000-4000-8000-0000000000c2')) v(id);
+select pg_temp.login('00000000-0000-4000-8000-0000000000c3');
+insert into tap (line) select lives_ok($q$
+  insert into public.injury_updates (injury_id, status, note)
+  values ('40000000-0000-4000-8000-0000000000c1', 'recovering', 'Yürüyüş ağrısız')
+$q$, 'SEC-43 fizyo "İyileşiyor" yazar');
+insert into tap (line) select is(
+  (select status from public.injuries where id = '40000000-0000-4000-8000-0000000000c1'), 'recovering', 'SEC-43 sakatlık "İyileşiyor" oldu');
+insert into tap (line) select lives_ok($q$
+  insert into public.injury_updates (injury_id, status, note)
+  values ('40000000-0000-4000-8000-0000000000c1', 'healed', 'Tam hareket')
+$q$, 'SEC-43 fizyo "İyileşti" yazar');
+insert into tap (line) select is(
+  (select status from public.injuries where id = '40000000-0000-4000-8000-0000000000c1'), 'healed', 'SEC-43 sakatlık "İyileşti" oldu');
+insert into tap (line) select is(
+  (select status from public.injuries where id = '40000000-0000-4000-8000-0000000000c2'), 'active', 'SEC-43 öteki sakatlık değişmedi');
+
 -- ── Rapor ──────────────────────────────────────────────────────────────
 reset role;
 do $$
