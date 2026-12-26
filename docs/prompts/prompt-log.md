@@ -37,6 +37,7 @@ Her çalıştırmadan sonra bir satır ekle. Prompt metni değişirse sürümün
 | 2026-12-26 | Geri dönüş (prompt dosyası yok; `05` "Geri dönüş") | - | Claude Code / Opus 5.6 | 440 test, analyze temiz | - | 05, 07, 08 (T-36), 09 | `3620aac` |
 | 2026-12-26 | 12 testing (1) gereksinim denetimi | v2 | Claude Code / Opus 5.6 | 440 test, analyze temiz; 36 gereksinim: 30 geçti, 1 kaldı, 5 test edilmedi | - | 07 | `e4bbf4c` |
 | 2026-12-26 | 12 testing (2) taşma denetimi | v2 | Claude Code / Opus 5.6 | 492 test, analyze temiz; 360 ve 430 dp'de normal yazıda taşma yok | - | - | `21652c6` |
+| 2026-12-26 | 12 testing (3) uçtan uca senaryo | v2 | Claude Code / Opus 5.6 | Senaryo gerçek sunucuda geçti; 492 test, analyze temiz; yerel rls_test 267/267 | - | 07, 08 | `ae7d6ee` |
 
 ## Çalıştırma notları
 Her prompt'un etkisi, sonradan istenenler ve düzeltmeler.
@@ -201,6 +202,7 @@ Parçalar: (a) antrenman S22/S23, (b) sparring S24/S25.
 - (1) Üretilen: `07` her gereksinim için ayrı satır, durum ve kanıtla; `DURUM.md` "Adım 13" bölümünde fark listesi. Kod, test ve SQL değişmedi.
 - Ölçüt: sahte depoyla çalışan arayüz testi sunucudaki kuralın kanıtı sayılmadı; bu yüzden beş gereksinim "test edilmedi" kaldı.
 - (2) Üretilen: `test/overflow_test.dart` (bütün ekranlar, dört rol, uzun veri, klavye, 1,3 kat yazı) ve `lib/widgets/chart_axis.dart`. Düzeltilen: büyük yazıda "Bitmeyen maç planları" taşması ve bölünen grafik sayıları; haftalık kutuların genişliği; ağrı ve sakatlık formunda kesilen ipucu.
+- (3) Üretilen: `integration_test/scenario_test.dart` (`docs/01` senaryosu; dört geçici hesap açar, sonunda siler) ve `rls_test.sql`'de SEC-40…43. `pubspec.yaml`'a Flutter SDK'nın `integration_test` paketi eklendi. Uygulama kodu değişmedi.
 
 ## Doküman değişiklikleri
 | Tarih | Değişiklik |

@@ -70,7 +70,7 @@ Kamp detayındaki Antrenman ve Sparring sekmeleri dövüşçünün tüm kayıtla
 - (f2) Fizyoterapist ve kondisyoner ayrımı, uygulama: **commit `32f134f`, 390 test geçti, analyze temiz (24.12.2026). Yeni migration veya paket yok.** Rol adı "Fizyoterapist"; S11'de "Kondisyon" branşı; `plannableTypes` (Fizyo boş, kondisyon antrenörü üç tür); `/training/new` yalnız Baş ve Branş Antrenörüne açık; kondisyon antrenörünün ana sayfasında "Antrenman planla".
 
 ## Sıradaki adım
-**Buradan devam:** Adım 13, parça 3 (`docs/prompts/testing.md`).
+**Buradan devam:** Adım 13, parça 4 (`docs/prompts/testing.md`).
 
 Genel görsel elden geçirme, sıra (karar 25.12.2026):
 1. Logo parça 1, yandan sıfır (Android ve iPhone simgesi ve açılışı, S01, S02, S03): **tamamlandı, commit `bc5b15d`, 395 test geçti, analyze temiz (25.12.2026). Yeni migration veya paket yok.** `lib/widgets/brand_logo.dart`; Android `ic_launcher_foreground.xml` ve `values-v31`; iPhone PNG'leri.
@@ -95,11 +95,11 @@ Biten: adım 1–11 ve adım 12 (a)–(f). Hepsi commit edildi ve GitHub'da (`ef
 ## Adım 13 — test ve doğrulama (`docs/prompts/testing.md`; dört parça, her parça ayrı onayla)
 - (1) Gereksinim denetimi: **tamamlandı (26.12.2026). 440 test geçti, analyze temiz; kod ve veritabanı değişmedi.** 36 gereksinim: 30 geçti, 1 kaldı (FR-23), 5 test edilmedi (FR-03, FR-07, FR-08, FR-13, FR-22). Durumlar ve eksik parçalar `docs/07`'de. Commit `e4bbf4c`.
 - (2) 360 dp ve 430 dp taşma denetimi: **tamamlandı (26.12.2026). 492 test geçti, analyze temiz; yeni migration veya paket yok.** Normal yazıda taşma çıkmadı; 1,3 kat yazıda bir taşma çıktı, düzeltildi. Kalıcı test: `test/overflow_test.dart`. Commit `21652c6`.
-- (3) `docs/01` senaryosunun uçtan uca testi (`integration_test/` henüz yok)
+- (3) `docs/01` senaryosunun uçtan uca testi: **tamamlandı (26.12.2026). Senaryo gerçek sunucuda geçti (`integration_test/scenario_test.dart`); test hesapları ve takımı silindi. `rls_test.sql`'e SEC-40…43 eklendi, yerel PostgreSQL 18'de 267/267.** 492 test geçti, analyze temiz. Uygulama kodu değişmedi. `docs/07`: 35 geçti, 1 kaldı (FR-23). Commit `ae7d6ee`.
+  - [ ] `rls_test.sql`'in yeni halini Supabase SQL Editor'de çalıştır (kullanıcı); beklenen: 267 geçti, 0 kaldı
 - (4) Bağımsız inceleme (`CLAUDE.md`)
 
 ### Fark listesi (26.12.2026; hiçbiri düzeltilmedi, kararı kullanıcı verir)
-Test edilmeyen gereksinimlerin eksikleri `docs/07`'dedir.
 - [ ] S14 ve S15'te bayrak görünmüyor; `modules/fight-camp.md` istiyor (FR-23)
 - [ ] Alt menüdeki bir sekmedeyken telefonun geri hareketi uygulamayı kapatıyor. Öneri: önce Ana Sayfa'ya dönsün, yalnız Ana Sayfa'dan çıkılsın
 - [ ] Branş Antrenörü ana sayfasındaki "Son sparringler" henüz yapılmamış ileri tarihli sparringi de "Raunt girilmemiş" diye gösteriyor
