@@ -100,7 +100,7 @@ Biten: adım 1–11 ve adım 12 (a)–(f). Hepsi commit edildi ve GitHub'da (`ef
   - [x] `0026` Supabase'e yüklendi, `rls_test.sql` 280/280 geçti (26.12.2026)
 
 ### Fark listesi (26.12.2026; kararı kullanıcı verir)
-- [ ] S14 ve S15'te bayrak görünmüyor; `modules/fight-camp.md` istiyor (FR-23)
+- [x] Dövüşçü listesi ve detayında (S14, S15) bugün geçerli bayrak görünüyor (FR-23, 26.12.2026): 499 test geçti, analyze temiz. `docs/07`: 36 gereksinimin 36'sı geçti. Commit `9655c6a`.
 - [ ] Alt menüdeki bir sekmedeyken telefonun geri hareketi uygulamayı kapatıyor. Öneri: önce Ana Sayfa'ya dönsün, yalnız Ana Sayfa'dan çıkılsın
 - [ ] Branş Antrenörü ana sayfasındaki "Son sparringler" henüz yapılmamış ileri tarihli sparringi de "Raunt girilmemiş" diye gösteriyor
 - [ ] Kullanılmayanlar: kampın "Planlı" durumu hiç oluşmuyor; `sparring_sessions.training_session_id` uygulamada yok
