@@ -41,6 +41,7 @@ Her çalıştırmadan sonra bir satır ekle. Prompt metni değişirse sürümün
 | 2026-12-26 | 12 testing (4) bağımsız inceleme | v2 | Claude Code / Opus 5.6 | 496 test, analyze temiz; yerel rls_test 280/280; 16 bulgu, 7'si düzeltildi | - | 02, 03, 04, 06, 07, 08, modules | `c7b6ff6` |
 | 2026-12-26 | 12 testing, FR-23 eksiği (S14 ve S15'te bayrak) | v2 | Claude Code / Opus 5.6 | 499 test, analyze temiz; 36 gereksinimin 36'sı geçti | - | 07 | `9655c6a` |
 | 2026-12-26 | 12 testing, kullanıcı denemesi (maç sonucu ve analiz notu) | v2 | Claude Code / Opus 5.6 | 504 test, analyze temiz | - | modules/fight-camp, modules/opponent-analysis | `2b64be4` |
+| 2026-12-26 | 12 testing, sonuç tarihi kuralı (BR-18) | v2 | Claude Code / Opus 5.6 | 505 test, analyze temiz; yerel rls_test 282/282 | - | 02, 06, 07, 08, modules/fight-camp | `2591756` |
 
 ## Çalıştırma notları
 Her prompt'un etkisi, sonradan istenenler ve düzeltmeler.
@@ -211,6 +212,7 @@ Parçalar: (a) antrenman S22/S23, (b) sparring S24/S25.
 ## Doküman değişiklikleri
 | Tarih | Değişiklik |
 |---|---|
+| 2026-12-26 | BR-18: sonuç maç gününden önce girilemez (02, 06, 07, 08 SEC-48, modules/fight-camp, 0027) |
 | 2026-12-26 | Maç sonucunun yeri (S16, S17), kapanmış kampta analiz notu (S31) (modules/fight-camp, modules/opponent-analysis) |
 | 2026-12-26 | İnceleme düzeltmeleri: BR-03, BR-07, BR-08 (02, 03, 04, 06, 07, 08 SEC-44…47, modules/role-management, modules/training-sparring, modules/weight-cut, 0026) |
 | 2026-12-25 | Antrenman işaretleme zamanı, BR-14 (02, 06, 07, 08 T-29 ve SEC-36, modules/training-sparring, modules/dashboard, prompts/training-sparring, 0019) |
